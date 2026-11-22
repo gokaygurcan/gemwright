@@ -1,0 +1,122 @@
+diff --git a/Server/Main.cs b/Server/Main.cs
+index 057d10a..7b8dcc8 100644
+--- a/Server/Main.cs
++++ b/Server/Main.cs
+@@ -581,15 +581,29 @@ namespace Server
+                 {
+                     _Signal.WaitOne();
+ 
++                    long traceStart = PacketTrace.Enabled ? Stopwatch.GetTimestamp() : 0;
++
+                     Mobile.ProcessDeltaQueue();
+                     Item.ProcessDeltaQueue();
+ 
++                    long traceDeltas = PacketTrace.Enabled ? Stopwatch.GetTimestamp() : 0;
++
+                     Timer.Slice();
++
++                    long traceTimers = PacketTrace.Enabled ? Stopwatch.GetTimestamp() : 0;
++
+                     MessagePump.Slice();
+ 
++                    long tracePump = PacketTrace.Enabled ? Stopwatch.GetTimestamp() : 0;
++
+                     NetState.FlushAll();
+                     NetState.ProcessDisposedQueue();
+ 
++                    if (PacketTrace.Enabled)
++                    {
++                        PacketTrace.Tick(traceStart, traceDeltas, traceTimers, tracePump, Stopwatch.GetTimestamp());
++                    }
++
+                     if (Slice != null)
+                     {
+                         Slice();
+diff --git a/Server/Network/MessagePump.cs b/Server/Network/MessagePump.cs
+index 3fa2927..e66198a 100644
+--- a/Server/Network/MessagePump.cs
++++ b/Server/Network/MessagePump.cs
+@@ -342,8 +342,15 @@ namespace Server.Network
+ 					{
+ 						PacketReader r = new PacketReader(packetBuffer, packetLength, handler.Length != 0);
+ 
++						long traceStart = PacketTrace.Enabled ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
++
+ 						handler.OnReceive(ns, r);
+ 
++						if (PacketTrace.Enabled)
++						{
++							PacketTrace.Packet(ns, packetID, packetLength, traceStart);
++						}
++
+                         ns.SetPacketTime((byte)packetID);
+ 
+ 						if (BufferSize >= packetLength)
+diff --git a/Server/Network/PacketTrace.cs b/Server/Network/PacketTrace.cs
+new file mode 100644
+index 0000000..0c246f4
+--- /dev/null
++++ b/Server/Network/PacketTrace.cs
+@@ -0,0 +1,62 @@
++#region References
++using System;
++using System.Diagnostics;
++#endregion
++
++namespace Server.Network
++{
++	// Gemwright: where the shard spends its time while players log in and play. Off unless
++	// GEMWRIGHT_PACKET_TRACE names a threshold in milliseconds: then every received packet whose
++	// handling takes at least that long, and every main-loop pass that does, is written to the console.
++	public static class PacketTrace
++	{
++		public static readonly int Threshold = Read();
++
++		public static bool Enabled { get { return Threshold > 0; } }
++
++		private static int Read()
++		{
++			int ms;
++
++			return Int32.TryParse(Environment.GetEnvironmentVariable("GEMWRIGHT_PACKET_TRACE"), out ms) ? Math.Max(0, ms) : 0;
++		}
++
++		private static double Milliseconds(long from, long to)
++		{
++			return (to - from) * 1000.0 / Stopwatch.Frequency;
++		}
++
++		public static void Packet(NetState ns, int packetID, int length, long start)
++		{
++			double ms = Milliseconds(start, Stopwatch.GetTimestamp());
++
++			if (ms >= Threshold)
++			{
++				Console.WriteLine(
++					"Trace: packet 0x{0:X2} ({1} bytes) from {2} ({3}) took {4:F1} ms",
++					packetID,
++					length,
++					ns,
++					ns.Mobile != null ? ns.Mobile.Name : "-",
++					ms);
++			}
++		}
++
++		public static void Tick(long start, long deltas, long timers, long pump, long end)
++		{
++			double ms = Milliseconds(start, end);
++
++			if (ms >= Threshold)
++			{
++				Console.WriteLine(
++					"Trace: main loop took {0:F1} ms (deltas {1:F1}, timers {2:F1}, packets {3:F1}, sending {4:F1}) with {5} online",
++					ms,
++					Milliseconds(start, deltas),
++					Milliseconds(deltas, timers),
++					Milliseconds(timers, pump),
++					Milliseconds(pump, end),
++					NetState.Instances.Count);
++			}
++		}
++	}
++}

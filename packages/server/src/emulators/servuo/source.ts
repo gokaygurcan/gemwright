@@ -8,7 +8,10 @@ export const servuoSource = {
   ref: 'pub57',
   patch: assetPath('patches/servuo-pub57-hosting.patch'),
   // Applied on top of the hosting patch only when Gemwright's AI residents are deployed.
-  aiPatch: assetPath('patches/servuo-pub57-ai.patch')
+  aiPatch: assetPath('patches/servuo-pub57-ai.patch'),
+  // With the AI patch: slow packets and main-loop passes written to the console, off unless
+  // GEMWRIGHT_PACKET_TRACE names a threshold in milliseconds.
+  tracePatch: assetPath('patches/servuo-pub57-trace.patch')
 } as const;
 
 export async function resolveLatestServuoSource(
@@ -19,6 +22,9 @@ export async function resolveLatestServuoSource(
 
 export async function applyServuoCompatibility(directory: string, expectedRevision: string, ai = false) {
   const hosting = await applyCompatibility(directory, expectedRevision, servuoSource.patch, 'ServUO');
-  if (ai) await applyCompatibility(directory, expectedRevision, servuoSource.aiPatch, 'ServUO AI');
+  if (ai) {
+    await applyCompatibility(directory, expectedRevision, servuoSource.aiPatch, 'ServUO AI');
+    await applyCompatibility(directory, expectedRevision, servuoSource.tracePatch, 'ServUO packet trace');
+  }
   return hosting;
 }
