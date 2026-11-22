@@ -34,6 +34,7 @@ type ClassFacts = {
   g?: number[];
   h?: string;
   own?: 1;
+  w?: number;
   s?: string;
   r?: 1;
   hue?: number;
@@ -132,6 +133,9 @@ for (const { text, engine: core } of sources) {
     const reach = Number(getter('DefMaxRange'));
     const speed = Number.parseFloat(getter('MlSpeed') ?? '');
     if (ammo && reach && speed) facts.rw = [ammo, reach, speed];
+    // What one weighs (Pickaxe: `Weight = 11.0`, or `DefaultWeight { get { return 4.0; } }`).
+    const weight = getter('DefaultWeight') ?? /[\s.]Weight\s*=\s*([\d.]+)\s*;/.exec(body)?.[1];
+    if (weight && Number.isFinite(Number.parseFloat(weight))) facts.w = Number.parseFloat(weight);
     const skill = /SkillName\s+DefSkill[\s\S]{0,80}?SkillName\.(\w+)/.exec(body)?.[1];
     if (skill) facts.s = skill;
     if (/Race\s+RequiredRace[\s\S]{0,80}?Race\.Gargoyle/.test(body)) facts.r = 1;

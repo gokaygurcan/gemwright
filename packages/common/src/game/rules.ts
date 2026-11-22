@@ -13,6 +13,7 @@ interface ClassFacts {
   g?: number[];
   h?: string;
   own?: 1;
+  w?: number;
   s?: string;
   r?: 1;
   hue?: number;
@@ -119,6 +120,7 @@ export const classesShowing = (graphic: number): readonly string[] => {
   }
   return byGraphic.get(graphic) ?? [];
 };
+export const weightOf = (name: string) => inherited(name, (f) => f.w);
 export const hueOf = (name: string) => inherited(name, (f) => f.hue);
 export const skillOf = (name: string) => inherited(name, (f) => f.s);
 export const gargoyleOnly = (name: string) => ancestors(name).some((at) => classes[at]?.r);
@@ -144,17 +146,20 @@ export const craftTools = (system: string): ReadonlySet<number> =>
 // one: what its menu works on. The kind of thing a player learns from the tool's name.
 export const craftSystemOf = (name: string) => inherited(name, (facts) => facts.c);
 // way (an OnDoubleClick of its own that names no system: ServUO's Hoe is a BaseAxe that plants).
+// Wood is cut with an axe or a hatchet only: ServUO's pole arms (a Scythe) name lumberjacking too.
 export function harvestOf(name: string) {
   for (const at of ancestors(name)) {
     const facts = classes[at] as ClassFacts;
-    if (facts.h) return facts.h;
+    if (facts.h) return facts.h === 'lumberjacking' && !isA(name, 'BaseAxe') ? undefined : facts.h;
     if (facts.own) return undefined;
   }
   return undefined;
 }
 
-// What an NPC type sells and buys: its vendor lists (its own, else its base's).
-export const listsOf = (npc: string): string[] => inherited(npc, (f) => (f.sb?.length ? f.sb : undefined)) ?? [];
+// What an NPC type sells and buys: its vendor lists (its own, else its base's). A quest giver keeps
+// no shop whatever lists its kind names (ServUO MondainQuester: IsActiveVendor false).
+export const listsOf = (npc: string): string[] =>
+  isA(npc, 'MondainQuester') ? [] : (inherited(npc, (f) => (f.sb?.length ? f.sb : undefined)) ?? []);
 export const vendorListNames = Object.keys(lists);
 export const sells = (npc: string) =>
   listsOf(npc).flatMap((list) =>
