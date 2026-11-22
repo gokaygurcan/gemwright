@@ -192,7 +192,7 @@ export async function moveItem(
         Number(entry.arguments?.replaceAll(',', '')) === quantity
     );
   if (await lift(session, send, serial, quantity, () => !session.world.entities.has(serial), 'item lift'))
-    throw new Error('Server rejected item lift');
+    throw new Error(`Server rejected item lift (${session.world.liftRejection ?? 'refused'})`);
   const rejected = session.world.received.get(0x27) ?? 0;
   send(packets.dropInto(serial, container));
   await session.waitFor(

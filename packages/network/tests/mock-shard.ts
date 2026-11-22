@@ -48,6 +48,9 @@ export async function mockShard(
   } = {}
 ) {
   const sockets = new Set<Socket>();
+  let lastSpeech = Number.NEGATIVE_INFINITY;
+  let acceptedSpeech = 0;
+  let droppedSpeech = 0;
   const errors: Error[] = [];
   const gameSockets = new Set<Socket>();
   const commands: number[] = [];
@@ -223,6 +226,14 @@ export async function mockShard(
             });
             send(variable(0x3a, body));
           } else if (packet[0] === 0xad) {
+            // ServUO PacketThrottles: speech within 5 ms of the last accepted is dropped unanswered.
+            const now = performance.now();
+            if (now - lastSpeech < 5) {
+              droppedSpeech++;
+              continue;
+            }
+            lastSpeech = now;
+            acceptedSpeech++;
             const body = Buffer.alloc(45 + packet.length - 12);
             body.writeUInt32BE(123, 0);
             body.write('Miner A', 15);
@@ -257,6 +268,7 @@ export async function mockShard(
       for (const socket of gameSockets) if (!socket.destroyed) socket.write(compress(packet));
     },
     created: () => created,
+    speech: () => ({ accepted: acceptedSpeech, dropped: droppedSpeech }),
     moves: () => moves,
     rejected: () => rejected,
     close: async () => {

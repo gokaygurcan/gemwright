@@ -9,12 +9,14 @@ import { timed } from './diagnostics';
 import { ExecutionBoundary } from './execution-boundary';
 import { offersReply } from './gumps';
 import { dropAtFeet, equipItem, giveToMobile, moveItem } from './items';
+import { Layer } from './layers';
 import { MovementTrail } from './movement-trail';
 import * as packets from './packets';
 import { refreshCharacterStatus, requestContext, resynchronize, SessionTiming } from './session-observation';
 
 // MessageType.Emote (ServUO PacketHandlers): an overhead emote, not speech.
 const EMOTE = 0x02;
+const SPEECH_THROTTLE_MS = 5;
 
 import { requestSkills } from './skill-query';
 import { tradeAccept, tradeCancel } from './trade';
@@ -278,6 +280,8 @@ export class PlayerSession {
 
   // One step at a time, as a client queues them: a step asked for while another is in flight
   // waits for that one's answer.
+  private speaking: Promise<unknown> = Promise.resolve();
+
   async walk(direction: number, expectedZ?: number, running = false): Promise<boolean> {
     while (this.stepping) await this.stepping.catch(() => undefined);
     const step = this.step(direction, expectedZ, running);
@@ -290,8 +294,20 @@ export class PlayerSession {
   }
 
   private stepping?: Promise<boolean>;
+  // When its last step went out.
+  private stepped = Number.NEGATIVE_INFINITY;
 
   private async step(direction: number, expectedZ?: number, running = false): Promise<boolean> {
+    this.requireReady();
+    // At the pace of the movement, as ServUO paces a mobile (PlayerMobile ComputeMovementSpeed): never
+    // faster, or the shard holds the step back and the walk comes in bursts. A turn on the spot costs
+    // what a mounted run's step does.
+    const self = this.world.serial;
+    const mounted = [...this.world.entities.values()].some((e) => e.parent === self && e.layer === Layer.Mount);
+    const turning = (direction & 7) !== ((this.world.position?.direction ?? direction) & 7);
+    const pace = turning ? 100 : (running ? 200 : 400) / (mounted ? 2 : 1);
+    const wait = this.stepped + pace - performance.now();
+    if (wait > 0) await Bun.sleep(wait);
     this.requireReady();
     if (!this.world.position) throw new Error('Character position is unknown');
     const pending = {
@@ -304,6 +320,7 @@ export class PlayerSession {
     };
     this.movement = pending;
     try {
+      this.stepped = performance.now();
       this.send(packets.walk(direction, pending.sequence, running));
       await this.waitFor(() => pending.result !== undefined, 'movement acknowledgement', 5000, {
         interruptible: false
@@ -345,14 +362,31 @@ export class PlayerSession {
 
   say(message: string): void {
     this.requireReady();
-    this.send(packets.speech(message));
+    this.speak(packets.speech(message));
   }
 
   // Overhead emote (MessageType.Emote, 0x02): the client renders it as *text*, and residents skip
   // the type when listening (conversation.ts), so debug output is never answered. Debug only.
   emote(message: string): void {
     this.requireReady();
-    this.send(packets.speech(message.slice(0, 200), EMOTE));
+    this.speak(packets.speech(message.slice(0, 200), EMOTE));
+  }
+
+  // ServUO PacketThrottles drops a line said within 5 ms of the last it took (0xAD), unanswered: so
+  // a "bank" right behind another line never reaches the banker. Each line goes in turn, once the
+  // shard has echoed the one before and that much time has passed.
+  private speak(packet: Buffer): void {
+    const turn = this.speaking.then(async () => {
+      const sent = Date.now();
+      this.send(packet);
+      await this.waitFor(
+        () => this.world.journal.some((e) => e.serial === this.world.serial && Date.parse(e.at) >= sent),
+        'speech echo',
+        1000
+      ).catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, SPEECH_THROTTLE_MS));
+    });
+    this.speaking = turn.catch(() => undefined);
   }
 
   replyGump(

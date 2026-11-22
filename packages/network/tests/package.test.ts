@@ -93,6 +93,35 @@ test('vendor refusal is a network rejection, independent of AI recovery policy',
   expect((error as CommandRejected).code).toBe('vendor-insufficient-funds');
 });
 
+// A sale the vendor confirmed whose goods it dropped at the buyer's feet (ServUO, when the backpack
+// cannot hold them) is still made: the gold is gone, so buying again would only pay twice.
+test('a confirmed sale whose goods landed on the ground is complete', async () => {
+  const world = new WorldView();
+  world.entities.set(10, { serial: 10, kind: 'item', graphic: 0xe75 });
+  world.entities.set(20, { serial: 20, kind: 'item', graphic: 0x2af8, parent: 2 });
+  world.entities.set(30, { serial: 30, kind: 'item', graphic: 0x1bd7, amount: 999, parent: 20 });
+  world.buyOffers.set(20, [{ serial: 30, price: 2, description: 'board' }]);
+  const session = {
+    world,
+    waitFor: async (predicate: () => boolean, what: string) => {
+      world.addJournal({
+        serial: 2,
+        name: 'vendor',
+        text: 'The total of thy purchase is 460 gold, which has been withdrawn from your bank account.'
+      });
+      world.entities.set(31, {
+        serial: 31,
+        kind: 'item',
+        graphic: 0x1bd7,
+        amount: 230,
+        position: { x: 1, y: 1, z: 0, direction: 0 }
+      });
+      if (!predicate()) throw new Error(`Unconfirmed ${what} at the protocol deadline`);
+    }
+  } as unknown as PlayerSession;
+  await purchaseItem(session, () => {}, 2, 30, 10, 230, 460);
+});
+
 test('animal requests allow shard-specific stock while retaining protocol and follower bounds', () => {
   const { session, world } = vendorFixture();
   world.status = { followers: 0, maxFollowers: 5 } as NonNullable<WorldView['status']>;

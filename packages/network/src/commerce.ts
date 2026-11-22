@@ -38,20 +38,15 @@ export async function purchaseItem(
     session.world.journal.some(
       (entry) => !seen.has(entry) && entry.serial === vendor && Commerce.cannotAfford.includes(entry.cliloc ?? 0)
     );
-  const owned = new Set(
-    [...session.world.entities.values()].filter((entry) => entry.parent === backpack).map((entry) => entry.serial)
-  );
-  // Delivered items may use a different art variant than the stock display; a new backpack item
-  // together with the vendor's own receipt confirms the sale.
+  // The vendor's receipt confirms the sale wherever the goods went: what the backpack cannot hold, the
+  // shard drops at the buyer's feet.
   const receipt = () =>
     session.world.journal.some(
       (entry) => !seen.has(entry) && entry.serial === vendor && /^The total of thy purchase is/.test(entry.text ?? '')
     );
-  const delivered = () =>
-    [...session.world.entities.values()].some((entry) => entry.parent === backpack && !owned.has(entry.serial));
   send(packets.buyItem(vendor, serial, amount));
   await session.waitFor(
-    () => refused() || count() >= before + amount || (receipt() && delivered()),
+    () => refused() || count() >= before + amount || receipt(),
     'purchased items in backpack',
     5000,
     { interruptible: false }

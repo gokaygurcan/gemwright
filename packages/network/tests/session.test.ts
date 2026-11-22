@@ -160,3 +160,44 @@ test('a step asked for while another is in flight waits for its answer, as a cli
     await shard.close();
   }
 });
+
+test('a line said right after another reaches a shard that throttles speech, as a banker hears "bank"', async () => {
+  const shard = await mockShard();
+  const session = new PlayerSession(shard.config);
+  try {
+    await session.connect(credentials, { slot: 0 });
+    session.emote('banking at 3484,2570');
+    session.say('bank');
+    await session.waitFor(() => shard.speech().accepted + shard.speech().dropped >= 2, 'speech', 2000);
+    expect(shard.speech()).toEqual({ accepted: 2, dropped: 0 });
+  } finally {
+    session.close();
+    await shard.close();
+  }
+});
+
+// Residents' steps went out as fast as the shard answered, a tenth of them under 150 ms apart, then
+// waited on the shard's fastwalk hold: a few quick steps, a pause, a few more. A client steps at its
+// pace, as ServUO paces a mobile: a running step every 200 ms on foot, walking 400.
+test('steps go out at the pace of the movement, never faster', async () => {
+  const shard = await mockShard();
+  const session = new PlayerSession(shard.config);
+  try {
+    await session.connect(credentials, { slot: 0 });
+    const sent: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      await session.walk(2, undefined, true);
+      sent.push(performance.now());
+    }
+    for (let i = 1; i < sent.length; i++) expect((sent[i] ?? 0) - (sent[i - 1] ?? 0)).toBeGreaterThanOrEqual(195);
+    const walked: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      await session.walk(2);
+      walked.push(performance.now());
+    }
+    for (let i = 1; i < walked.length; i++) expect((walked[i] ?? 0) - (walked[i - 1] ?? 0)).toBeGreaterThanOrEqual(395);
+  } finally {
+    session.close();
+    await shard.close();
+  }
+});

@@ -129,5 +129,28 @@ export const itemPackets: [number, Decoder][] = [
         for (const serial of [...world.entities.childSerials(parent)]) if (!present.has(serial)) world.remove(serial);
       for (let i = 0; i < count; i++) world.containerEntry(packet, 5 + i * 20);
     }
+  ],
+  /*
+  Lift Rejection
+  Server refuses a lift, saying why (ServUO LiftRejectReason).
+
+  Size: 2 bytes
+    BYTE[1] 0x27
+    BYTE[1] Reason
+  */
+  [
+    0x27,
+    (world, packet) => {
+      world.liftRejection = liftReasons[packet.readUInt8(1)] ?? 'refused';
+    }
   ]
+];
+
+const liftReasons = [
+  'cannot be lifted',
+  'out of range',
+  'out of sight',
+  'belongs to another',
+  'already holding something',
+  'refused'
 ];

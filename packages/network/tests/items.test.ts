@@ -182,3 +182,19 @@ test('part of a stack refused on one tile comes back merged under a new serial, 
     session.close();
   }
 });
+test('a refused lift says why the shard refused it', async () => {
+  const { session } = fixture();
+  try {
+    const moving = moveItem(
+      session,
+      (packet) => {
+        if (packet[0] === 7) session.world.apply(Buffer.from([0x27, 1]));
+      },
+      42,
+      20
+    );
+    await expect(moving).rejects.toThrow('Server rejected item lift (out of range)');
+  } finally {
+    session.close();
+  }
+});

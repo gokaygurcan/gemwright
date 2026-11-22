@@ -93,6 +93,8 @@ export class WorldView {
   readonly journal: JournalEntry[] = [];
   readonly gumps = new Map<string, { serial: number; id: number; packed: boolean; layout: string }>();
   readonly received = new Map<number, number>();
+  // Why the shard last refused a lift (0x27).
+  liftRejection?: string;
   revision = 0;
 
   childrenOf(parent: number): Entity[] {
