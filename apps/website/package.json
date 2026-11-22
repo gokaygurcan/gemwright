@@ -27,6 +27,6 @@
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "wrangler": "4.165.0"
+    "wrangler": "4.166.0"
   }
 }
