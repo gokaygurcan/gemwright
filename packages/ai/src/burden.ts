@@ -1,6 +1,7 @@
 import type { Outcome } from './beliefs';
 import { worth } from './choose';
-import { harvestBy, isKeepsake, tools } from './knowledge';
+import { toolsInUse } from './inventory';
+import { isKeepsake } from './knowledge';
 import type { Mind } from './mind';
 
 // Makes room at the value of what is put down, preserving the proposed action's inputs.
@@ -31,7 +32,7 @@ export function burden(mind: Mind, outcome: Partial<Outcome>, consumes: readonly
 }
 
 export function droppable(mind: Mind, consumes: readonly number[] = []) {
-  const using = new Set(consumes);
+  const using = new Set([...consumes, ...toolsInUse(mind)]);
   const pack = mind.pack;
   return [...mind.belongings()]
     .filter(([serial, item]) => {
@@ -40,8 +41,6 @@ export function droppable(mind: Mind, consumes: readonly number[] = []) {
         pack !== undefined &&
         mind.sight(serial)?.parent === pack &&
         !using.has(serial) &&
-        !harvestBy(item.name) &&
-        !tools.has(mind.graphicOf(serial) ?? 0) &&
         !isKeepsake(item.name) &&
         (mind.described(serial)?.weight ?? 0) > 0
       );
@@ -63,14 +62,11 @@ export function shedding(mind: Mind): { serial: number; amount: number } | undef
   const pack = mind.pack;
   if (!weight || pack === undefined || weight.current <= weight.max) return undefined;
   const excess = weight.current - weight.max;
+  const using = toolsInUse(mind);
   const candidates = [...mind.belongings()]
     .filter(
       ([serial, item]) =>
-        mind.canDrop(serial) &&
-        mind.sight(serial)?.parent === pack &&
-        !harvestBy(item.name) &&
-        !tools.has(mind.graphicOf(serial) ?? 0) &&
-        !isKeepsake(item.name)
+        mind.canDrop(serial) && mind.sight(serial)?.parent === pack && !using.has(serial) && !isKeepsake(item.name)
     )
     .map(([serial, item]) => {
       const unit = mind.unitWeight(item.name);

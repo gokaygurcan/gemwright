@@ -164,7 +164,8 @@ test('a vendor known by location can be resolved as a person and checked through
       [20, { serial: 20, kind: 'mobile', position: { x: 11, y: 10, z: 0 } }],
       [11, { serial: 11, kind: 'item', parent: 2 }]
     ]),
-    sellOffers: new Map<number, { serial: number; price: number; amount: number }[]>()
+    sellOffers: new Map<number, { serial: number; price: number; amount: number }[]>(),
+    journal: []
   };
   const session = {
     world,
@@ -330,4 +331,69 @@ test('a menu is answered by what it is, not by one time it was opened: whichever
   const hands = new Hands(session, undefined);
   expect(await hands.do({ verb: 'gump-response', gump: 269917563, button: 7 }, () => true)).toBe(true);
   expect(replies).toEqual([[4711, 269917563, 7]]);
+});
+
+// A Scythe double-clicked offers no target (ServUO): no harvest can be done with it, and once it has
+// seen that, it does not set out to gather with one again.
+test('an item that offers no target when used is not taken up to gather with', async () => {
+  const { mind, session, terrain } = miner();
+  const harvesting = () =>
+    options(seeing(mind, session), terrain, new Set()).some((o) => o.key.startsWith('double-click my Pickaxe'));
+  expect(harvesting()).toBe(true);
+  const world = (session as unknown as { world: { target: object | null; journal: unknown[] } }).world;
+  Object.assign(world, { target: null, journal: [], heard: 0, journalSince: () => [] });
+  Object.assign(session, { use: () => {} });
+  const hands = new Hands(session, undefined, undefined, (serial) => (serial === 10 ? 'my Pickaxe' : undefined));
+  hands.notice = (kind, data) => mind.notice(kind, data);
+  expect(await hands.do({ verb: 'use', serial: 10 }, () => true)).toBe(false);
+  expect(harvesting()).toBe(false);
+});
+
+// A blade on a tree gets kindling ("An axe would probably get you more wood", 500492): having seen that
+// of one, with a hatchet at hand it takes the hatchet.
+test('a tool that only got kindling is not used for wood while a proper one is at hand', () => {
+  const mind = new Mind('r', () => {}, traitsOf([], () => 0.5).traits, [], ['Lumberjacking']);
+  const at = { x: 10, y: 10, z: 0, map: 1 };
+  mind.observe({
+    resident: 'r',
+    at: 0,
+    kind: 'awake',
+    data: { serial: 1, self: {}, skills: { Lumberjacking: 60 } },
+    where: at
+  });
+  for (const [serial, name, graphic] of [
+    [10, 'Hatchet', 3907],
+    [12, 'WarAxe', 5040]
+  ] as const)
+    mind.observe({
+      resident: 'r',
+      at: 0,
+      kind: 'revealed',
+      data: { serial, kind: 'item', parent: 2, graphic, is: [name] }
+    });
+  const world = {
+    serial: 1,
+    position: { x: 10, y: 10, z: 0, direction: 0 },
+    entities: new Map<number, object>([
+      [10, { serial: 10, kind: 'item', parent: 2, graphic: 3907 }],
+      [12, { serial: 12, kind: 'item', parent: 2, graphic: 5040 }]
+    ])
+  };
+  const tree = harvestTiles.trees.statics[0] as number;
+  const terrain = {
+    bestTiles: () => [{ x: 30, y: 10, z: 0, id: tree }],
+    tile: () => ({ flags: 0, layer: 1 }),
+    findTiles: () => [],
+    findStatics: () => [],
+    cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: 3 } })
+  } as unknown as Terrain;
+  const tools = () =>
+    new Set(
+      options(seeing(mind, { world } as unknown as PlayerSession), terrain, new Set())
+        .map((o) => /^double-click my (\w+)/.exec(o.key)?.[1])
+        .filter(Boolean)
+    );
+  expect(tools()).toEqual(new Set(['Hatchet', 'WarAxe']));
+  mind.observe({ resident: 'r', at: 1, kind: 'care', data: { action: 'kindling-only', name: 'WarAxe' } });
+  expect(tools()).toEqual(new Set(['Hatchet']));
 });

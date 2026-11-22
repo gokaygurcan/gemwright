@@ -33,7 +33,6 @@ const TUNING: Record<string, [string, string]> = {
   seekRange: ['Seek range', 'Tiles from a spawner it walks to before it looks.'],
   sight: ['Sight', 'Tiles it sees: a spawner nearer needs no going to.'],
   spawnerPrior: ['Spawner prior', 'Visits the shard’s word on a spawner counts as.'],
-  walkPace: ['Starting walk pace', 'Tiles a second until it has been seen to walk.'],
   refillScale: ['Spawner refill ×', 'How long a spawner seen empty takes to fill, as a share of its delay.'],
   chancePrior: ['Plan success prior', 'Tries and successes a plan starts with.'],
   changeCourseBelow: ['Change course at or below', 'A best rate this low is no work: it changes course.'],

@@ -24,8 +24,16 @@ export class Reach {
           const x = spot.x + dx;
           const y = spot.y + dy;
           if (x < 1 || y < 1 || x > 7165 || y > 4093) continue;
+          // The height asked, else the land's, else a floor built over it (a shop's upper storey).
           const z =
-            this.terrain.standingZ(x, y, spot.z) ?? this.terrain.standingZ(x, y, this.terrain.cell(x, y).land.z);
+            this.terrain.standingZ(x, y, spot.z) ??
+            (() => {
+              const cell = this.terrain.cell(x, y);
+              return [cell.land.z, ...cell.statics.map((s) => s.z)].reduce<number | undefined>(
+                (found, from) => found ?? this.terrain.standingZ(x, y, from),
+                undefined
+              );
+            })();
           if (z !== undefined) return { x, y, z };
         }
     return undefined;

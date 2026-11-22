@@ -103,3 +103,26 @@ test('kept to its cities, ground is looked up in their list, never searched for 
   expect(picked(new Set())).toEqual(['harvest 10 130,100,0']);
   expect(picked(new Set(['130,100']))).toEqual(['harvest 10 200,100,0']);
 });
+
+// Gathering is for those whose trade or supporting skills it is: a mace fighter's pickaxe is a
+// weapon to it, a miner's the tool of its trade.
+test('a resident gathers only when the gathering skill is its trade or one it supports', () => {
+  const offered = (trade: string[]) => {
+    const mind = new Mind('r', () => {}, traitsOf([], () => 0.5).traits, [], trade);
+    mind.observe(event(0, 'awake', { serial: 1, self: {}, skills: { Mining: 75 } }));
+    mind.observe(
+      event(0, 'revealed', {
+        serial: 10,
+        kind: 'item',
+        graphic: 3718,
+        parent: 2,
+        amount: 1,
+        is: ['SturdyPickaxe', 'Pickaxe', 'Hoe']
+      })
+    );
+    return options(synced(mind), terrainWith(), new Set()).filter((o) => String(o.id ?? '').startsWith('harvest '))
+      .length;
+  };
+  expect(offered(['Mace Fighting', 'Tactics'])).toBe(0);
+  expect(offered(['Blacksmithy', 'Mining'])).toBeGreaterThan(0);
+});

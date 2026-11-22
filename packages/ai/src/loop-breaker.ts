@@ -2,12 +2,17 @@
 export class LoopBreaker {
   private readonly attempts = new Map<string, { failures: number; empty: number; until: number; at: number }>();
   private turns = 0;
+  private random = false;
   private since: number;
   // How long it may go without progress: at least two minutes, longer while a long plan is under way.
   private window = 120_000;
 
   constructor(now = Date.now()) {
     this.since = now;
+  }
+
+  get looping() {
+    return this.random;
   }
 
   allows(key: string, now = Date.now()) {
@@ -21,23 +26,52 @@ export class LoopBreaker {
   }
 
   finish(key: string, completed: boolean, productive: boolean, now = Date.now()) {
+    return this.ended(key, { completed, productive, interrupted: false }, now);
+  }
+
+  // A plan ended: completed, refused or broken off for another. The same one three times without
+  // progress, however it ended, is a loop: it is not taken again for a while, and the next choice is
+  // a random other one. True when this end broke it.
+  ended(
+    key: string,
+    { completed, productive, interrupted }: { completed: boolean; productive: boolean; interrupted: boolean },
+    now = Date.now()
+  ) {
     if (productive) {
       this.attempts.delete(key);
       this.turns = 0;
       this.since = now;
       this.window = 120_000;
-      return;
+      return false;
     }
     for (const [id, entry] of this.attempts) {
       if (now - entry.at >= 300_000) this.attempts.delete(id);
     }
-    this.turns++;
+    if (!interrupted) this.turns++;
     const past = this.attempts.get(key) ?? { failures: 0, empty: 0, until: 0, at: now };
     past.at = now;
     past.empty++;
     if (!completed) past.failures++;
-    if (past.failures >= 3 || past.empty >= 6) past.until = now + 300_000;
     this.attempts.set(key, past);
+    if (past.until || past.empty < 3) return false;
+    past.until = now + 300_000;
+    this.random = true;
+    return true;
+  }
+
+  // What to do next of what it weighed: the best it may take; right after a loop, any other worth
+  // doing at random (what is urgent still first).
+  pick<T extends { id: string; rate: number; urgent?: boolean }>(
+    valued: readonly T[],
+    now = Date.now(),
+    random = Math.random
+  ) {
+    const allowed = valued.filter((option) => this.allows(option.id, now));
+    if (!this.random || allowed[0]?.urgent) return allowed[0];
+    this.random = false;
+    // Any other work worth doing, never a loss or a walk across the map; with none, the best left.
+    const worthwhile = allowed.filter((option) => option.rate > 0);
+    return worthwhile[Math.floor(random() * worthwhile.length)] ?? allowed[0];
   }
 
   stalled(now = Date.now()) {

@@ -7,12 +7,21 @@ export const defaults = {
   sight: 18,
   // How many passes the shard's word on a spawner counts as, before its own visits bear it out.
   spawnerPrior: 2,
-  // Tiles a second it walks at until it has been seen to walk (ServUO: a step every 0.4 seconds).
-  walkPace: 2.5,
   // How long a spawner seen empty takes to fill again, as a share of its spawns' own delay.
   refillScale: 1,
   // Tries and successes a plan is credited with before any are known (beliefs.ts chance).
   chancePrior: 1,
+  // Past attempts of each kind remembered in detail (beliefs.ts); older ones live on in its totals.
+  pastsKept: 250,
+  // What hunting a harmless animal is worth, times its worth otherwise: always less than nothing, as
+  // a player gains nothing killing a bull or a goat.
+  harmlessAnimalMultiplier: -10,
+  // Seconds of walking that leave a plan worth about a third of the same plan at hand (planning.ts):
+  // what is near is worked first, and a far target has to be worth its walk many times over.
+  travelPatience: 30,
+  // Tiles of wild land around each city residents are kept to that are theirs too (atlas.ts): the
+  // island's or the hills' spawns and seams a short walk out of town.
+  cityReach: 100,
   // A rate at or below this is no work at all: it changes course instead (live.ts).
   changeCourseBelow: -1,
   // How much better another plan must be to leave the one under way, times its patience (live.ts).

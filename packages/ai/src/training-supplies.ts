@@ -1,4 +1,4 @@
-import { craftSystemOf, listsOf, sells } from '@gemwright/common/game/rules';
+import { craftSystemOf, listsOf, sells, weightOf } from '@gemwright/common/game/rules';
 
 import { TRAINING } from './bank-rules';
 import { bankBatch, bankSteps, byWay } from './banking';
@@ -50,6 +50,7 @@ export function prepareTraining(mind: Mind, skill: string, needs: readonly Suppl
   );
   const sellers = [...places.vendors, ...seen].filter((p) => mind.allowed(p) && mind.reachable(p));
   let cost = 0;
+  let bought = 0;
   for (const { need, amount } of buying) {
     const offers = byWay(mind.steps, here, here.map, sellers).flatMap((vendor) => {
       const goods = vendor.types
@@ -67,9 +68,18 @@ export function prepareTraining(mind: Mind, skill: string, needs: readonly Suppl
     const pick = offers[0];
     if (!pick) return;
     cost += pick.offer.price * amount;
+    bought += (weightOf(pick.offer.type) ?? 0) * amount;
     steps.push(
       { verb: 'walk', x: pick.vendor.x, y: pick.vendor.y, range: 2 },
-      { verb: 'buy', graphic: pick.offer.graphic, price: pick.offer.price, amount, training: true }
+      {
+        verb: 'buy',
+        graphic: pick.offer.graphic,
+        price: pick.offer.price,
+        amount,
+        training: true,
+        types: pick.vendor.types,
+        at: { x: pick.vendor.x, y: pick.vendor.y }
+      }
     );
   }
   if (
@@ -101,7 +111,7 @@ export function prepareTraining(mind: Mind, skill: string, needs: readonly Suppl
     option: {
       key: `prepare practice ${skill}`,
       requiresGold: cost,
-      loads: batch?.weight,
+      loads: (batch?.weight ?? 0) + bought,
       consumes,
       value: mind.temper.diligence,
       seconds: 3 * steps.length,

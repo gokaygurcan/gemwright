@@ -1,11 +1,16 @@
 import { createHash } from 'node:crypto';
 
+import { isA } from '@gemwright/common/game/rules';
+
+import { mayHunt } from './banking';
 import { droppable } from './burden';
 import type { Mind } from './mind';
+import { harmlessAnimal } from './monster-reference';
 import { bodyOf, movement } from './motion';
 import { arming, type Option, options, type Step } from './options';
 import type { Terrain } from './terrain';
 import { tuning } from './tuning';
+import { recovering } from './upkeep';
 
 export interface Places {
   bankers: readonly { x: number; y: number }[];
@@ -26,9 +31,19 @@ type Predicted = {
   seconds: number;
   weight: number;
   gold: number;
+  // The chance it dies at it.
+  died: number;
 };
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+// Which piece of land a spot is on: the map never changes, so each spot is looked up once.
+const lands = new Map<number, number | undefined>();
+const landOf = (atlas: NonNullable<Mind['atlas']>, p: { x: number; y: number; z: number }) => {
+  const key = p.x * 4096 + p.y;
+  if (!lands.has(key)) lands.set(key, atlas.at({ ...p, map: 1 }).land);
+  return lands.get(key);
+};
 
 export function* deliberate(
   mind: Mind,
@@ -39,9 +54,27 @@ export function* deliberate(
 ): Generator<void, Valued[]> {
   const moving = movement(bodyOf(mind), mind.locomotion.experience, mind.temper.curiosity);
   const candidates = options(mind, terrain, spent, places.bankers, places.vendors, places.forges);
-  // Kinds it can fight where they stand, now: one of those is not sought elsewhere. One in view it
-  // cannot fight (out of reach, not admitted) leaves seeking its kind as it was.
-  const fightable = new Set(
+  // What on screen it would fight where it stands, now: one it would take on (planning offers no
+  // other), worth more to it than it costs. While there is any, it fights there, as a player clears
+  // the spawn on screen before going after anything elsewhere, whether those there attack on sight
+  // or leave a passer-by be. One it cannot see, would rather leave, or that brings it nothing (a
+  // town's cat) leaves seeking as it was.
+  // Only what it has a line of sight to: one behind a wall is not on its screen to clear.
+  const insight = (serial: number) => {
+    const at = mind.sight(serial)?.position;
+    const here = mind.position;
+    return !!at && !!here && terrain?.sight?.(here, at) !== false;
+  };
+  const fightable = candidates.some((option) =>
+    option.steps.some(
+      (step) =>
+        step.verb === 'fight' &&
+        insight(step.serial) &&
+        (mind.appraise(option.key, option.foresight, step.serial)?.value ?? 0) > 0
+    )
+  );
+  // And a kind it can fight here is fought here, not sought elsewhere.
+  const kinds = new Set(
     candidates.flatMap((option) => (option.key.startsWith('attack ') ? option.key.slice(7).split('/') : []))
   );
   // Of all the places the shard names, nearest-first, each kind is represented by its nearest place:
@@ -49,13 +82,24 @@ export function* deliberate(
   // showed — empty and its spawns not yet back — is already in the odds its cost is weighed with, so
   // a walked-out place stays in the list and simply ranks below better ground.
   const promised = new Set<string>();
+  const hunts = mayHunt(
+    mind,
+    candidates.filter((o) => o.tool)
+  );
+  const land = mind.here?.land;
+  const onLand = (p: { x: number; y: number; z: number }) =>
+    land === undefined || !mind.atlas || landOf(mind.atlas, p) === land;
   const journeys = [...mind.journeys()].sort((a, b) => a.walk - b.walk);
   for (const venture of journeys) {
     yield;
     const kind = venture.key.slice(7);
     if (!mind.allowed(venture.where)) continue;
-    // One it can fight where it stands is fought there, not sought elsewhere.
-    if (fightable.has(kind)) continue;
+    // Hunting is a fighter's work: a miner or a crafter goes nowhere to fight, unless it is to earn
+    // the tool of its trade it cannot pay for.
+    if (venture.key.startsWith('attack ') && !hunts) continue;
+    // A hunt is on the land it stands on: never across the water or through a gate.
+    if (!onLand(venture.where)) continue;
+    if (venture.key.startsWith('attack ') && (fightable || kinds.has(kind) || recovering(mind))) continue;
     if (promised.has(kind)) continue;
     promised.add(kind);
     candidates.push({
@@ -64,6 +108,8 @@ export function* deliberate(
       learn: venture.key,
       foresight: venture.expected,
       walk: venture.walk,
+      found: venture.chance,
+      kills: 'kills' in venture ? venture.kills : 1,
       // Close enough to see the whole of where it spawns, not onto the spawner's own tile.
       steps: [
         ...arming(mind, terrain),
@@ -71,11 +117,7 @@ export function* deliberate(
       ]
     });
   }
-  if (
-    candidates.some((o) =>
-      ['mend after death', 'recover my corpse', 'ask for stuck help', 'call guards'].includes(o.key)
-    )
-  ) {
+  if (candidates.some((o) => ['recover my corpse', 'ask for stuck help', 'call guards'].includes(o.key))) {
     candidates.splice(0, candidates.length, ...candidates.filter((o) => o.urgent));
     active = undefined;
   }
@@ -121,8 +163,12 @@ export function* deliberate(
     const prediction = option.value === undefined ? appraisals.get(key) : undefined;
     if (option.value === undefined && !prediction) return undefined;
     const outcome = prediction?.outcome;
-    const seconds = prediction?.seconds ?? option.seconds ?? 1;
-    const raw = prediction?.value ?? option.value ?? 0;
+    // A hunt is every one of its kind the spawner keeps there, one after another; the walk there is
+    // paid once for them all.
+    const kills = observed ? 1 : (option.kills ?? 1);
+    const seconds = (prediction?.seconds ?? option.seconds ?? 1) * kills;
+    // A trip pays only as often as its kind is there; one already in view is.
+    const raw = (prediction?.value ?? option.value ?? 0) * kills * (observed ? 1 : (option.found ?? 1));
     return {
       option,
       seconds,
@@ -132,10 +178,13 @@ export function* deliberate(
           (option.depletion ? mind.availability(option.depletion.x, option.depletion.y) : 1) -
         seconds,
       gold:
-        ((outcome?.gained.Gold ?? 0) - (outcome?.lost.Gold ?? 0) + (option.income?.gold ?? 0)) *
+        ((outcome?.gained.Gold ?? 0) * kills - (outcome?.lost.Gold ?? 0) * kills + (option.income?.gold ?? 0)) *
         mind.chance(identity(option)),
       weight:
-        option.frees === undefined ? weigh(outcome?.gained) - weigh(outcome?.lost) + (option.loads ?? 0) : -option.frees
+        option.frees === undefined
+          ? (weigh(outcome?.gained) - weigh(outcome?.lost)) * kills + (option.loads ?? 0)
+          : -option.frees,
+      died: 1 - (1 - (outcome?.died ?? 0)) ** kills
     };
   };
   for (const option of candidates) {
@@ -147,9 +196,28 @@ export function* deliberate(
     const prediction = forecast(option);
     if (prediction) predicted.push(prediction);
   }
+  // Under the guards what it carries is at risk only where it goes next: banking is weighed against
+  // the best of what else it would do (a hunt past the guards' line), not the tile it stands on, or
+  // it is worth nothing at the bank and everything a step outside.
+  if (mind.guarded) {
+    const next = predicted
+      .filter((p) => p.option.key !== 'deposit')
+      .sort((a, b) => b.value / Math.max(1, b.seconds) - a.value / Math.max(1, a.seconds))[0];
+    for (const [i, p] of predicted.entries()) {
+      if (p.option.key !== 'deposit' || !p.option.consumes) continue;
+      const again = forecast({
+        ...p.option,
+        value: mind.deposit(p.option.consumes, next?.died ?? 0) - (p.option.seconds ?? 0)
+      });
+      if (again) predicted[i] = again;
+    }
+  }
   const weight = mind.self.weight;
   const capacity = weight ? weight.max - weight.current : Number.POSITIVE_INFINITY;
   const gold = mind.funds();
+  const room = mind.packCapacity;
+  const fills = (option: Option) =>
+    room.count >= room.max && option.steps.some((s) => s.verb === 'craft' || s.verb === 'buy' || s.verb === 'withdraw');
   const funding = predicted
     .filter((p) => p.option.requiresGold && p.option.requiresGold > gold && p.value > 0)
     .sort((a, b) => b.value / (b.option.requiresGold ?? 1) - a.value / (a.option.requiresGold ?? 1))[0];
@@ -171,7 +239,7 @@ export function* deliberate(
     for (const step of option.steps) {
       if (step.verb !== 'walk' && step.verb !== 'seek' && step.verb !== 'sell-to' && step.verb !== 'fight') continue;
       const observed = step.verb === 'seek' ? seen(step.kind) : undefined;
-      // A place sought out of sight: its way was measured along it.
+      // A place sought out of sight: its way was measured along it, walked once to hunt there.
       if (step.verb === 'seek' && !observed && option.walk !== undefined) {
         travel += option.walk;
         at = { x: step.x, y: step.y, z: at?.z ?? 0 };
@@ -195,7 +263,11 @@ export function* deliberate(
   let needed = Math.max(0, -capacity);
   for (const p of predicted) {
     yield;
-    const peak = Math.max(p.weight, p.option.loads ?? p.weight);
+    const peak = Math.max(
+      p.weight,
+      p.option.loads ?? p.weight,
+      fills(p.option) && Number.isFinite(capacity) ? capacity + 1 : 0
+    );
     if (peak < 0 || peak <= capacity || (p.option.requiresGold ?? 0) > gold) continue;
     const elapsed = p.seconds + route(p.option, mind.position).travel;
     const rate = (p.value + p.seconds) / Math.max(1, elapsed);
@@ -222,6 +294,7 @@ export function* deliberate(
     yield;
     if (
       (option.requiresGold ?? 0) > gold ||
+      fills(option) ||
       (weight > capacity && weight >= 0) ||
       (option.loads !== undefined && option.loads > Math.max(0, capacity))
     )
@@ -235,10 +308,16 @@ export function* deliberate(
     const opponent =
       fought?.verb === 'fight' ? fought.serial : sought?.verb === 'seek' ? seen(sought.kind)?.serial : undefined;
     const fundingValue = (valueOfFunds(earned) * seconds) / Math.max(1, seconds + (option.income?.seconds ?? 0));
-    const net =
+    const worth =
       value + fundingValue + relief * mind.chance(identity(option)) - travel + mind.pressed(elapsed, opponent);
+    const hunted =
+      fought?.verb === 'fight' ? mind.call(fought.serial) : sought?.verb === 'seek' ? sought.kind : undefined;
+    const net = harmlessAnimal(hunted) ? tuning.harmlessAnimalMultiplier * Math.abs(worth) : worth;
     const id = identity(option);
-    const rate = net / Math.max(1, elapsed);
+    // Proximity first: the walk there takes from what a plan is worth by how long it is, so a gain
+    // far off counts for less and a loss far off for more than the same at hand.
+    const near = Math.exp(-travel / tuning.travelPatience);
+    const rate = (net >= 0 ? net * near : net / near) / Math.max(1, elapsed);
     const previous = valued.get(id);
     if (!previous || rate > previous.rate)
       valued.set(id, {
@@ -251,7 +330,16 @@ export function* deliberate(
         ...(fundingValue > 0 ? { funding: { shortfall: neededGold, gold: earned, value: fundingValue } } : {})
       });
   }
-  return [...valued.values()].sort((a, b) => Number(b.urgent ?? false) - Number(a.urgent ?? false) || b.rate - a.rate);
+  // Ingots are sold only as a last resort: while crafting them pays, what it makes of them is sold instead.
+  const ingots = (o: Option) =>
+    !!o.consumes?.some((id) => (mind.belongings().get(id)?.name ?? '').split('/').some((t) => isA(t, 'BaseIngot')));
+  const sale = (o: Option) => o.steps.some((s) => s.verb === 'sell-to');
+  const crafts = [...valued.values()].some(
+    (o) => o.rate > 0 && !sale(o) && ingots(o) && o.steps.some((s) => s.verb === 'gump-response')
+  );
+  return [...valued.values()]
+    .filter((o) => !crafts || !sale(o) || !ingots(o))
+    .sort((a, b) => Number(b.urgent ?? false) - Number(a.urgent ?? false) || b.rate - a.rate);
 }
 
 export function choices(...args: Parameters<typeof deliberate>): Valued[] {

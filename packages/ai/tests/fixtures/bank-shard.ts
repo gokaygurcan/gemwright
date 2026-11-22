@@ -56,6 +56,10 @@ export function bankShard() {
     ])
   );
   world.apply(mobileIncoming(20, 400, 12, 10, 0, 6));
+  // The banker who opens its box when it says "bank" in earshot.
+  world.apply(mobileIncoming(21, 400, 10, 12, 0, 4));
+  const banker = world.entities.get(21);
+  if (banker) world.put({ ...banker, properties: [{ cliloc: 1050045, arguments: ' \tAbel\t the banker' }] });
   world.apply(variable(0xc1, protection));
   for (const item of items.values()) emit(item);
   status();
@@ -71,7 +75,9 @@ export function bankShard() {
     },
     requestName: () => {},
     say: (text: string) => {
-      if (text === 'bank') bankVisits++;
+      if (text !== 'bank') return;
+      bankVisits++;
+      world.shown.add(5);
     },
     setWarMode: (enabled: boolean) => {
       world.warMode = enabled;

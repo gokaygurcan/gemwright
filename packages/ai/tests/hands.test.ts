@@ -272,3 +272,51 @@ test('after a teleporter it asks the shard where it stands', async () => {
   expect(await hands.do({ verb: 'walk', x: 500, y: 500, range: 0 }, () => true)).toBe(true);
   expect(asked).toBe(1);
 });
+
+// Owen Ward at 3559,2409: believing it stood at height 11 on ground at 15, every route from there
+// failed until a step put it right. With no way from where it thinks it is, it asks the shard first.
+test('with no route from where it believes it stands, it asks the shard where it is and tries again', async () => {
+  const { session, world } = client();
+  world.position = { ...world.position, z: 11 };
+  let asked = 0;
+  const from: number[] = [];
+  Object.assign(session, {
+    resyncPosition: async () => {
+      asked++;
+      world.position = { ...world.position, z: 15 };
+      return true;
+    }
+  });
+  const terrain = {
+    pathAsync: async (start: { x: number }, goal: { x: number }) =>
+      Array.from({ length: Math.max(0, goal.x - start.x) }, (_, i) => ({ x: start.x + i + 1, y: 10, z: 15 }))
+  } as unknown as Terrain;
+  const hands = new Hands(session, terrain);
+  hands.reach = {
+    route: (here: { z: number }) => {
+      from.push(here.z);
+      return here.z === 15 ? { steps: 90, legs: [{ kind: 'walk', x: 100, y: 10, z: 15 }] } : undefined;
+    }
+  } as never;
+  expect(await hands.do({ verb: 'walk', x: 100, y: 10, range: 0 }, () => true)).toBe(true);
+  expect(asked).toBe(1);
+  expect(from).toEqual([11, 15]);
+});
+
+// New Haven's forge at 3467,2541 is a decorated item, not part of the map: aimed at as a map tile
+// there, the shard found no forge and answered nothing (Owen Ward's smelts, refused at the target).
+test('a forge that is an item where it stands is aimed at as that item', async () => {
+  const { session, world } = client();
+  world.target = {};
+  world.entities.set(77, { serial: 77, kind: 'item', graphic: 4017, position: { x: 3467, y: 2541, z: 35 } } as never);
+  const aimed: { serial: number; graphic: number }[] = [];
+  Object.assign(session, {
+    target: (location: { serial: number; graphic: number }) => {
+      aimed.push(location);
+      world.journal.push({ cliloc: 501988 } as never);
+      world.target = null;
+    }
+  });
+  await new Hands(session, undefined).do({ verb: 'target', x: 3467, y: 2541, z: 36, graphic: 4017 }, () => true);
+  expect(aimed[0]?.serial).toBe(77);
+});

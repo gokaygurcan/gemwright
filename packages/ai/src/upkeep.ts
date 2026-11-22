@@ -7,12 +7,43 @@ import { bankBatch, bankSteps, byWay } from './banking';
 import { equipmentToKeep, weaponSkill } from './inventory';
 import { harvestBy, isKeepsake } from './knowledge';
 import type { Mind } from './mind';
+import { bodyOf } from './motion';
 import type { Option } from './options';
 import { craftSkill } from './self';
 import type { Terrain } from './terrain';
+import { tileSeconds } from './travel';
 
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+// Raised again and not yet back to most of its health: it fights no new fight meanwhile.
+export function recovering(mind: Mind) {
+  const health = mind.self.health;
+  return mind.care.mending && !GHOST_BODIES.has(mind.self.body ?? 0) && !!health && health.current < health.max * 0.8;
+}
+
+// Raised outside a guarded town with one nearer than its health is from coming back (it heals on
+// the way): it goes there. Raised far off, it stays by the healer who raised it. Until it has seen
+// how fast it heals, about 0.3 a second (Finn Gray's 13 to 91 of 112 in 265 seconds).
+export function safety(mind: Mind, bankers: readonly { x: number; y: number }[]): Option | undefined {
+  const here = mind.position;
+  const health = mind.self.health;
+  if (!recovering(mind) || mind.guarded !== false || !here || !health) return;
+  const town = byWay(mind.steps, here, here.map, bankers)[0];
+  const tiles =
+    town && (mind.steps?.({ ...here, map: here.map ?? 1 }, { ...town, z: here.z }) ?? Number.POSITIVE_INFINITY);
+  if (!town || tiles === undefined) return;
+  const walk = tiles * tileSeconds(bodyOf(mind));
+  const rate = mind.care.healing(Date.now(), health.current) ?? 0.3;
+  if (walk >= (health.max * 0.8 - health.current) / rate) return;
+  return {
+    key: 'recover in town',
+    urgent: true,
+    value: 0,
+    seconds: walk,
+    steps: [{ verb: 'walk', x: town.x, y: town.y, range: 3 }]
+  };
+}
 
 export function recovery(mind: Mind): Option | undefined {
   const here = mind.position;
@@ -20,8 +51,7 @@ export function recovery(mind: Mind): Option | undefined {
   if (mind.care.needsHelp())
     return { key: 'ask for stuck help', urgent: true, value: 0, seconds: 130, steps: [{ verb: 'help' }] };
   if (GHOST_BODIES.has(mind.self.body ?? 0)) return;
-  if (mind.care.mending && mind.self.health && mind.self.health.current < mind.self.health.max * 0.8)
-    return { key: 'mend after death', urgent: true, value: 0, seconds: 3, steps: [{ verb: 'rest', seconds: 3 }] };
+  if (recovering(mind)) return;
   const died = mind.care.corpse;
   if (!died || mind.care.corpseTried === died.at || died.map !== here.map || Date.now() - died.at >= 7 * 60_000) return;
   // Going back to the same place to die again never recovers anything.

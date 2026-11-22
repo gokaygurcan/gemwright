@@ -56,6 +56,8 @@ function resident(name = 'IronIngot', amount = 3000, weight = 600) {
     position: { x: 10, y: 10, z: 0, direction: 0 },
     status: { weight: 100, maxWeight: 150 },
     entities,
+    // Its bank box, shown open.
+    shown: new Set([5]),
     journal: []
   };
   const moves: { serial: number; container: number; amount: number | undefined }[] = [];
@@ -174,8 +176,8 @@ test('an already overloaded resident returns excess at the bank before attemptin
   if (vendor) vendor.x = 100;
   const best = choices(r.mind, undefined, new Set(), r.places)[0];
   expect(best?.key).toBe('return excess to bank');
-  expect(best?.steps.map((s) => s.verb)).toEqual(['deposit']);
-  expect(best?.steps[0]).toMatchObject({ amounts: { 10: 2750 } });
+  expect(best?.steps.map((s) => s.verb)).toEqual(['say', 'deposit']);
+  expect(best?.steps[1]).toMatchObject({ amounts: { 10: 2750 } });
 });
 
 test('known bank equipment remains available after reconnect instead of being sold as unused goods', () => {

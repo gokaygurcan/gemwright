@@ -43,6 +43,9 @@ export class Things {
   // What a mobile calls itself (its character name), as distinct from what kind of thing it is: a
   // person is a Person, and Marcy is Marcy.
   readonly labels = new Map<number, string>();
+  // Who a person turned out to be once its title was read (a vendor's trade), remembered as a player
+  // remembers Lyle the tinker: a later sight of the same one shows only a person again.
+  readonly acquainted = new Map<number, string>();
   readonly mobiles = new Set<number>();
   readonly owned = new Map<number, { name: string; amount: number }>();
   readonly held = new Set<number>();
@@ -116,7 +119,12 @@ export class Things {
         this.present.add(serial);
         if (typeof data.notoriety === 'number') this.notorieties.set(serial, data.notoriety);
         if (typeof data.graphic === 'number') this.graphics.set(serial, data.graphic);
-        if (Array.isArray(data.is) || event.kind !== 'changed') this.names.set(serial, this.nameOf(data));
+        if (Array.isArray(data.is) || event.kind !== 'changed') {
+          const name = this.nameOf(data);
+          const mobile = data.kind === 'mobile' || this.mobiles.has(serial);
+          if (mobile && name !== 'Person' && name.split('/').includes('Person')) this.acquainted.set(serial, name);
+          this.names.set(serial, (mobile && name === 'Person' && this.acquainted.get(serial)) || name);
+        }
         // A character's name arrives in its own later event, not with the mobile's first sight.
         if (data.kind === 'mobile' || this.mobiles.has(serial)) {
           this.mobiles.add(serial);

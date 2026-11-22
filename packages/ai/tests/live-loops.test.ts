@@ -161,7 +161,7 @@ test('over its limit with nothing worth doing it puts down the least it can, and
 });
 
 for (const completed of [false, true]) {
-  test(`the live loop changes plans after ${completed ? 'six empty completions' : 'three refusals'}`, async () => {
+  test(`the live loop changes plans after ${completed ? 'three empty completions' : 'three refusals'}`, async () => {
     const world = new WorldView();
     world.serial = 1;
     world.position = { x: 100, y: 100, z: 0, direction: 0 };
@@ -199,7 +199,7 @@ for (const completed of [false, true]) {
         () => stopped,
         () => {}
       );
-      expect(tried).toEqual([...Array(completed ? 6 : 3).fill('first'), 'different']);
+      expect(tried).toEqual([...Array(3).fill('first'), 'different']);
     } finally {
       clearTimeout(timer);
       choose.mockRestore();
@@ -242,7 +242,7 @@ test('urgent safety work is performed even when its score would otherwise trigge
   }
 });
 
-test('a plan abandoned for a better one is an unrealized experience and never counts against it', async () => {
+test('a plan broken off three times for another without progress is a loop, and the other is done', async () => {
   const world = new WorldView();
   world.serial = 1;
   world.position = { x: 100, y: 100, z: 0, direction: 0 };
@@ -264,7 +264,7 @@ test('a plan abandoned for a better one is an unrealized experience and never co
   const act = spyOn(Hands.prototype, 'do').mockImplementation(async (step, going) => {
     if (step.verb !== 'say') return true;
     tried.push(step.text);
-    if (tried.length >= 6) {
+    if (tried.length >= 4) {
       stopped = true;
       return true;
     }
@@ -288,10 +288,9 @@ test('a plan abandoned for a better one is an unrealized experience and never co
       () => stopped,
       () => {}
     );
-    // Six times over: had a broken-off walk counted as a failure, the third would have been its
-    // last and the other course would have taken its place.
-    expect(tried.length).toBeGreaterThanOrEqual(6);
-    expect(tried.every((text) => text === 'first')).toBe(true);
+    // Rel'Ahm's loop: broken off for the other every time, never ending on its own. The third time
+    // is its last, and the other course takes its place.
+    expect(tried).toEqual(['first', 'first', 'first', 'different']);
   } finally {
     clearTimeout(timer);
     choose.mockRestore();

@@ -4,6 +4,8 @@ export class CareMemory {
   deaths: { at: number; x?: number; y?: number; map?: number | null }[] = [];
   stranded: number[] = [];
   mending = false;
+  // Its health when it first saw itself raised, to learn how fast it comes back.
+  raisedAt?: { at: number; hits: number };
   corpse?: { at: number; x: number; y: number; z: number; map: number | null };
   corpseTried?: number;
   rode = false;
@@ -13,6 +15,10 @@ export class CareMemory {
   knownSpells = new Set<number>();
   spending: { at: number; amount: number }[] = [];
   cooldowns = new Map<string, number>();
+  // Kinds of its things that showed no target when used (a Scythe), and that only got kindling
+  // from a tree ("An axe would probably get you more wood"): no tools to gather with, or poor ones.
+  untargeted = new Set<string>();
+  kindlingOnly = new Set<string>();
 
   observe(event: HistoryEvent) {
     const data = event.data as Record<string, unknown>;
@@ -34,6 +40,8 @@ export class CareMemory {
         this.spending.push({ at: event.at, amount: data.amount });
       }
       if (action === 'spell-known') this.knownSpells.add(Number(data.spell));
+      if (action === 'no-target') this.untargeted.add(String(data.name));
+      if (action === 'kindling-only') this.kindlingOnly.add(String(data.name));
       if (action === 'corpse-failed') this.corpseTried = this.corpse?.at;
       if (action === 'corpse') this.corpse = undefined;
       if (action === 'claim') {
@@ -53,8 +61,19 @@ export class CareMemory {
     if (event.kind === 'self' || event.kind === 'awake') {
       const self = event.kind === 'awake' ? data.self : data;
       const health = (self as { health?: { current: number; max: number } } | undefined)?.health;
-      if (health && health.current >= health.max * 0.8) this.mending = false;
+      if (health && this.mending && !this.raisedAt) this.raisedAt = { at: event.at, hits: health.current };
+      if (health && health.current >= health.max * 0.8) {
+        this.mending = false;
+        this.raisedAt = undefined;
+      }
     }
+  }
+
+  // Hit points a second it has been seen to get back since it was raised, once enough time has passed.
+  healing(now: number, hits: number) {
+    const from = this.raisedAt;
+    if (!from || now - from.at < 10_000 || hits <= from.hits) return undefined;
+    return (hits - from.hits) / ((now - from.at) / 1000);
   }
 
   trainingSpent(now = Date.now()) {

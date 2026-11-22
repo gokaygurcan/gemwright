@@ -96,6 +96,11 @@ export class Beliefs {
 
   restore(state: ReturnType<Beliefs['snapshot']>) {
     Object.assign(this, state);
+    // A checkpoint from before attempts were counted, or kept whole, holds every attempt.
+    for (const [key, pasts] of this.pasts) {
+      if (!this.tried.has(key)) this.tried.set(key, pasts.length);
+      forget(pasts);
+    }
   }
 
   private readonly travel = new Map<string, { steps: number; seconds: number; stamina: number }>();
@@ -141,7 +146,9 @@ export class Beliefs {
     const past = this.executions.get(id);
     return past ? (past.succeeded + tuning.chancePrior) / (past.tries + tuning.chancePrior) : 1;
   }
+  // Its recent attempts of each kind in detail; the rest only as their totals, moments and count.
   private readonly pasts = new Map<string, { context: Context; outcome: Outcome }[]>();
+  private readonly tried = new Map<string, number>();
   private readonly totals = new Map<string, Outcome>();
   private readonly moments = new Map<string, Map<string, { n: number; mean: number; m2: number }>>();
   private readonly earned = new Map<string, { better: number; moved: number }>();
@@ -175,10 +182,27 @@ export class Beliefs {
     }
     this.moments.set(key, moments);
     pasts.push({ context, outcome });
+    forget(pasts);
+    this.tried.set(key, (this.tried.get(key) ?? pasts.length - 1) + 1);
     fold(this.lived, outcome);
     this.attempts++;
     this.pasts.set(key, pasts);
   }
+
+  // What its own crafting has made: what answering a craft menu opened with a tool of its own gave it.
+  made() {
+    if (this.madeAt !== this.attempts) {
+      this.madeAt = this.attempts;
+      this.products = new Set(
+        [...this.totals]
+          .filter(([key]) => /^double-click my \S+ > gump-response /.test(key))
+          .flatMap(([, total]) => Object.keys(total.gained))
+      );
+    }
+    return this.products;
+  }
+  private madeAt = -1;
+  private products = new Set<string>();
 
   // How much a part of the situation counts: how much it has made predictions better, of all it has
   // changed them. A part that helps by chance as often as it hurts nets out to nothing.
@@ -209,6 +233,7 @@ export class Beliefs {
 
   expect(key: string, context: Context, foresight?: Partial<Outcome>, trying: Record<string, number> = {}) {
     const pasts = this.pasts.get(key) ?? [];
+    const tried = this.tried.get(key) ?? pasts.length;
     const spread = new Map<string, { sd: number; weight: number }>();
     for (const part of Object.keys(context)) {
       const moment = this.moments.get(key)?.get(part);
@@ -220,7 +245,7 @@ export class Beliefs {
     if (!spread.size) {
       const accumulated = this.totals.get(key);
       if (accumulated) fold(total, accumulated);
-      weight = pasts.length;
+      weight = tried;
     } else
       for (const past of pasts) {
         let distance = 0;
@@ -238,10 +263,14 @@ export class Beliefs {
       weight++;
     }
     return {
-      n: pasts.length,
+      n: tried,
       alike: round(weight - (foresight ? 1 : 0)),
       foreseen: !!foresight,
       outcome: weight ? scale(total, 1 / weight) : undefined
     };
   }
 }
+
+const forget = (pasts: unknown[]) => {
+  if (pasts.length > tuning.pastsKept) pasts.splice(0, pasts.length - tuning.pastsKept);
+};

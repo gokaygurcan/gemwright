@@ -1,12 +1,13 @@
 import { craftSystemOf, isA, npcTypes, sells } from '@gemwright/common/game/rules';
 import { Layer } from '@gemwright/network/layers';
 
-import { areaWork, bestInArea } from './area-work';
+import { areaWork, bestNear } from './area-work';
 import {
   bankBatch,
   bankSteps,
   depositing,
   inspectStored,
+  mayHunt,
   overload,
   storedEquipment,
   storedRobes,
@@ -23,7 +24,7 @@ import { practice } from './practice';
 import { productionIncome } from './production';
 import { craftSkill } from './self';
 import type { Terrain, WorkTile } from './terrain';
-import { bankRoom, guards, insurance, mountCare, recovery, scavenging } from './upkeep';
+import { bankRoom, guards, insurance, mountCare, recovering, recovery, safety, scavenging } from './upkeep';
 
 // What its hands do, one client verb at a time (hands.ts).
 export type Step =
@@ -50,7 +51,16 @@ export type Step =
   | { verb: 'balance' }
   | { verb: 'deposit'; items: number[]; amounts?: Record<number, number> }
   | { verb: 'withdraw'; items: number[]; amounts?: Record<number, number> }
-  | { verb: 'buy'; graphic: number; price: number; amount?: number; training?: boolean }
+  | {
+      verb: 'buy';
+      graphic: number;
+      price: number;
+      amount?: number;
+      training?: boolean;
+      types?: string[];
+      // Where the vendor it walked to stands.
+      at?: { x: number; y: number };
+    }
   | { verb: 'learn-spell'; spell: number; scroll: number; probe: boolean }
   | { verb: 'craft'; skill: string; tools: number[]; group: number; label: number; spell?: number }
   | { verb: 'sell'; vendor: number; items: number[] }
@@ -79,6 +89,13 @@ export interface Option {
   urgent?: boolean;
   // The seconds of the way to somewhere it seeks, measured along that way (walk-graph.ts).
   walk?: number;
+  // For a trip to a spawn: the odds its kind is there when it arrives (ventures.ts).
+  found?: number;
+  // Getting the tool of its trade back: taking one from its bank, or buying one (banking.ts).
+  tool?: boolean;
+  // For a trip to a spawn: how many of its kind the spawner keeps there, each fought in turn once
+  // there (a hunt is never one kill).
+  kills?: number;
 }
 type Spot = { x: number; y: number; z: number };
 
@@ -91,6 +108,12 @@ const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 // (the key the mind learns it by), the client verbs that make it, and what the wiki foresees of it:
 // fighting a creature in view, working a tile with a tool it carries, smelting ore at a forge,
 // selling what it carries to a vendor who buys it. Spots it found spent are left alone.
+const sum = (all: Record<string, number>[]) =>
+  all.reduce<Record<string, number>>((t, one) => {
+    for (const [k, v] of Object.entries(one)) t[k] = (t[k] ?? 0) + v;
+    return t;
+  }, {});
+
 export function options(
   mind: Mind,
   terrain: Terrain | undefined,
@@ -106,7 +129,7 @@ export function options(
   if (guard) return [guard];
   const response = mind.encounter?.response();
   if (response) return [response];
-  const care = recovery(mind);
+  const care = recovery(mind) ?? safety(mind, bankers);
   if (care) return [care];
   const overburdened = overload(mind, bankers);
   if (overburdened) found.push(...overburdened);
@@ -120,23 +143,47 @@ export function options(
     ...training
   );
   const moving = movement(bodyOf(mind), mind.locomotion.experience, mind.temper.curiosity);
+  const tools = tooling(mind, vendors, bankers);
+  const hunts = mayHunt(mind, tools);
   for (const entity of mind.sights()) {
     const serial = entity.serial;
     const name = mind.call(serial);
     if (entity.kind !== 'mobile' || !name || !entity.position || away(here, entity.position) > 18) continue;
-    // Only one it has read the name of, unless it struck first: a cat and a hell cat look alike.
-    if (mind.creature(name) && (entity.label ? mind.attackable(serial) : mind.struck(serial)))
+    // Only one it has read the name of, unless it struck first: a cat and a hell cat look alike. And
+    // only one it would take on, judging what is about it as its hands will when they come to it,
+    // unless it is already fighting it: one that struck it is fought back, as a player hits back.
+    const foe = mind.struck(serial);
+    // And only one it can see: one behind a wall it does not set out to fight.
+    const seen = terrain?.sight?.(here, entity.position) !== false;
+    if (
+      mind.creature(name) &&
+      (entity.label ? mind.attackable(serial) : foe) &&
+      // One that struck it, anyone fights back; setting on one is a fighter's work, or the way back
+      // to its own work for one who cannot pay for its tool.
+      (foe || (hunts && seen && mind.encounter?.allows(serial) !== false))
+    )
       found.push({
         key: `attack ${name}`,
         id: `attack ${serial}`,
-        steps: [...arming(mind, terrain), { verb: 'fight', serial }]
+        steps: [...arming(mind, terrain), { verb: 'fight', serial, ...(foe ? { back: true } : {}) }]
       });
   }
   // What it carries: its own things in view, not those in its bank box (out of reach once it closes).
   const mine = [...mind.belongings()].filter(([serial]) => mind.sight(serial) !== undefined && !mind.banked(serial));
+  // Not what showed no target when used; nor what only got kindling while a proper tool is at hand.
+  const usable = (name: string) => !mind.untargeted(name);
+  const proper = (name: string, skill: string) =>
+    mine.some(
+      ([, other]) =>
+        other.name !== name &&
+        usable(other.name) &&
+        !mind.care.kindlingOnly.has(other.name) &&
+        harvestBy(other.name)?.skill === skill
+    );
   for (const [tool, { name }] of mine) {
     const harvest = harvestBy(name);
-    if (!harvest || !terrain) continue;
+    if (!harvest || !terrain || !usable(name) || !mind.gathers(harvest.skill)) continue;
+    if (mind.care.kindlingOnly.has(name) && proper(name, harvest.skill)) continue;
     // Equivalent affordances compete by value and travel cost across the whole map.
     const appraisals = new Map<string, ReturnType<Mind['appraise']>>();
     const appraisal = (spot: Pick<WorkTile, 'id' | 'land'>) => {
@@ -172,21 +219,23 @@ export function options(
             away(here, spot),
             mind.chance(`harvest ${tool} ${spot.x},${spot.y},${spot.z}`) * mind.availability(spot.x, spot.y)
           );
-    // The nearest ground worth working first: a seam a few steps away is not left for one across the
-    // map. Each ring outward is only looked at while the ground inside it offers nothing worth the
-    // dig — spent, exhausted, or worked out — and within a ring the yield still decides.
-    // Kept to some cities, the ground is looked for among the tiles listed inside them at start
-    // (area-work.ts); otherwise across the map's own index.
-    const table = mind.bounds ? areaWork(harvest.tiles) : undefined;
+    // Kept to some cities, the ground is looked for among the tiles listed inside them at start,
+    // what is on screen first (area-work.ts). Otherwise across the map's own index, the nearest
+    // ground worth working first: each ring outward is only looked at while the ground inside it
+    // offers nothing worth the dig (spent, exhausted, or worked out), and within a ring the yield
+    // still decides.
+    const area = mind.bounds ? areaWork(harvest.tiles) : undefined;
     let spots: WorkTile[] = [];
-    for (const radius of [40, 80, 160, 320, Number.POSITIVE_INFINITY]) {
-      const within = (spot: WorkTile) => away(here, spot) <= radius;
-      const scored = (spot: WorkTile) => (within(spot) ? score(spot) : Number.NEGATIVE_INFINITY);
-      const upper = (kind: Pick<WorkTile, 'id' | 'land'>, distance: number) =>
-        distance > radius ? Number.NEGATIVE_INFINITY : Math.max(-1, rated(kind, distance, 1));
-      spots = table ? bestInArea(table, here, scored, upper) : terrain.bestTiles(harvest.tiles, here, scored, upper);
-      if (spots.some((spot) => score(spot) >= 0)) break;
-    }
+    if (area) spots = bestNear(area, here, score, (kind, distance) => Math.max(-1, rated(kind, distance, 1)));
+    else
+      for (const radius of [40, 80, 160, 320, Number.POSITIVE_INFINITY]) {
+        const within = (spot: WorkTile) => away(here, spot) <= radius;
+        const scored = (spot: WorkTile) => (within(spot) ? score(spot) : Number.NEGATIVE_INFINITY);
+        const upper = (kind: Pick<WorkTile, 'id' | 'land'>, distance: number) =>
+          distance > radius ? Number.NEGATIVE_INFINITY : Math.max(-1, rated(kind, distance, 1));
+        spots = terrain.bestTiles(harvest.tiles, here, scored, upper);
+        if (spots.some((spot) => score(spot) >= 0)) break;
+      }
     for (const spot of spots) {
       const target = spot.id === undefined ? `land${spot.land}` : `tile${spot.id}`;
       found.push({
@@ -234,49 +283,75 @@ export function options(
   ]
     .filter((forge) => mind.allowed(forge))
     .sort((a, b) => away(here, a) - away(here, b));
+  // Ore it carries is smelted a type at a time, every pile of that type at one go, so the whole
+  // load is weighed as one job; ore in its bank one pile at a time, as the pack takes it.
+  const piles = new Map<string, number[]>();
+  for (const [serial, { name }] of mind.belongings()) {
+    if (mind.banked(serial)) piles.set(`${serial}`, [serial]);
+    else if (mind.sight(serial) !== undefined) piles.set(name, [...(piles.get(name) ?? []), serial]);
+  }
   for (const forge of forges) {
-    for (const [ore, { name, amount: owned }] of mind.belongings()) {
+    for (const ores of piles.values()) {
+      const ore = ores[0] as number;
+      const name = mind.belongings().get(ore)?.name ?? '';
+      const owned = ores.reduce((sum, id) => sum + (mind.belongings().get(id)?.amount ?? 0), 0);
       const stored = mind.banked(ore);
-      if (!stored && mind.sight(ore) === undefined) continue;
       const batch = stored ? bankBatch(mind, [{ serial: ore, amount: owned }], true) : undefined;
       const withdrawal = batch && bankSteps(mind, bankers, batch.batch);
       if (stored && !withdrawal) continue;
-      const amount = batch?.batch[0]?.amount ?? owned;
       const type = name.split('/').find((t) => t.endsWith('Ore') && t !== 'BaseOre');
       if (!type || !forge) continue;
-      const graphic = mind.graphicOf(ore) ?? 0;
-      const smelt = foreseeSmelt(type, amount, graphic, mind.skill('Mining'), mind.skillTotal);
+      const each = ores.map((id) =>
+        foreseeSmelt(
+          type,
+          batch?.batch[0]?.amount ?? mind.belongings().get(id)?.amount ?? 0,
+          mind.graphicOf(id) ?? 0,
+          mind.skill('Mining'),
+          mind.skillTotal
+        )
+      );
+      const smelt = {
+        ...each[0],
+        gained: sum(each.map((e) => e.gained)),
+        lost: sum(each.map((e) => e.lost))
+      };
       if (!Object.values(smelt.gained).some((amount) => amount > 0)) continue;
+      const ingots = Object.entries(smelt.gained).reduce((t, [n, k]) => t + k * (mind.unitWeight(n) ?? 0.1), 0);
       found.push({
         key: `double-click my ${name} > target ${forge.serial === undefined ? `tile${forge.id}` : mind.call(forge.serial)}`,
-        id: `smelt ${ore} ${forge.x},${forge.y}`,
-        consumes: [ore],
+        id: `smelt ${ores.join(',')} ${forge.x},${forge.y}`,
+        consumes: ores,
         loads: batch?.weight,
         frees: stored
-          ? -Object.entries(smelt.gained).reduce((sum, [name, n]) => sum + n * (mind.unitWeight(name) ?? 0.1), 0)
+          ? -ingots
           : Math.max(
               0,
-              (mind.unitWeight(name) ?? 0) * (smelt.lost[type] ?? 0) -
-                Object.entries(smelt.gained).reduce((sum, [name, n]) => sum + n * (mind.unitWeight(name) ?? 0.1), 0)
+              ores.reduce((t, id) => t + (mind.described(id)?.weight ?? 0), 0) *
+                Math.min(1, (smelt.lost[type] ?? 0) / Math.max(1, owned)) -
+                ingots
             ),
         steps: [
           ...(withdrawal ?? []),
           { verb: 'walk', x: forge.x, y: forge.y, range: reach },
-          { verb: 'use', serial: ore },
-          forge.serial === undefined
-            ? { verb: 'target', x: forge.x, y: forge.y, z: forge.z, graphic: forge.id }
-            : { verb: 'target', serial: forge.serial }
+          ...ores.flatMap((id): Step[] => [
+            { verb: 'use', serial: id },
+            forge.serial === undefined
+              ? { verb: 'target', x: forge.x, y: forge.y, z: forge.z, graphic: forge.id }
+              : { verb: 'target', serial: forge.serial }
+          ])
         ],
-        foresight: { ...smelt, seconds: 1 }
+        foresight: { ...smelt, seconds: ores.length }
       });
     }
   }
   found.push(...taming(mind));
-  found.push(...sales(mind, vendors, bankers, terrain, reserved));
+  // Short of gold for something it wants: then what it keeps in its bank may be sold to pay for it.
+  const short = [...found, ...tools].some((o) => (o.requiresGold ?? 0) > mind.funds());
+  found.push(...sales(mind, vendors, bankers, terrain, reserved, short));
   found.push(...inspectStored(mind, bankers));
   found.push(...storedEquipment(mind, bankers, terrain));
   found.push(...storedRobes(mind, bankers));
-  found.push(...tooling(mind, vendors, bankers));
+  found.push(...tools);
   found.push(...interactions(mind, bankers, reserved));
   const work = productionIncome(mind, found, vendors);
   const next = work
@@ -292,7 +367,23 @@ export function options(
         (a.option.value ?? a.prediction?.value ?? -Infinity) /
           Math.max(1, a.prediction?.seconds ?? a.option.seconds ?? 1)
     )[0];
-  if (!overburdened) work.push(...depositing(mind, bankers, terrain, next?.prediction?.outcome?.died ?? 0, reserved));
+  // What a practice it might take up could use is not held back from the bank: only the plan it is
+  // at holds its things (planning.ts).
+  // Ore it can smelt at a forge it reaches is smelted, not stored: only ingots go to the bank.
+  const smeltable = new Set(
+    found.filter((o) => o.id?.startsWith('smelt ')).flatMap((o) => o.consumes?.filter((id) => !mind.banked(id)) ?? [])
+  );
+  if (!overburdened) work.push(...depositing(mind, bankers, terrain, next?.prediction?.outcome?.died ?? 0, smeltable));
+  // Raised again and still weak: anything useful but a new fight (fighting back stays), or a rest.
+  if (recovering(mind)) {
+    const rest: Option = {
+      key: 'rest after resurrection',
+      value: 0,
+      seconds: 3,
+      steps: [{ verb: 'rest', seconds: 3 }]
+    };
+    return [...work.filter((o) => !o.steps.some((s) => s.verb === 'seek' || (s.verb === 'fight' && !s.back))), rest];
+  }
   return work;
 }
 
@@ -315,9 +406,9 @@ function interactions(
   const stations = [...mind.sights()]
     .filter((entity) => entity.kind === 'item' && entity.position && isStation(entity.graphic ?? 0))
     .sort((a, b) => away(here, a.position as Spot) - away(here, b.position as Spot));
-  const inputs = (key: string) => {
+  const inputs = (key: string, also: { serial: number; amount: number }[] = []) => {
     const expected = mind.appraise(key)?.outcome;
-    const requested: { serial: number; amount: number }[] = [];
+    const requested: { serial: number; amount: number }[] = [...also];
     const consumes: number[] = [];
     for (const [name, amount] of Object.entries(expected?.lost ?? {})) {
       let remaining = Math.ceil(amount);
@@ -351,7 +442,13 @@ function interactions(
   // Every menu reachable from the one a use opens, each reached by answering the buttons that lead
   // there: the whole chain, its branches, and the ways back to where it started. `address` is what
   // the keys call it, `name` what its menus are kept under.
-  const menus = (address: string, name: string, serial: number, before: Step[]) => {
+  const menus = (
+    address: string,
+    name: string,
+    serial: number,
+    before: Step[],
+    also: { serial: number; amount: number }[] = []
+  ) => {
     const rootKey = mind.root(name);
     const root = rootKey === undefined ? undefined : mind.menu(rootKey);
     if (rootKey === undefined || !root) return false;
@@ -362,7 +459,7 @@ function interactions(
       for (const button of menu.buttons) {
         const path = node.via.map((step) => ` > gump-response ${step.gump}:${step.button}`).join('');
         const key = `double-click ${address}${path} > gump-response ${menu.gump}:${button}`;
-        const supply = inputs(key);
+        const supply = inputs(key, also);
         if (!supply) continue;
         found.push({
           key,
@@ -388,14 +485,30 @@ function interactions(
     }
     return true;
   };
-  for (const [serial, item] of mind.belongings()) {
-    if (mind.sight(serial) === undefined || mind.banked(serial) || reserved.has(serial)) continue;
-    // Only the tools of a craft it has some skill in.
-    const system = item.name
+  const systemOf = (name: string) =>
+    name
       .split('/')
       .map((type) => craftSystemOf(type))
       .find(Boolean);
+  const carriedSystems = new Set(
+    [...mind.belongings()].flatMap(([serial, item]) =>
+      mind.sight(serial) !== undefined && !mind.banked(serial) ? [systemOf(item.name)] : []
+    )
+  );
+  const bankedSystems = new Set<string>();
+  for (const [serial, item] of mind.belongings()) {
+    if (reserved.has(serial)) continue;
+    // Only the tools of a craft it has some skill in.
+    const system = systemOf(item.name);
     if (!system || !(mind.skill(craftSkill[system] ?? '') > 0)) continue;
+    // A tool kept in its bank is taken out to work, one of a craft it carries none of.
+    if (mind.banked(serial)) {
+      if (carriedSystems.has(system) || bankedSystems.has(system)) continue;
+      bankedSystems.add(system);
+      menus(`my ${item.name}`, item.name, serial, [], [{ serial, amount: 1 }]);
+      continue;
+    }
+    if (mind.sight(serial) === undefined) continue;
     if (menus(`my ${item.name}`, item.name, serial, [])) continue;
     if (mind.asksTarget(item.name)) {
       const station = stations.find((entity) => entity.position !== undefined && away(here, entity.position) <= 18);

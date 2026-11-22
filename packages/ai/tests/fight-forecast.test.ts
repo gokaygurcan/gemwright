@@ -167,3 +167,34 @@ test('an attacker is known by its attack animation aimed at the resident, whatev
   expect(swingingAt(6)).toEqual([80]);
   expect(swingingAt(2)).toEqual([]);
 });
+
+// A brigand is named at random (Yervant, Marla): it is no Adrian or Elder Abbein, whose names are
+// their own, and the title it shows ("the brigand") says what it is.
+test('a townsperson-bodied creature is judged by its title, not as the first kind sharing its body', async () => {
+  const { statsOf } = await import('../src/fight-forecast');
+  const titled = (name: string, title: string, graphic: number) =>
+    statsOf({
+      serial: 1,
+      kind: 'mobile',
+      graphic,
+      name,
+      properties: [{ cliloc: 1050045, arguments: ` \t${name}\t ${title}` }]
+    } as never);
+  expect(titled('Yervant', 'the brigand', 400)?.hits).toEqual([86, 100]);
+  expect(titled('Marla', 'the brigand', 401)?.hits).toEqual([86, 100]);
+  expect(statsOf({ serial: 1, kind: 'mobile', graphic: 400, name: 'Yervant' } as never)?.hits?.[0] ?? 0).toBeLessThan(
+    1000
+  );
+});
+
+test('a brigand named Yervant is no Gregorio, whose name is his own', async () => {
+  const { identify } = await import('../src/knowledge');
+  const kinds = identify({
+    kind: 'mobile',
+    graphic: 400,
+    name: 'Yervant',
+    properties: [{ cliloc: 1050045, arguments: ' \tYervant\t the brigand' }]
+  });
+  expect(kinds).toContain('Brigand');
+  expect(kinds).not.toContain('Gregorio');
+});

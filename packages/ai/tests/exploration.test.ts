@@ -110,113 +110,41 @@ async function play(
   return recorded(events);
 }
 
-const seekId = (site: { x: number; y: number }) => `seek Zombie ${site.x},${site.y}`;
 // A harvest's own record: the plan it was part of says where it stood.
 const harvestIds = (list: Recorded[]) =>
   list
     .filter((entry) => entry.kind === 'plan-ended' && HARVEST.test(String(entry.data.key ?? '')))
     .map((entry) => String(entry.data.id ?? ''));
 
-test('it works out the town seam, leaves on the shard’s word, and takes up what the frontier holds', async () => {
+// A miner's living is mining: when the town seam gives out it goes looking for ground to work, not
+// for something to fight (it has a pickaxe; the shard's word of a zombie camp is not its business).
+test('it works out the town seam, then goes looking and works the rock it finds, never hunting', async () => {
   const miner = resident(minerTraits, ['Mining'], { Mining: 80, Wrestling: 75, Swords: 75, Tactics: 75 });
   const list = await play(miner, (current) => {
     const far = harvestIds(current).filter((id) => id.includes(`${FAR_MINE.x},${FAR_MINE.y}`));
-    const killed = current.some(
-      (entry) =>
-        entry.kind === 'outcome' && ATTACK.test(String(entry.data.key ?? '')) && entry.data.observed?.killed === 1
-    );
-    const empty = current.some(
-      (entry) =>
-        entry.kind === 'visited' &&
-        entry.data.x === PROMISE.x &&
-        entry.data.y === PROMISE.y &&
-        Array.isArray(entry.data.found) &&
-        !entry.data.found.includes('Zombie')
-    );
-    return far.length >= 2 && killed && empty;
+    return far.length >= 2;
   });
 
   // It worked the familiar seam first, while it gave.
   expect(harvestIds(list).filter((id) => id.includes(`${TOWN_MINE.x},${TOWN_MINE.y}`)).length).toBeGreaterThanOrEqual(
     2
   );
-
-  // The seam ran out, and the only thing left worth doing was the trip the shard's word named.
-  const leave = list.find((entry) => entry.kind === 'considered' && String(entry.data.doing ?? '').startsWith('go '));
-  expect(leave).toBeDefined();
-  if (!leave) throw new Error('It never left town');
-  expect((leave.data.options ?? []).some((option) => HARVEST.test(option.key))).toBe(false);
-
-  // On the way, it found ground nobody had told it of, and the finding outweighed the trip: the walk
-  // was broken off where the rock was, and the rock was worked where it stood — twice over at least,
-  // with nothing in between that took it elsewhere.
-  expect(
-    list.some(
-      (entry) => entry.kind === 'plan-ended' && entry.data.id === seekId(PROMISE) && entry.data.result === 'interrupted'
-    )
-  ).toBe(true);
-  const farMine = list.filter(
-    (entry) => entry.kind === 'plan-ended' && String(entry.data.id ?? '').includes(`${FAR_MINE.x},${FAR_MINE.y}`)
+  // Then the rock it came upon out of town, twice over at least.
+  expect(harvestIds(list).filter((id) => id.includes(`${FAR_MINE.x},${FAR_MINE.y}`)).length).toBeGreaterThanOrEqual(2);
+  // And never a fight it went looking for, nor a trip to a spawn.
+  expect(list.some((entry) => entry.kind === 'outcome' && ATTACK.test(String(entry.data.key ?? '')))).toBe(false);
+  expect(list.some((entry) => entry.kind === 'considered' && String(entry.data.doing ?? '').startsWith('go '))).toBe(
+    false
   );
-  expect(farMine.length).toBeGreaterThanOrEqual(2);
-  const first = farMine[0];
-  const last = farMine.at(-1);
-  if (!first || !last) throw new Error('The far rock was never worked');
-  expect(
-    list.some(
-      (entry) =>
-        entry.index > first.index &&
-        entry.index < last.index &&
-        entry.kind === 'considered' &&
-        String(entry.data.doing ?? '').startsWith('go ')
-    )
-  ).toBe(false);
-
-  // The rock gave out, and the camp it had seen held: it met the zombie, fought it and took what it
-  // carried.
-  const fight = list.find((entry) => entry.kind === 'outcome' && ATTACK.test(String(entry.data.key ?? '')));
-  expect(fight).toBeDefined();
-  expect(fight?.data.observed?.killed).toBe(1);
-  expect(fight?.data.observed?.gained?.Gold).toBeGreaterThanOrEqual(40);
-
-  // Then the other place the shard named, at last: reached, empty when it stood there, and said so.
-  expect(
-    list.some(
-      (entry) => entry.kind === 'plan-ended' && entry.data.id === seekId(PROMISE) && entry.data.result === 'completed'
-    )
-  ).toBe(true);
-  expect(
-    list.some(
-      (entry) =>
-        entry.kind === 'visited' &&
-        entry.data.x === PROMISE.x &&
-        entry.data.y === PROMISE.y &&
-        Array.isArray(entry.data.found) &&
-        !entry.data.found.includes('Zombie')
-    )
-  ).toBe(true);
-
-  // And it did not go back to the empty place: nothing since sends it there again.
-  const emptyAt = list.findIndex(
-    (entry) => entry.kind === 'plan-ended' && entry.data.id === seekId(PROMISE) && entry.data.result === 'completed'
-  );
-  expect(
-    list.some((entry) => entry.index > emptyAt && entry.kind === 'plan-ended' && entry.data.id === seekId(PROMISE))
-  ).toBe(false);
 }, 180_000);
 
 test('what it explored and found survives into the next session', async () => {
   const miner = resident(minerTraits, ['Mining'], { Mining: 80, Wrestling: 75, Swords: 75, Tactics: 75 });
-  await play(miner, (current) => {
-    const killed = current.some(
-      (entry) =>
-        entry.kind === 'outcome' && ATTACK.test(String(entry.data.key ?? '')) && entry.data.observed?.killed === 1
-    );
-    const worked = current.some(
+  await play(miner, (current) =>
+    current.some(
       (entry) => entry.kind === 'plan-ended' && String(entry.data.id ?? '').includes(`${FAR_MINE.x},${FAR_MINE.y}`)
-    );
-    return killed && worked;
-  });
+    )
+  );
 
   // The resident logs out, and in again back in town, with its history but nothing else.
   miner.shard.place(100, 100);
@@ -225,20 +153,6 @@ test('what it explored and found survives into the next session', async () => {
   const restored = new Mind('resident', (event) => miner.events.push(event), minerTraits, spawners, ['Mining']);
   restored.restore(snapshot);
   restored.steps = (from, to) => Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y));
-
-  // A fresh mind knows only the shard's word; the returning one also carries everything it did. Both
-  // are shown the same town, one after the other.
-  const fresh = new Mind('resident', () => {}, minerTraits, spawners, ['Mining']);
-  fresh.steps = restored.steps;
-  const townWalk = (mind: Mind) =>
-    mind.observe({
-      resident: 'resident',
-      at: 0,
-      kind: 'acted',
-      data: { verb: 'walk' },
-      where: { x: 100, y: 100, z: 0, map: 1 }
-    });
-  townWalk(fresh);
 
   // The returning resident takes the town in through its eyes again before anything is weighed.
   miner.mind = restored;
@@ -256,15 +170,6 @@ test('what it explored and found survives into the next session', async () => {
   restored.awake = true;
   restored.acting = true;
   await Bun.sleep(50);
-
-  // Its own history, alone, tells the ground it has walked from ground it only has the shard's word
-  // for: the camp it found a zombie at is likelier ground to it than to a mind that never went there,
-  // and the promise, which it never reached, means no more to it than to that fresh mind.
-  const campChance = (mind: Mind) => [...mind.journeys()].find((journey) => journey.where.x === CAMP.x)?.chance ?? 0;
-  const promiseOdds = (mind: Mind) =>
-    [...mind.journeys()].find((journey) => journey.where.x === PROMISE.x)?.chance ?? 0;
-  expect(campChance(restored)).toBeGreaterThan(campChance(fresh));
-  expect(promiseOdds(restored)).toBeCloseTo(promiseOdds(fresh), 5);
 
   // Back on the shard, it puts the knowledge to use: the town seam is long dry, the far one filled
   // again while it slept, and the next work is the rock it found in the session before.

@@ -18,3 +18,20 @@ test('a part of the situation counts once it has made predictions better', () =>
   const high = beliefs.expect('attack Ogre', { health: 0.95, carried: 1 }).outcome?.died ?? 1;
   expect([low > 0.8, high < 0.2]).toEqual([true, true]);
 });
+
+// A resident's memory of each kind of attempt keeps its recent ones in detail and the rest only
+// as what they added up to: its checkpoint stays small however long it lives, and what it expects
+// without a telling situation is still the mean of every attempt.
+test('beliefs keep recent attempts and the sum of all of them', () => {
+  const beliefs = new Beliefs();
+  for (let i = 0; i < 2000; i++) beliefs.learn('mine', {}, { ...empty(), killed: i < 1000 ? 1 : 0 }, worth);
+  const kept = (state: ReturnType<Beliefs['snapshot']>) =>
+    (state as unknown as { pasts: Map<string, unknown[]> }).pasts.get('mine')?.length;
+  expect(kept(beliefs.snapshot())).toBeLessThan(2000);
+  expect(beliefs.expect('mine', {})).toMatchObject({ n: 2000, outcome: { killed: 0.5 } });
+
+  const old = new Beliefs();
+  const pasts = new Map([['mine', Array.from({ length: 2000 }, () => ({ context: {}, outcome: empty() }))]]);
+  old.restore({ ...old.snapshot(), pasts } as unknown as ReturnType<Beliefs['snapshot']>);
+  expect(kept(old.snapshot())).toBeLessThan(2000);
+});

@@ -61,7 +61,7 @@ test('death robes cannot be equipped, banked or sold even through explicit execu
   ]);
   let forbidden = 0;
   const session = {
-    world: { serial: 1, entities, sellOffers: offers },
+    world: { serial: 1, entities, sellOffers: offers, journal: [] },
     moveItem: async () => {
       forbidden++;
     },

@@ -1,6 +1,6 @@
 import { GARGOYLE_BODIES } from '@gemwright/common/game/bodies';
 import { isDeathRobe } from '@gemwright/common/game/items';
-import { classesShowing, doorGraphics, skillOf } from '@gemwright/common/game/rules';
+import { classesShowing, creatures, doorGraphics, npcTypes, skillOf } from '@gemwright/common/game/rules';
 import { skillId } from '@gemwright/common/game/skills';
 import { CommandRejected } from '@gemwright/network/errors';
 import { Layer } from '@gemwright/network/layers';
@@ -8,11 +8,11 @@ import { Opcode } from '@gemwright/network/opcodes';
 import { Actions } from '@gemwright/network/replies';
 import type { PlayerSession } from '@gemwright/network/session';
 
-import { reportedBankGold } from './bank-rules';
+import { BANKER_SPEECH_RANGE, reportedBankGold } from './bank-rules';
 import { bankCount, descendants, seeBank } from './bank-space';
 import { CareHands } from './care-hands';
 import type { Encounter } from './encounter';
-import { facts } from './knowledge';
+import { facts, trades } from './knowledge';
 import { takeMoongate } from './moongate';
 import { bodyOnScreen, type Locomotion, motion } from './motion';
 import { observedTerrain } from './observed-terrain';
@@ -60,7 +60,20 @@ const untamed: ReadonlySet<number> = new Set([
   502794 // The animal is too angry to continue taming.
 ]);
 
+// A vendor's answer when nothing offered is anything it buys (ServUO BaseVendor.VendorSell).
+const notInterested = 'You have nothing I would be interested in.';
+
+const vendorTypes: ReadonlySet<string> = new Set(npcTypes);
+// Every body a ridden creature wears, and what the shard says to a rider it is not theirs to ride
+// (ServUO BaseMount.OnDoubleClick).
+const mountBodies = new Set(creatures.filter((c) => c.mount).flatMap((c) => c.bodies));
+const notYours = 501264;
+const wildMount = 501263;
+
 export class Hands {
+  // Mounts it tried that would not take it.
+  private readonly notMine = new Set<number>();
+
   constructor(
     private readonly session: PlayerSession,
     private readonly terrain: Terrain | undefined,
@@ -181,19 +194,16 @@ export class Hands {
         );
       }
       case 'say':
-        this.session.say(step.text);
-        if (step.text.toLowerCase() === 'bank') {
-          if (
-            !(await this.until(
-              () =>
-                [...this.world.entities.values()].some((e) => e.parent === this.world.serial && e.layer === Layer.Bank),
-              3000
-            ))
-          )
-            return false;
-          return seeBank(this.session, going);
+        if (step.text.toLowerCase() !== 'bank') {
+          this.session.say(step.text);
+          return true;
         }
-        return true;
+        // Only a banker or minter in hearing opens it, and only to one standing still: no one about,
+        // or a remembered box never shown open since its last step, and nothing is in reach.
+        if (!(await this.bankerInHearing())) return false;
+        this.session.say(step.text);
+        if (!(await this.until(() => this.bankOpen(), 3000))) return false;
+        return seeBank(this.session, going);
       case 'deposit':
         return this.deposit(step.items, going, step.amounts);
       case 'withdraw':
@@ -265,11 +275,19 @@ export class Hands {
     goal: { x: number; y: number; z?: number; range: number; running?: boolean; flying?: boolean },
     going: () => boolean | Promise<boolean>
   ) {
-    const here = this.world.position;
+    let here = this.world.position;
     if (!this.reach || !here || away(here, goal) <= FAR) return this.stepTo(goal, going);
     // At the height it is going to when that is known (a spawner's), else at its own.
-    const route = this.reach.route(here, { x: goal.x, y: goal.y, z: goal.z ?? here.z }, routeSeed(goal));
-    if (!route) return false;
+    const plan = (at: NonNullable<typeof here>) =>
+      this.reach?.route(at, { x: goal.x, y: goal.y, z: goal.z ?? at.z }, routeSeed(goal));
+    let route = plan(here);
+    // No way at all from where it believes it stands: a step's answer carries no height, so that may
+    // be its own guess; it asks the shard where it is before giving up on the way.
+    if (!route && (await this.session.resyncPosition())) {
+      here = this.world.position;
+      route = here ? plan(here) : undefined;
+    }
+    if (!route || !here) return false;
     let last: { x: number; y: number } = here;
     for (const [i, leg] of route.legs.entries()) {
       if (leg.kind === 'gate') {
@@ -445,8 +463,24 @@ export class Hands {
   // second or so each of getting on and, later, off.
   private async ride(goal: { x: number; y: number; range: number }, going: () => boolean | Promise<boolean>) {
     if (GARGOYLE_BODIES.has(this.world.entities.get(this.world.serial ?? -1)?.graphic ?? 0)) return;
-    const mount = this.mount();
     const here = this.world.position;
+    const known = this.mount();
+    // Not yet knowing its own mount, the one standing nearest may be (its horse follows it about): a
+    // player finds out by trying it. The shard lets only its owner ride it.
+    const mount =
+      known ??
+      (here
+        ? [...this.world.entities.values()]
+            .filter(
+              (e) =>
+                e.kind === 'mobile' &&
+                mountBodies.has(e.graphic) &&
+                !this.notMine.has(e.serial) &&
+                e.position &&
+                away(here, e.position) <= 12
+            )
+            .sort((a, b) => away(here, a.position ?? here) - away(here, b.position ?? here))[0]?.serial
+        : undefined);
     const at = mount === undefined ? undefined : this.world.entities.get(mount)?.position;
     const saved = (away(here ?? goal, goal) - goal.range - away(here ?? goal, at ?? goal)) * (0.4 - 0.2);
     if (mount === undefined || !here || !at || this.riding() || saved <= 2) return;
@@ -457,8 +491,12 @@ export class Hands {
         if (!(await going()) || !now || !(await this.session.walk(directionTo(now, next), next.z))) return;
       }
     }
+    const heard = this.world.journal.length;
     this.session.use(mount);
-    await this.until(() => this.riding(), 3000);
+    const refused = () => this.world.journal.slice(heard).some((e) => e.cliloc === notYours || e.cliloc === wildMount);
+    await this.until(() => this.riding() || refused(), 3000);
+    // Not its own (or not tame): left be from now on.
+    if (!this.riding() && known === undefined) this.notMine.add(mount);
   }
 
   private riding() {
@@ -506,6 +544,11 @@ export class Hands {
       );
       if (!going()) return false;
       if (ready() || replied()) return true;
+      // Nothing at all came of using its own thing: no target, no menu, no word. That kind of thing is
+      // not used that way (a Scythe on a tree).
+      const name = this.call(serial);
+      if (!settled && menu === undefined && name?.startsWith('my '))
+        this.notice?.('care', { action: 'no-target', name: name.slice(3) });
       if (!settled || !this.world.journalSince(heard).some((e) => e.cliloc === busy)) return settled;
       await Bun.sleep(Date.now() - asked + 500);
     }
@@ -516,9 +559,22 @@ export class Hands {
   private async target(step: Extract<Step, { verb: 'target' }>) {
     if (!this.world.target) return false;
     const heard = this.world.heard;
+    // What lies there as an item (a decorated forge) is aimed at as that item: the map has no such tile.
+    const lying =
+      step.serial === undefined && step.graphic !== undefined
+        ? [...this.world.entities.values()].find(
+            (e) =>
+              e.kind === 'item' &&
+              e.parent === undefined &&
+              e.graphic === step.graphic &&
+              e.position?.x === step.x &&
+              e.position?.y === step.y
+          )?.serial
+        : undefined;
+    const serial = step.serial ?? lying;
     this.session.target(
-      step.serial !== undefined
-        ? { serial: step.serial, x: 0, y: 0, z: 0, graphic: 0 }
+      serial !== undefined
+        ? { serial, x: 0, y: 0, z: 0, graphic: 0 }
         : { serial: 0, x: step.x ?? 0, y: step.y ?? 0, z: step.z ?? 0, graphic: step.graphic ?? 0 }
     );
     // The tool's targeting prompt is not a harvest result.
@@ -528,23 +584,34 @@ export class Hands {
   }
 
   private async sellTo(step: Extract<Step, { verb: 'sell-to' }>, going: () => boolean | Promise<boolean>) {
-    // One whose title names the trade; else, until titles are known, an untitled person standing
-    // where that trade's spawner keeps it.
-    const seller = () => {
-      const near = [...this.world.entities.values()].filter(
-        (e) => e.kind === 'mobile' && e.position && away(this.world.position ?? step, e.position) <= reach
+    // One whose title names the trade; else, until its title is read, a person standing where that
+    // trade's spawner keeps it. A title naming another trade rules a person out.
+    const titled = (e: { properties?: readonly { cliloc: number }[] }) =>
+      !!e.properties?.some((p) => p.cliloc === 1050045);
+    const trades = (e: { serial: number }) =>
+      !!this.call(e.serial)
+        ?.split('/')
+        .some((type) => step.types.includes(type));
+    const people = (range: number) =>
+      [...this.world.entities.values()].filter(
+        (e) => e.kind === 'mobile' && e.position && away(this.world.position ?? step, e.position) <= range
       );
-      return (
-        near.find((e) =>
-          this.call(e.serial)
-            ?.split('/')
-            .some((type) => step.types.includes(type))
-        ) ??
-        near.find((e) => this.call(e.serial) === 'Person' && e.position && away(e.position, step) <= (step.range ?? 0))
+    const seller = () =>
+      people(reach).find(trades) ??
+      people(reach).find(
+        (e) =>
+          this.call(e.serial) === 'Person' && !titled(e) && e.position && away(e.position, step) <= (step.range ?? 0)
       );
-    };
     await this.walk({ ...step, range: 0 }, () => !seller() && going());
-    const vendor = seller();
+    let vendor = seller();
+    if (this.session.inspectProperties && (!vendor || !titled(vendor)))
+      for (const person of people(18).filter((e) => !titled(e))) await this.session.inspectProperties(person.serial);
+    vendor = seller();
+    const trader = people(18).find(trades)?.position;
+    if (!vendor && trader) {
+      await this.walk({ ...trader, range: reach }, () => !seller() && going());
+      vendor = seller();
+    }
     if (!vendor) return false;
     const pack = [...this.world.entities.values()].find(
       (e) => e.parent === this.world.serial && e.layer === Layer.Backpack
@@ -604,6 +671,8 @@ export class Hands {
       const start = this.world.position;
       if (!target || !start || (away(start, target) > 1 && !(await this.walk({ ...target, range: 1 }, going))))
         return false;
+      // Gone while it closed in: fallen (a death seen) is done, out of view is given up.
+      if (!this.world.entities.has(serial)) return this.world.deaths?.has(serial) ?? false;
       await this.session.attack(serial);
       while (this.world.entities.has(serial) && (await going())) {
         if (!back && this.encounter?.allows(serial) === false) return false;
@@ -651,7 +720,15 @@ export class Hands {
       );
     for (const item of inside) {
       if (!(await going()) || (world.status && world.status.weight >= world.status.maxWeight)) break;
-      await this.session.moveItem(item.serial, pack.serial);
+      // A lift the shard refuses (the corpse another's, the item gone) ends the looting, not the kill.
+      const refused = await this.session.moveItem(item.serial, pack.serial).then(
+        () => undefined,
+        (error: Error) => error.message
+      );
+      if (refused) {
+        this.notice?.('care', { action: 'loot-refused', serial: item.serial, reason: refused });
+        break;
+      }
     }
     return true;
   }
@@ -664,9 +741,28 @@ export class Hands {
     const here = world.position;
     const pack = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Backpack);
     if (!here || !pack) return false;
-    const people = [...world.entities.values()]
-      .filter((e) => e.kind === 'mobile' && e.serial !== world.serial && e.position && away(here, e.position) <= 18)
-      .sort((a, b) => away(here, a.position ?? here) - away(here, b.position ?? here));
+    const near = () =>
+      [...world.entities.values()].filter(
+        (e) => e.kind === 'mobile' && e.serial !== world.serial && e.position && away(here, e.position) <= 18
+      );
+    // A vendor, not whoever stands nearer (a passer-by, a horse): one whose title is not read yet
+    // is read first, as a player hovers over the shopkeeper.
+    const titled = (e: { properties?: readonly { cliloc: number }[] }) =>
+      !!e.properties?.some((p) => p.cliloc === 1050045);
+    // Else, until its title is read, a person standing where that vendor stands (as selling does).
+    const vendor = (e: { serial: number; position?: { x: number; y: number }; properties?: { cliloc: number }[] }) =>
+      trades(this.call(e.serial)).some((type) => vendorTypes.has(type)) ||
+      (!!step.at && this.call(e.serial) === 'Person' && !titled(e) && !!e.position && away(e.position, step.at) <= 2);
+    if (!near().some(vendor) && this.session.inspectProperties)
+      for (const person of near().filter((e) => !titled(e))) await this.session.inspectProperties(person.serial);
+    const people = near()
+      .filter(vendor)
+      // The kind it walked to first.
+      .sort(
+        (a, b) =>
+          Number(!this.walkedTo(a.serial, step.types)) - Number(!this.walkedTo(b.serial, step.types)) ||
+          away(here, a.position ?? here) - away(here, b.position ?? here)
+      );
     for (const vendor of people) {
       if (!(await going())) return false;
       if (
@@ -687,7 +783,11 @@ export class Hands {
         .filter((o) => world.entities.get(o.serial)?.graphic === step.graphic)
         .sort((a, b) => a.price - b.price)[0];
       if (!offer || (step.training && offer.price > step.price)) continue;
-      const amount = Math.min(step.amount ?? 1, world.entities.get(offer.serial)?.amount ?? 1);
+      const amount = Math.min(
+        step.amount ?? 1,
+        world.entities.get(offer.serial)?.amount ?? 1,
+        await this.room(pack.serial, offer.serial)
+      );
       if (amount < 1 || !(await going())) return false;
       await this.session.purchaseItem(vendor.serial, offer.serial, pack.serial, amount, offer.price * amount);
       if (step.training) this.notice?.('care', { action: 'training-spent', amount: offer.price * amount });
@@ -696,12 +796,32 @@ export class Hands {
     return false;
   }
 
+  private walkedTo(serial: number, types: readonly string[] | undefined) {
+    return !!types && trades(this.call(serial)).some((type) => types.includes(type));
+  }
+
+  // How many of a vendor's item its backpack takes: what the shard cannot fit there it drops at its feet.
+  private async room(pack: number, item: number) {
+    const world = this.world;
+    if (this.session.inspectProperties) await this.session.inspectProperties(pack, true);
+    const contents = facts(world.entities.get(pack)?.properties ?? []).contents;
+    const unit = facts(world.entities.get(item)?.properties ?? []).weight;
+    if (contents && contents.max !== undefined && contents.count >= contents.max) return 0;
+    let room = Number.POSITIVE_INFINITY;
+    if (unit !== undefined && unit > 0) {
+      if (contents?.weight !== undefined && contents.maxWeight !== undefined)
+        room = Math.floor((contents.maxWeight - contents.weight + 1e-9) / unit);
+      if (world.status) room = Math.min(room, Math.floor((world.status.maxWeight - world.status.weight + 1e-9) / unit));
+    }
+    return Math.max(0, room);
+  }
+
   // Out of its bank box into its pack once the banker opens it.
   private async withdraw(items: number[], going: () => boolean | Promise<boolean>, amounts?: Record<number, number>) {
     const world = this.world;
     const box = () => [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Bank);
     const pack = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Backpack);
-    if (!pack || !(await this.until(() => !!box(), 3000))) return false;
+    if (!pack || !(await this.until(() => this.bankOpen(), 3000))) return false;
     for (const serial of items) {
       if (!(await going())) return false;
       // The box's contents follow its opening; what is not among them is gone (things.ts `listed`).
@@ -728,23 +848,63 @@ export class Hands {
       if (amount <= 0 || (amounts?.[serial] !== undefined && amount < (amounts[serial] as number))) return false;
       const bank = box();
       if (!bank) return false;
+      // The shard stacks what is dropped onto a like stack already in the pack: then that stack holds it.
+      const stacks = () =>
+        [...world.entities.values()].filter(
+          (e) => e.parent === pack.serial && e.serial !== serial && e.graphic === item.graphic && e.hue === item.hue
+        );
+      const before = new Map(stacks().map((e) => [e.serial, e.amount ?? 1]));
+      const holder = () =>
+        world.entities.get(serial)?.parent === pack.serial
+          ? serial
+          : stacks().find((e) => (e.amount ?? 1) >= (before.get(e.serial) ?? 0) + amount)?.serial;
       await this.session.moveItem(serial, pack.serial, amount < total ? amount : undefined);
-      if (!(await this.until(() => world.entities.get(serial)?.parent === pack.serial, 2000))) return false;
+      if (!(await this.until(() => holder() !== undefined, 2000))) return false;
       if (this.session.refreshStatus) await this.session.refreshStatus();
       if (this.session.inspectProperties) await this.session.inspectProperties(bank.serial, true);
       if (world.status && world.status.weight > world.status.maxWeight) {
-        await this.session.moveItem(serial, bank.serial);
+        const held = holder();
+        if (held !== undefined) await this.session.moveItem(held, bank.serial, held === serial ? undefined : amount);
+        if (this.session.refreshStatus) await this.session.refreshStatus();
         return false;
       }
     }
     return true;
   }
 
+  // Its bank box as the shard last showed it open, which any step of its own closes.
+  private bankOpen() {
+    const box = [...this.world.entities.values()].find((e) => e.parent === this.world.serial && e.layer === Layer.Bank);
+    return !!box && !!this.world.shown?.has(box.serial);
+  }
+
+  // A banker or minter within earshot, its title read first where it is not known yet.
+  private async bankerInHearing() {
+    const near = () =>
+      [...this.world.entities.values()].filter(
+        (e) =>
+          e.kind === 'mobile' &&
+          e.position &&
+          away(this.world.position ?? e.position, e.position) <= BANKER_SPEECH_RANGE
+      );
+    const banker = () =>
+      near().some((e) =>
+        this.call(e.serial)
+          ?.split('/')
+          .some((type) => type === 'Banker' || type === 'Minter')
+      );
+    if (banker()) return true;
+    if (this.session.inspectProperties)
+      for (const person of near().filter((e) => !e.properties && this.call(e.serial) === 'Person'))
+        await this.session.inspectProperties(person.serial);
+    return banker();
+  }
+
   // Into its bank box once the banker opens it.
   private async deposit(items: number[], going: () => boolean | Promise<boolean>, amounts?: Record<number, number>) {
     const world = this.world;
     const box = () => [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Bank);
-    if (!(await this.until(() => !!box(), 3000))) return false;
+    if (!(await this.until(() => this.bankOpen(), 3000))) return false;
     for (const serial of items) {
       const bank = box();
       if (!(await going()) || !bank) return false;
@@ -771,14 +931,27 @@ export class Hands {
   // A vendor's buying list from its context menu, and every offered stack of what it meant to sell.
   private async sell(vendor: number, items: number[], going: () => boolean | Promise<boolean> = () => true) {
     if (!items.length) return false;
+    const world = this.world;
+    // A vendor buys no container with anything inside (ServUO BaseVendor): its contents (a crafted
+    // crate's key) come out into the pack first, which holds them already.
+    const pack = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Backpack);
+    for (const inside of [...world.entities.values()].filter((e) => e.parent !== undefined && items.includes(e.parent)))
+      if (pack && (await going())) await this.session.moveItem(inside.serial, pack.serial);
     const remaining = new Set(items);
     while (remaining.size) {
       if (!(await going())) return false;
       const entry = (await this.session.context(vendor)).find((e) => e.cliloc === Actions.sell && !(e.flags & 1));
       if (!entry) return false;
-      this.world.sellOffers.delete(vendor);
+      world.sellOffers.delete(vendor);
+      const heard = new Set(world.journal);
+      const refused = () => world.journal.some((e) => !heard.has(e) && e.serial === vendor && e.text === notInterested);
       this.session.selectContext(vendor, entry.index);
-      if (!(await this.until(() => this.world.sellOffers.has(vendor), 2500))) return false;
+      if (!(await this.until(() => world.sellOffers.has(vendor) || refused(), 2500))) return false;
+      if (refused()) {
+        const until = Date.now() + 10 * 60_000;
+        for (const serial of remaining) this.notice?.('care', { action: 'unsold', key: `sell ${serial}`, until });
+        return false;
+      }
       const offers = (this.world.sellOffers.get(vendor) ?? [])
         .filter(
           (o) =>

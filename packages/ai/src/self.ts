@@ -13,7 +13,7 @@ export interface Sheet {
 type Data = Record<string, unknown>;
 type Pair = { current: number; max: number };
 
-const weaponSkills = new Set(
+export const weaponSkills: ReadonlySet<string> = new Set(
   kindsOf('BaseWeapon').flatMap((type) => {
     const skill = skillOf(type);
     return skill ? [skill] : [];

@@ -1,4 +1,5 @@
 import { bandage, healPotion } from '@gemwright/common/game/items';
+import { titled } from '@gemwright/common/game/rules';
 import { skillId } from '@gemwright/common/game/skills';
 import { Layer } from '@gemwright/network/layers';
 import { hostileNotoriety } from '@gemwright/network/opcodes';
@@ -28,11 +29,18 @@ const carried = (session: PlayerSession) => {
   return pack === undefined ? [] : inside(pack);
 };
 
-export const statsOf = (mobile: Entity): Monster | undefined =>
-  monsters.find(
-    (m) =>
-      m.bodies.includes(mobile.graphic) && (!mobile.name || (m.name ?? '').toLowerCase() === mobile.name.toLowerCase())
-  ) ?? monsters.find((m) => m.bodies.includes(mobile.graphic));
+// A kind with a name of its own ("a zombie", "Adrian") is only that kind under that name; one named at
+// random (a brigand's Yervant) is what its title says ("the brigand", whichever body its kind took),
+// else a kind with no name of its own that wears that body.
+export const statsOf = (mobile: Entity): Monster | undefined => {
+  const bodied = monsters.filter((m) => m.bodies.includes(mobile.graphic));
+  const name = mobile.name?.toLowerCase();
+  const named = bodied.find((m) => !!m.name && m.name.toLowerCase() === name);
+  if (named || !name) return named ?? bodied[0];
+  const title = mobile.properties?.find((p) => p.cliloc === 1050045)?.arguments.split('\t')[2];
+  const kinds = new Set(title ? titled(title) : []);
+  return monsters.find((m) => !m.name && kinds.has(m.type)) ?? bodied.find((m) => !m.name);
+};
 
 // A creature that never starts a fight (ServUO: not aggressive, an animal's AI or no fight mode).
 export const harmless = (mobile: Entity) => {

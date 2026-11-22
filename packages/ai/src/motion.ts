@@ -45,24 +45,34 @@ export function motion(body: Body, tiles: number, learned?: Locomotion) {
 export function movement(body: Body, experience: Locomotion['experience'] = () => undefined, curiosity = 0) {
   const { mounted, flying } = body;
   const wings = body.winged ? [flying, !flying] : [flying];
-  return (tiles: number) =>
-    wings
-      .flatMap((flight) =>
-        [false, true].map((running) => {
-          const key = `${mounted ? 'mounted' : flight ? 'flying' : 'foot'} ${running ? 'run' : 'walk'}`;
-          const past = experience(key);
-          const prior = (mounted ? 0.2 : 0.4) / (running ? 2 : 1);
-          const seconds = (tiles * ((past?.seconds ?? 0) + prior)) / ((past?.steps ?? 0) + 1);
-          const fatigue = (tiles * Math.max(0, past?.stamina ?? 0)) / ((past?.steps ?? 0) + 1);
-          const chance = fatigue ? Math.min(1, (body.stamina ?? fatigue) / fatigue) : 1;
-          return {
-            key,
-            running,
-            flying: flight,
-            seconds,
-            cost: seconds / (chance || Number.MIN_VALUE) / (1 + curiosity / ((past?.steps ?? 0) + 1))
-          };
-        })
-      )
-      .reduce((best, mode) => (mode.cost < best.cost ? mode : best));
+  // What each way of moving takes a tile, read once: the same for every distance asked of it.
+  const modes = wings.flatMap((flight) =>
+    [false, true].map((running) => {
+      const key = `${mounted ? 'mounted' : flight ? 'flying' : 'foot'} ${running ? 'run' : 'walk'}`;
+      const past = experience(key);
+      const prior = (mounted ? 0.2 : 0.4) / (running ? 2 : 1);
+      const steps = (past?.steps ?? 0) + 1;
+      return {
+        key,
+        running,
+        flying: flight,
+        seconds: (past?.seconds ?? 0) + prior,
+        fatigue: Math.max(0, past?.stamina ?? 0),
+        steps,
+        learning: 1 + curiosity / steps
+      };
+    })
+  );
+  return (tiles: number) => {
+    let best: { key: string; running: boolean; flying: boolean; seconds: number; cost: number } | undefined;
+    for (const mode of modes) {
+      const seconds = (tiles * mode.seconds) / mode.steps;
+      const fatigue = (tiles * mode.fatigue) / mode.steps;
+      const chance = fatigue ? Math.min(1, (body.stamina ?? fatigue) / fatigue) : 1;
+      const cost = seconds / (chance || Number.MIN_VALUE) / mode.learning;
+      if (!best || cost < best.cost)
+        best = { key: mode.key, running: mode.running, flying: mode.flying, seconds, cost };
+    }
+    return best as NonNullable<typeof best>;
+  };
 }

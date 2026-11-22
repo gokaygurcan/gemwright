@@ -44,8 +44,14 @@ export function identify(entity: {
     const reference = baselineTraits(entity.graphic, entity.name).value;
     if (!reference.humanLike) return reference.candidates.map((c) => c.type);
     // A townsperson's title, after its name in its hover (ServUO 1050045: prefix, name, suffix).
-    const shown = entity.properties?.find((p) => p.cliloc === 1050045)?.arguments.split('\t')[2];
-    return [...(shown ? titled(shown) : []), 'Person'];
+    // A quest giver (ServUO 1072269) only wears its title (Lowel the carpenter): it trades in nothing.
+    const quester = entity.properties?.some((p) => p.cliloc === 1072269);
+    const shown = quester ? undefined : entity.properties?.find((p) => p.cliloc === 1050045)?.arguments.split('\t')[2];
+    // A kind with a name of its own (Gregorio) is it only under that name.
+    const own = (type: string) => creatures.find((c) => c.type === type)?.name;
+    const name = entity.properties?.find((p) => p.cliloc === 1050045)?.arguments.split('\t')[1] ?? entity.name;
+    const kinds = (shown ? titled(shown) : []).filter((type) => !own(type) || own(type) === name);
+    return [...kinds, 'Person'];
   }
   if (isDeathRobe(entity)) return ['DeathRobe'];
   if (doors.has(entity.graphic)) return ['Door'];
@@ -342,7 +348,10 @@ const keepsakes: ReadonlySet<string> = new Set([
   'ParasiticPlant',
   'SwitchItem'
 ]);
-export const isKeepsake = (name: string) => name.split('/').some((type) => keepsakes.has(type));
+// Colored ore and ingots are never thrown away.
+const colored = (type: string) =>
+  (isA(type, 'BaseOre') || isA(type, 'BaseIngot')) && type !== 'IronOre' && type !== 'IronIngot';
+export const isKeepsake = (name: string) => name.split('/').some((type) => keepsakes.has(type) || colored(type));
 
 // What a hover says, as a player reads it (ServUO Item, BaseWeapon and BaseArmor properties): what
 // the whole pile weighs (1072788/1072789), blessed (1038021) or exceptional (1060636), a weapon's
@@ -350,7 +359,7 @@ export const isKeepsake = (name: string) => name.split('/').some((type) => keeps
 // (physical 1060448, fire 1060447, cold 1060445, poison 1060449, energy 1060446) and durability
 // (1060639). What it does not say is left out.
 export interface Facts {
-  contents?: { count: number; max?: number };
+  contents?: { count: number; max?: number; weight?: number; maxWeight?: number };
   weight?: number;
   blessed?: boolean;
   exceptional?: boolean;
@@ -371,9 +380,10 @@ export function facts(properties: readonly { cliloc: number; arguments: string }
   const found: Facts = {};
   const numbers = (text: string) => text.split('\t').map((part) => Number.parseFloat(part));
   for (const { cliloc, arguments: text } of properties) {
-    const [a = Number.NaN, b = Number.NaN] = numbers(text);
+    const [a = Number.NaN, b = Number.NaN, c, d] = numbers(text);
     if (cliloc === 1072788 || cliloc === 1072789) found.weight = a;
-    else if (cliloc === 1073841 || cliloc === 1072241) found.contents = { count: a, max: b };
+    else if (cliloc === 1073841 || cliloc === 1072241)
+      found.contents = { count: a, max: b, ...(c !== undefined && d !== undefined ? { weight: c, maxWeight: d } : {}) };
     else if (cliloc === 1050044) found.contents = { count: a };
     else if (cliloc === 1038021) found.blessed = true;
     else if (cliloc === 1060636) found.exceptional = true;

@@ -6,6 +6,7 @@ import type { Link } from './links';
 import { type OnRoad, Roads } from './roads';
 import type { Corridor } from './route-waypoints';
 import type { Spawner } from './spawns';
+import { tuning } from './tuning';
 import type { WalkGraph } from './walk-graph';
 
 // Where a spot is, as a player who knows the map and the wiki knows it at a glance: its regions,
@@ -235,7 +236,13 @@ export class Atlas {
       throw new Error(
         `gemwright.json ai.cities names a city the shard's Regions.xml does not have: ${cities.join(', ')}`
       );
-    return (p: { x: number; y: number }) => this.regionsAt(p.x, p.y).some((r) => outer.includes(r.name));
+    // And the wild land a short walk out of each (the island's or the hills' spawns and seams).
+    const rects = outer.flatMap((name) => this.byName.get(name)?.rects ?? []);
+    const reach = tuning.cityReach;
+    return (p: { x: number; y: number }) =>
+      rects.some(
+        (r) => p.x >= r.x - reach && p.x < r.x + r.width + reach && p.y >= r.y - reach && p.y < r.y + r.height + reach
+      ) || this.regionsAt(p.x, p.y).some((r) => outer.includes(r.name));
   }
 
   // The box around the cities a resident is kept to (their outermost regions), or nothing when it may
@@ -248,11 +255,12 @@ export class Atlas {
       return region?.rects ?? [];
     });
     if (!rects.length) return undefined;
+    const reach = tuning.cityReach;
     return {
-      minX: Math.min(...rects.map((r) => r.x)),
-      minY: Math.min(...rects.map((r) => r.y)),
-      maxX: Math.max(...rects.map((r) => r.x + r.width - 1)),
-      maxY: Math.max(...rects.map((r) => r.y + r.height - 1))
+      minX: Math.min(...rects.map((r) => r.x)) - reach,
+      minY: Math.min(...rects.map((r) => r.y)) - reach,
+      maxX: Math.max(...rects.map((r) => r.x + r.width - 1)) + reach,
+      maxY: Math.max(...rects.map((r) => r.y + r.height - 1)) + reach
     };
   }
 

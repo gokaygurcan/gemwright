@@ -1,10 +1,10 @@
 import { TileFlag } from '@gemwright/common/assets/tiledata';
-import { isA, sells } from '@gemwright/common/game/rules';
+import { isA, sells, weightOf } from '@gemwright/common/game/rules';
 
 import { BANKER_SPEECH_RANGE } from './bank-rules';
 import { droppable } from './burden';
-import { equipmentToKeep } from './inventory';
-import { foreseeHarvest, harvestBy, isKeepsake, tools, trades } from './knowledge';
+import { equipmentToKeep, toolsInUse } from './inventory';
+import { foreseeHarvest, harvestBy, isKeepsake, trades } from './knowledge';
 import type { Mind } from './mind';
 import type { Option, Step } from './options';
 import type { Terrain } from './terrain';
@@ -18,6 +18,18 @@ const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 // places that sells it: worth what the tool's uses would bring at
 // what one use is expected to bring (ServUO harvest tools last 50 uses), less its price and the walk.
 const uses = 50;
+// Whether it may go hunting: a fighter, for its living; anyone else only while the tool of its trade
+// is out of its reach for want of gold (none to take from its bank, none it can pay for), to earn it.
+export function mayHunt(mind: Mind, tools: readonly Option[]) {
+  if (mind.fights()) return true;
+  const buying = tools.filter((o) => o.tool && o.requiresGold !== undefined);
+  return (
+    buying.length > 0 &&
+    !tools.some((o) => o.tool && o.requiresGold === undefined) &&
+    buying.every((o) => (o.requiresGold ?? 0) > mind.funds())
+  );
+}
+
 export function tooling(
   mind: Mind,
   vendors: readonly { x: number; y: number; range?: number; types: string[] }[],
@@ -51,7 +63,9 @@ export function tooling(
     const seconds = 3;
     found.push({
       key: `withdraw ${banked[1].name}`,
+      tool: true,
       id: `withdraw ${banked[0]} ${banker.x},${banker.y}`,
+      loads: mind.described(banked[0])?.weight,
       value: (worthOf(banked[1].name)?.value ?? 0) * uses - seconds,
       seconds,
       steps: [
@@ -71,13 +85,21 @@ export function tooling(
       const seconds = 3;
       found.push({
         key: `buy ${offer.type}`,
+        tool: true,
         id: `buy ${offer.type} ${seller.x},${seller.y}`,
         requiresGold: offer.price,
+        loads: weightOf(offer.type),
         value: one.value * uses - mind.cost(offer.price) - seconds,
         seconds,
         steps: [
           { verb: 'walk', x: seller.x, y: seller.y, range: 3 },
-          { verb: 'buy', graphic: offer.graphic, price: offer.price }
+          {
+            verb: 'buy',
+            graphic: offer.graphic,
+            price: offer.price,
+            types: seller.types,
+            at: { x: seller.x, y: seller.y }
+          }
         ]
       });
     }
@@ -94,7 +116,7 @@ export function tooling(
   return found;
 }
 
-// Putting what it carries of worth, and the crafting materials it keeps (not its tools), in its bank: at a banker in view, or the nearest
+// Putting what it carries of worth, and the crafting materials it keeps (not the tools it works with), in its bank: at a banker in view, or the nearest
 // one the shard places, the walk there part of the time it takes. A banker hears "bank" within
 // a few tiles and opens its box (ServUO Banker).
 export function depositing(
@@ -107,16 +129,16 @@ export function depositing(
   const here = mind.position;
   const pack = mind.pack;
   if (!here || pack === undefined || mind.bankCapacity.count >= mind.bankCapacity.max) return [];
-  const keep = equipmentToKeep(mind, terrain);
+  const keep = new Set([...equipmentToKeep(mind, terrain), ...toolsInUse(mind)]);
   const items = [...mind.belongings()]
-    .filter(([serial, item]) => mind.sight(serial)?.parent === pack && !harvestBy(item.name))
+    .filter(([serial]) => mind.sight(serial)?.parent === pack)
     .filter(
       ([serial]) =>
         (mind.care.cooldowns.get(`cleared ${serial}`) ?? 0) <= Date.now() &&
         !keep.has(serial) &&
         !reserved.has(serial) &&
         !mind.deathRobe(serial) &&
-        !tools.has(mind.graphicOf(serial) ?? 0)
+        !mind.madeIt(serial)
     )
     .map(([serial]) => serial)
     .filter((serial) => mind.worthOf(serial) > 0 || isKeepsake(mind.belongings().get(serial)?.name ?? ''));
@@ -160,11 +182,17 @@ export function depositing(
 
 export function bankBatch(mind: Mind, requested: readonly { serial: number; amount: number }[], partial = false) {
   let room = mind.self.abilities().carries ?? Infinity;
+  // Each thing taken out takes one of the pack's places; the shard bounces any past its last.
+  let places = mind.packCapacity.max - mind.packCapacity.count;
   const batch: { serial: number; amount: number }[] = [];
   let weight = 0;
   for (const request of requested) {
     const item = mind.belongings().get(request.serial);
     if (!item || !mind.banked(request.serial)) return undefined;
+    if (places < 1) {
+      if (partial) continue;
+      return undefined;
+    }
     const unit = mind.unitWeight(item.name);
     if (unit === undefined && Number.isFinite(room)) return undefined;
     if (partial && batch.length && unit !== undefined && unit > room) continue;
@@ -177,6 +205,7 @@ export function bankBatch(mind: Mind, requested: readonly { serial: number; amou
     if (!partial && item.amount < request.amount) return undefined;
     if (!amount) continue;
     batch.push({ serial: request.serial, amount });
+    places--;
     const loaded = amount * (unit ?? 0);
     room -= loaded;
     weight += loaded;
@@ -224,7 +253,7 @@ export function overload(mind: Mind, bankers: readonly { x: number; y: number }[
   if (!weight || weight.current <= weight.max) return undefined;
   const excess = weight.current - weight.max;
   const here = mind.position;
-  const nearBank = here && bankers.some((p) => away(p, here) <= 3);
+  const nearBank = here && bankers.some((p) => away(p, here) <= BANKER_SPEECH_RANGE);
   const items = droppable(mind);
   return items.map((item) => {
     const owned = mind.belongings().get(item.serial)?.amount ?? 1;
@@ -238,7 +267,10 @@ export function overload(mind: Mind, bankers: readonly { x: number; y: number }[
       value: returning ? 0 : -mind.cost(item.worth),
       seconds: 1,
       steps: returning
-        ? [{ verb: 'deposit', items: [item.serial], amounts: { [item.serial]: amount } }]
+        ? [
+            { verb: 'say', text: 'bank' },
+            { verb: 'deposit', items: [item.serial], amounts: { [item.serial]: amount } }
+          ]
         : [{ verb: 'drop', serial: item.serial }]
     };
   });

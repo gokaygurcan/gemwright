@@ -134,3 +134,33 @@ test('a tool whose use asks for a target is offered the station it works at, see
   ]);
   expect(found.some((entry) => entry.key === 'double-click my SmithHammer')).toBe(false);
 });
+
+// Nolan Frost knew his smith's hammer and its menu, and kept it in his bank: he never worked it. What
+// lies in its bank box is its own too; a tool kept there is fetched before it is worked.
+test('a tool kept in its bank is fetched from the bank, then worked', () => {
+  const mind = new Mind('r', () => {}, traits);
+  mind.observe(event(0, 'awake', { serial: 1, self: {}, skills: { Blacksmith: 80 } }));
+  const hammer = tools[0] as (typeof tools)[number];
+  mind.observe(event(0, 'revealed', presence(hammer)));
+  mind.observe(event(1, 'acted', { verb: 'double-click', serial: hammer.serial }));
+  mind.observe(
+    event(2, 'gump', {
+      key: `${hammer.serial}:${hammer.gump}`,
+      value: { serial: hammer.serial, id: hammer.gump, packed: false, layout: menu(hammer.buttons) }
+    })
+  );
+  mind.observe(event(3, 'revealed', { serial: 5, kind: 'item', graphic: 2475, parent: 1, layer: 29, is: ['BankBox'] }));
+  mind.observe(event(4, 'revealed', { ...presence(hammer), parent: 5 }));
+  const world = worldWith();
+  world.entities.delete(hammer.serial);
+  const session = { world } as unknown as PlayerSession;
+  const key = `double-click my ${hammer.name} > gump-response ${hammer.gump}:21`;
+  const option = options(seeing(mind, session), undefined, new Set(), [{ x: 10, y: 12 }]).find((o) => o.key === key);
+  expect(option?.steps).toEqual([
+    { verb: 'walk', x: 10, y: 12, range: 3 },
+    { verb: 'say', text: 'bank' },
+    { verb: 'withdraw', items: [hammer.serial] },
+    { verb: 'use', serial: hammer.serial, gump: hammer.gump },
+    { verb: 'gump-response', gump: hammer.gump, button: 21 }
+  ]);
+});

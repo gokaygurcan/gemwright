@@ -13,11 +13,13 @@ import type { HistoryEvent } from './history';
 import { kindOf } from './inventory';
 import { foreseeHarvest, foreseeTrade } from './knowledge';
 import type { Locomotion } from './motion';
+import { bodyOf } from './motion';
 import type { Places } from './places';
-import { Self } from './self';
+import { Self, weaponSkills } from './self';
 import type { Spawner } from './spawns';
 import { Things } from './things';
 import type { Traits } from './traits';
+import { tileSeconds } from './travel';
 import { tuning } from './tuning';
 import { learnRoute, reachable } from './unreachable';
 import { type Steps, Ventures } from './ventures';
@@ -273,9 +275,12 @@ export class Mind {
         return data.serial !== this.things.self && motion(data) !== undefined;
       // A creature that may fight or be fought: not a person, nor one innocent, allied or
       // invulnerable (a tame horse, a pet). Its leaving matters as its coming did.
+      // Only to one who fights for its living: to a miner or a crafter on its way, a creature not
+      // after it is nothing to think over (a blow at it is).
       case 'seen':
       case 'revealed':
         if (
+          !this.fights() ||
           data.kind !== 'mobile' ||
           data.serial === this.things.self ||
           person(data.is as string[]) ||
@@ -289,6 +294,12 @@ export class Mind {
       default:
         return false;
     }
+  }
+
+  // Whether it fights for its living: a weapon skill its trade's (any, without a trade). One who does
+  // not fights only what attacks it.
+  fights() {
+    return !this.trade || [...this.trade].some((skill) => weaponSkills.has(skill));
   }
 
   // What the shard would not let it wear (an item of another race, too heavy for its hands): never
@@ -452,6 +463,9 @@ export class Mind {
       case 'spell-missing':
         this.missingSpells.add(Number(data.spell));
         break;
+      case 'pack-full':
+        this.fullWith = this.has().pack.length;
+        break;
       case 'skill':
         if (outcome && data.before !== null) {
           outcome.skill += (data.value as number) - (data.before as number);
@@ -480,6 +494,10 @@ export class Mind {
         }
         break;
       case 'heard': {
+        // "An axe would probably get you more wood" (ServUO BladedItemTarget): what it used only gets
+        // kindling from a tree.
+        const using = data.cliloc === 500492 && /^double-click my (.+?) > /.exec(this.attempt?.key ?? '')?.[1];
+        if (using) this.care.kindlingOnly.add(using);
         if (data.cliloc === 500112 || data.cliloc === 500113) {
           this.guarded = data.cliloc === 500112;
           // The shard is right about its guards; where the map said otherwise, that is noted.
@@ -919,6 +937,16 @@ export class Mind {
     const contents = box === undefined ? undefined : this.described(box)?.contents;
     return { count: Math.max(this.has().bank.length, contents?.count ?? 0), max: contents?.max ?? 125 };
   }
+  // Full by its own count or by the shard's word, until something has left it since.
+  get packCapacity() {
+    const pack = this.pack;
+    const contents = pack === undefined ? undefined : this.described(pack)?.contents;
+    const held = this.has().pack.length;
+    const max = contents?.max ?? 125;
+    if (this.fullWith !== undefined && held < this.fullWith) this.fullWith = undefined;
+    return { count: this.fullWith === undefined ? Math.max(held, contents?.count ?? 0) : max, max };
+  }
+  private fullWith: number | undefined;
   get bankBox() {
     return this.things.worn(29);
   }
@@ -1007,6 +1035,19 @@ export class Mind {
       if (item.name.split('/').includes(name) && !this.banked(serial)) carried += item.amount;
     return carried;
   }
+  // Whether gathering with that skill is its work: its trade's or one it supports (a miner digs; a
+  // mace fighter's pickaxe is a weapon to it). Without a trade, anything goes.
+  gathers(skill: string) {
+    return !this.trade || this.trade.has(skill) || this.supporting.includes(skill);
+  }
+  // A kind of its things that showed no target when used (a Scythe on a tree), unless that kind has
+  // ever shown one: then a use that went unanswered was only the shard slow to reply.
+  untargeted(name: string) {
+    if (!this.care.untargeted.has(name)) return false;
+    const targeted = `double-click my ${name} > target `;
+    for (const key of this.beliefs.keys()) if (key.startsWith(targeted)) return false;
+    return true;
+  }
   spellMissing(spell: number) {
     return this.missingSpells.has(spell);
   }
@@ -1045,6 +1086,12 @@ export class Mind {
     const protectedHere = this.guarded;
     const risk = protectedHere ? Math.max(0, Math.min(1, nextRisk)) : Math.min(1, deaths * away);
     return round(((2 - this.traits.boldness) * carried * risk) / rates.gold);
+  }
+
+  // Something its own crafting made: made to sell or to learn by, never to keep.
+  madeIt(serial: number) {
+    const name = this.things.owned.get(serial)?.name;
+    return name !== undefined && this.beliefs.made().has(name);
   }
 
   // What a thing in view is worth to it, a whole stack of it (what a vendor pays).
@@ -1155,7 +1202,8 @@ export class Mind {
       market: this.price,
       steps: this.steps,
       // Where it may go, and has not learned its hands cannot walk to from here.
-      allowed: (p: { x: number; y: number; z?: number }) => this.allowed(p) && this.reachable(p)
+      allowed: (p: { x: number; y: number; z?: number }) => this.allowed(p) && this.reachable(p),
+      tile: tileSeconds(bodyOf(this))
     };
   }
 

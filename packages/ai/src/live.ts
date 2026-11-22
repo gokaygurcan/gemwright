@@ -97,6 +97,8 @@ export async function live(
   // two plans cannot trade places back and forth.
   let left: string | undefined;
   const breaker = new LoopBreaker();
+  // Times in a row it moved on for want of anything worth doing.
+  let wanting = 0;
   const visited = new Map<string, number>();
   let searches = 0;
   let progress = mind.progress;
@@ -337,8 +339,11 @@ export async function live(
       continue;
     }
     searches = 0;
-    const best = valued.find((option) => breaker.allows(option.id));
-    const changing = !best || (!best.urgent && best.rate <= tuning.changeCourseBelow);
+    // Right after a loop, a random other thing, however it rates: what rated best is what looped.
+    const random = breaker.looping;
+    const best = breaker.pick(valued);
+    // Moved on three times over for want of work, it does the best it has rather than move again.
+    const changing = !best || (!random && !best.urgent && best.rate <= tuning.changeCourseBelow && wanting < 3);
     const doing = changing ? 'change course' : best.key;
     record('considered', {
       ms,
@@ -391,9 +396,11 @@ export async function live(
           });
         continue;
       }
+      wanting++;
       await relocate('No worthwhile unblocked work at the current location');
       continue;
     }
+    wanting = 0;
     const at = screen.position;
     const atlas = mind.atlas;
     const bound =
@@ -432,6 +439,8 @@ export async function live(
       const keep =
         !other ||
         other.id === best.id ||
+        // A course taken at random to leave a loop is seen through unless something is urgent.
+        (random && !other.urgent) ||
         other.rate - keeping <=
           mind.temper.patience * tuning.patienceScale * Math.max(Math.abs(keeping), Math.abs(other.rate));
       // Every second thought on the way, kept or not: what woke it, what it cost, what it weighed.
@@ -511,13 +520,13 @@ export async function live(
         ((health !== undefined && (screen.status?.hits ?? health) > health) ||
           ((poison ?? 0) > 0 && screen.poisonLevel === 0)));
     progress = mind.progress;
-    // A plan it abandoned of its own accord — a walk broken off to take something better — is an
-    // unrealized experience: nothing counts against it, and nothing against the chances of the place
-    // it was going to.
-    if (!interrupted) breaker.finish(best.id, done === best.steps.length, advanced);
+    // Broken off for something else or not, the same plan three times without progress is a loop.
+    const looped =
+      !stopping() &&
+      session.phase === 'ready' &&
+      breaker.ended(best.id, { completed: done === best.steps.length, productive: advanced, interrupted }, Date.now());
     left = interrupted && interruption && 'alternative' in interruption ? best.id : undefined;
-    if (!breaker.allows(best.id))
-      record('loop-broken', { reason: 'Repeated unsuccessful or unproductive plan', id: best.id });
+    if (looped) record('loop-broken', { reason: 'Repeated unsuccessful or unproductive plan', id: best.id });
     record('plan-ended', {
       id: best.id,
       key: best.key,

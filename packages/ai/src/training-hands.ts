@@ -12,7 +12,13 @@ import { screenOf } from './perceive';
 type Going = () => boolean | Promise<boolean>;
 const made = [1044154, 1044155, 1044156, 502785, 500279];
 const failed = [1044043, 1044157, 500287];
-const stopped = [ShardCraft.toolWornOut, ShardCraft.stationMessage, 1044037, 1044153, 1042404];
+// 1048147: "Your backpack can't hold anything else."
+const packFull = 1048147;
+// The plain materials a craft menu starts on (ServUO SetSubRes): iron ingots, boards.
+const plainMaterials = [1044022, 1072643];
+// "You do not have sufficient wood to make that."
+const noWood = 1044351;
+const stopped = [ShardCraft.toolWornOut, ShardCraft.stationMessage, 1044037, 1044153, 1042404, packFull, noWood];
 
 export class TrainingHands {
   constructor(
@@ -94,6 +100,30 @@ export class TrainingHands {
     if (!(await this.until(() => !!menu(), 4000, going))) return false;
     let gump = menu();
     if (!gump) return false;
+    // Left on a coloured metal or wood (the menu keeps the last one chosen), the plain one it carries
+    // is chosen again: the material button, then the first of the list it opens.
+    const using = gumpCommands(gump.layout)
+      .filter((c) => c[0] === 'xmfhtmltok' && c[2] === '365' && Number(c[1]) <= 63)
+      .map((c) => Number(c[8]))[0];
+    if (using !== undefined && !plainMaterials.includes(using)) {
+      const materials = buttonFor(gump.layout, using);
+      if (materials === undefined || !(await going())) return false;
+      seen.add(gump);
+      const before = new Set(world.gumps.values());
+      const list = () =>
+        [...world.gumps.values()].find(
+          (g) => !before.has(g) && plainMaterials.some((m) => buttonFor(g.layout, m) !== undefined)
+        );
+      this.session.replyGump(gump.serial, gump.id, materials, []);
+      if (!(await this.until(() => !!list(), 4000, going))) return false;
+      const shown = list();
+      const plain = shown && plainMaterials.map((m) => buttonFor(shown.layout, m)).find((b) => b !== undefined);
+      if (!shown || plain === undefined) return false;
+      this.session.replyGump(shown.serial, shown.id, plain, []);
+      if (!(await this.until(() => !!menu(), 4000, going))) return false;
+      gump = menu();
+      if (!gump) return false;
+    }
     if (buttonFor(gump.layout, step.label) === undefined) {
       const group = buttonFor(gump.layout, step.group);
       if (group === undefined || !(await going())) return false;
@@ -121,6 +151,7 @@ export class TrainingHands {
     this.session.replyGump(gump.serial, gump.id, button, []);
     if (!(await this.until(() => reply() !== undefined, 8000, going))) return false;
     if (reply() === 1042404 && step.spell !== undefined) this.notice('spell-missing', { spell: step.spell });
+    if (reply() === packFull) this.notice('pack-full', {});
     return !stopped.includes(reply() ?? 0);
   }
 }

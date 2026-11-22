@@ -22,6 +22,8 @@ test('a thing reached for and not there is no longer believed in, so no plan ret
     (id) => mind.call(id)
   );
   hands.missing = (serial, from) => event('missing', { serial, where: from });
+  // Standing at its bank box, shown open.
+  shard.world.shown.add(5);
   try {
     expect(mind.banked(77)).toBe(true);
     expect(await hands.do({ verb: 'withdraw', items: [77] }, () => true)).toBe(false);

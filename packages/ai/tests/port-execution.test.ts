@@ -19,6 +19,8 @@ function client() {
   world.put({ serial: 1, kind: 'mobile', graphic: 400 });
   world.put({ serial: 2, kind: 'item', graphic: 3701, parent: 1, layer: 21 });
   world.put({ serial: 5, kind: 'item', graphic: 2475, parent: 1, layer: 29 });
+  // Its bank box, shown open.
+  world.shown.add(5);
   const sent: string[] = [];
   const session = {
     world,

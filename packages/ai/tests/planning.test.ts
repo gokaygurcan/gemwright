@@ -114,9 +114,11 @@ test('entering sight retains the combat intention and values the observed target
     kind: 'awake',
     data: { serial: 1, self: { health: { current: 100, max: 100 } }, skills: { Macing: 80, Tactics: 80 } }
   });
-  // It passed the undead spawn once (none in sight then), and knows the way back along the road.
+  // It passed the undead spawn once (none in sight then) longer ago than it takes to respawn, and
+  // knows the way back along the road.
   mind.observe({ resident: 'r', at: 0, where: { ...where, x: 95 }, kind: 'acted', data: { verb: 'walk' } });
   mind.observe({ resident: 'r', at: 5000, where, kind: 'acted', data: { verb: 'walk' } });
+  mind.observe({ resident: 'r', at: 700_000, where, kind: 'acted', data: { verb: 'walk' } });
   mind.steps = (from, to) => Math.abs(to.x - from.x);
   const world = { serial: 1, position: { ...where, direction: 2 }, entities: new Map<number, object>() };
   const session = { world } as unknown as PlayerSession;
@@ -124,11 +126,11 @@ test('entering sight retains the combat intention and values the observed target
   const trip = choices(seeing(mind, session), undefined, new Set(), places).find((p) => p.key.startsWith('go '));
   expect(trip).toBeDefined();
   world.position.x = 95;
-  mind.observe({ resident: 'r', at: 1000, where: { ...where, x: 95 }, kind: 'acted', data: { verb: 'walk' } });
+  mind.observe({ resident: 'r', at: 701_000, where: { ...where, x: 95 }, kind: 'acted', data: { verb: 'walk' } });
   world.entities.set(20, { serial: 20, kind: 'mobile', name: 'a zombie', position: { x: 96, y: 10, z: 0 } });
   mind.observe({
     resident: 'r',
-    at: 1000,
+    at: 701_000,
     kind: 'seen',
     data: { serial: 20, kind: 'mobile', is: ['Zombie'], hits: 20, maxHits: 100 }
   });

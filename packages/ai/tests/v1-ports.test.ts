@@ -37,15 +37,13 @@ test('raised residents recover their own corpse before work, including worthless
   expect(choices(mind, undefined, new Set(), places)[0]?.key).toBe('recover my corpse');
 });
 
-test('after resurrection a resident without healing supplies rests before working', () => {
+test('after resurrection a resident without healing supplies takes up no new fight while it heals', () => {
   const { mind, see } = resident();
   see('died', {});
   see('self', { health: { current: 10, max: 100 } });
-  expect(choices(mind, undefined, new Set(), places)[0]).toMatchObject({
-    key: 'mend after death',
-    urgent: true,
-    steps: [{ verb: 'rest' }]
-  });
+  const plans = choices(mind, undefined, new Set(), places);
+  expect(plans.some((p) => p.steps.some((s) => s.verb === 'seek' || (s.verb === 'fight' && !s.back)))).toBe(false);
+  expect(plans.some((p) => p.key === 'rest after resurrection')).toBe(true);
 });
 
 test('repeated deaths offer physically stuck help instead of another death loop', () => {

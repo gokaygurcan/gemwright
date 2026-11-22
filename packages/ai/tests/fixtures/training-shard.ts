@@ -68,6 +68,10 @@ export function trainingShard(skill: string) {
   let mana = 100;
   let learned = skill === 'Magery' || skill === 'Necromancy' ? 30 : 20;
   let cursorSpell: number | undefined;
+  let packFull = false;
+  // The material the craft menu has selected (ServUO CraftContext): plain unless set otherwise.
+  const plain = skill === 'Tinkering' ? 1044022 : skill === 'Carpentry' ? 1072643 : undefined;
+  let material = plain;
   let toolsBroken = 0;
   const unit = (graphic: number) => (graphic === 3821 ? 0.02 : 0.1);
   const emit = (item: Item) => {
@@ -129,7 +133,10 @@ export function trainingShard(skill: string) {
           : []
       )
       .join('');
-    world.apply(gump(0, 42, rows + recipes + (notice ? `{ xmfhtmlgump 170 295 200 20 ${notice} 0 0 }` : '')));
+    const using = material
+      ? `{ button 15 362 4005 4007 1 0 7 }{ xmfhtmltok 50 365 250 18 0 0 32767 ${material} @9@ }`
+      : '';
+    world.apply(gump(0, 42, rows + recipes + using + (notice ? `{ xmfhtmlgump 170 295 200 20 ${notice} 0 0 }` : '')));
   };
   world.apply(loginConfirm(1, 10, 10, 0, 2));
   world.map = 1;
@@ -140,6 +147,10 @@ export function trainingShard(skill: string) {
     ])
   );
   world.apply(mobileIncoming(20, 400, 12, 10, 0, 0));
+  // The banker who opens its box when it says "bank" in earshot.
+  world.apply(mobileIncoming(21, 400, 10, 12, 0, 4));
+  const banker = world.entities.get(21);
+  if (banker) world.put({ ...banker, properties: [{ cliloc: 1050045, arguments: ' \tAbel\t the banker' }] });
   add(3821, 2000);
   for (const [name, value] of [
     ['Mining', 60],
@@ -232,12 +243,35 @@ export function trainingShard(skill: string) {
     replyGump: (serial: number, id: number, button: number) => {
       session.tap?.('out', gumpReply(serial, id, button, [], []));
       world.gumps.clear();
+      if (button === 7 && plain) {
+        world.apply(
+          gump(
+            0,
+            42,
+            `{ button 220 60 4005 4007 1 0 6 }{ xmfhtmltok 255 63 250 18 0 0 32767 ${plain} @9@ }{ button 220 80 4005 4007 1 0 13 }{ xmfhtmltok 255 83 250 18 0 0 32767 ${plain + 1} @0@ }`
+          )
+        );
+        return;
+      }
+      if ((button === 6 || button === 13) && plain) {
+        material = button === 6 ? plain : plain + 1;
+        menu();
+        return;
+      }
       if (button >= 100 && button < 1000) {
         menu(groups[button - 100]);
         return;
       }
       const recipe = catalog?.recipes[button - 1000];
       if (!recipe || !catalog || recipe.min > learned) throw new Error('Invalid recipe');
+      if (material !== plain) {
+        menu(recipe.group, skill === 'Carpentry' ? 1044351 : 1044037);
+        return;
+      }
+      if (packFull) {
+        menu(recipe.group, 1048147);
+        return;
+      }
       if (recipe.spell && !known.has(recipe.spell)) {
         menu(recipe.group, 1042404);
         return;
@@ -312,7 +346,9 @@ export function trainingShard(skill: string) {
       }
       status();
     },
-    say: (_text: string) => {},
+    say: (text: string) => {
+      if (text === 'bank') world.shown.add(5);
+    },
     async sell(vendor: number, offers: { serial: number; amount: number }[]) {
       session.tap?.('out', sellItems(vendor, offers));
       for (const offer of offers) {
@@ -336,6 +372,12 @@ export function trainingShard(skill: string) {
     sales,
     add,
     status,
+    selectMaterial: (cliloc: number) => {
+      material = cliloc;
+    },
+    fillPack: (full: boolean) => {
+      packFull = full;
+    },
     state: () => ({ learned, toolsBroken })
   };
 }

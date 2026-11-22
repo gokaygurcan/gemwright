@@ -33,3 +33,41 @@ test('real progress resets unsuccessful attempts but moving alone does not', () 
   guard.relocated(120_000);
   expect(guard.stalled(240_000)).toBe(true);
 });
+
+// Rel'Ahm in Moonglow: off to the moongate for Mongbats, turned back to the bank to deposit, turned out
+// again, every fifty seconds. Each turn is broken off for the other, so neither ever ends on its own:
+// the same thing three times without progress is a loop all the same.
+test('a plan broken off three times without progress is a loop', () => {
+  const guard = new LoopBreaker(0);
+  for (let i = 0; i < 3; i++) {
+    expect(
+      guard.ended('seek Mongbat 3396,2645', { completed: false, productive: false, interrupted: true }, i * 2)
+    ).toBe(i === 2);
+    guard.ended('deposit 4471,1157', { completed: false, productive: false, interrupted: true }, i * 2 + 1);
+  }
+  expect(guard.allows('seek Mongbat 3396,2645', 10)).toBe(false);
+  expect(guard.allows('deposit 4471,1157', 10)).toBe(false);
+});
+
+// Once broken, the next thing it does is any other it could do, picked at random: not the best-rated
+// one, which is how it got into the loop.
+test('after a loop it takes a random other option, never the one looped on', () => {
+  const guard = new LoopBreaker(0);
+  for (let i = 0; i < 3; i++) guard.ended('a', { completed: true, productive: false, interrupted: false }, i);
+  const valued = [
+    { id: 'a', rate: 4 },
+    { id: 'b', rate: 3 },
+    { id: 'c', rate: 2 },
+    { id: 'd', rate: 1 }
+  ];
+  const picked = new Set<string>();
+  for (let n = 0; n < 200; n++) {
+    const fresh = new LoopBreaker(0);
+    for (let i = 0; i < 3; i++) fresh.ended('a', { completed: true, productive: false, interrupted: false }, i);
+    picked.add(fresh.pick(valued, 10, () => n / 200)?.id ?? '');
+  }
+  expect([...picked].sort()).toEqual(['b', 'c', 'd']);
+  // Only the decision right after the loop is random; then the best allowed again.
+  guard.pick(valued, 10, () => 0.9);
+  expect(guard.pick(valued, 11, () => 0.9)?.id).toBe('b');
+});

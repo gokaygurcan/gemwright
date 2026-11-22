@@ -27,9 +27,9 @@ const pass = (ventures: Ventures, x: number, when: number, seen?: string) => {
   ventures.walk(when + 3000, at(x + 200));
 };
 
-// Walking 2 tiles a second, it can go back to a fishing spot, to a mongbat spawn it has passed, or
-// to one it has only the shard's word for, each at the steps of the way there.
-test('ventures go where something can be done again, at its walking pace along the way', () => {
+// Running on foot (ServUO: 0.2 seconds a tile), it can go back to a fishing spot, to a mongbat spawn it
+// has passed, or to one it has only the shard's word for, each at the steps of the way there.
+test('ventures go where something can be done again, at what a tile takes it along the way', () => {
   const ventures = new Ventures([spawner(100, ['mongbat']), spawner(40, ['mongbat'])]);
   ventures.walk(0, at(0));
   ventures.walk(1000, at(2));
@@ -37,9 +37,9 @@ test('ventures go where something can be done again, at its walking pace along t
   ventures.remember('double-click my FishingPole > target tile6042', at(20));
   ventures.remember('pick-up PlateChest > drop my Backpack', at(30));
   expect([...ventures.ahead(at(0), new Set(), () => true, along)]).toEqual([
-    { key: 'double-click my FishingPole > target tile6042', where: at(20), walk: 10, chance: 1 },
-    { key: 'attack Mongbat', where: { x: 100, y: 0, z: 0, map: 1 }, walk: 50, chance: 1 },
-    { key: 'attack Mongbat', where: at(40), walk: 20, chance: 1 }
+    { key: 'double-click my FishingPole > target tile6042', where: at(20), walk: 4, chance: 1 },
+    { key: 'attack Mongbat', where: { x: 100, y: 0, z: 0, map: 1 }, walk: 20, chance: 1, kills: 1 },
+    { key: 'attack Mongbat', where: at(40), walk: 8, chance: 1, kills: 1 }
   ]);
 });
 
@@ -83,18 +83,17 @@ test('a spawner is trusted as far as walking past it has borne out', () => {
 // Seen empty, a spawner fills again over its own delay (here 5 to 15 minutes, 10 on average): just
 // after, hardly anything to find there; half way, half as likely; after it, as likely as ever,
 // counting the walk there.
-test('a spawner seen empty fills again over its spawn delay', () => {
+test('a spawner seen empty is somewhere to go again once its whole spawn delay has passed', () => {
   const ventures = new Ventures([spawner(100, ['mongbat'], [5, 15])]);
   pass(ventures, 100, 0);
   const chance = (now: number) => {
     ventures.walk(now, at(400));
-    return [...ventures.ahead(at(400), new Set(), () => true, along)][0]?.chance ?? 0;
+    return [...ventures.ahead(at(400), new Set(), () => true, along)][0]?.chance;
   };
-  const trusted = 2 / 3;
-  // Left at 3 seconds; 300 steps at 2.5 a second is two minutes on the way.
-  expect(chance(10_000)).toBeCloseTo((trusted * (10_000 + 120_000 - 3000)) / 600_000, 5);
-  expect(chance(183_000)).toBeCloseTo(trusted * 0.5, 5);
-  expect(chance(700_000)).toBeCloseTo(trusted, 5);
+  // Left at 3 seconds; 300 steps running on foot (0.2 seconds a tile) is a minute on the way.
+  expect(chance(10_000)).toBeUndefined();
+  expect(chance(243_000)).toBeUndefined();
+  expect(chance(900_000 - 60_000 + 3000)).toBeCloseTo(2 / 3, 5);
 });
 
 // A spawner of people is borne out by seeing a person there: their names are not what it sees.
@@ -117,8 +116,8 @@ test('each visit to a spawner is told with what it found', () => {
 // Standing by a mongbat spawn and seeing none, there is no going there: only to the one further off.
 test('a spawner in sight is not somewhere to go', () => {
   const ventures = new Ventures([spawner(100, ['mongbat']), spawner(300, ['mongbat'])]);
-  pass(ventures, 300, 0, 'Mongbat');
-  pass(ventures, 100, 10_000, 'Mongbat');
+  pass(ventures, 100, 0, 'Mongbat');
+  pass(ventures, 300, 10_000, 'Mongbat');
   ventures.walk(20_000, at(95));
   expect([...ventures.ahead(at(95), new Set(), () => true, along)].map((v) => v.where.x)).toEqual([300]);
 });
@@ -164,8 +163,8 @@ test('each kind of a mixed spawner is weighed by its own share of the spawns and
   const mongbat = 1 - 0.9 ** 4;
   expect(chances()['attack Mongbat']).toBeCloseTo(mongbat, 5);
   pass(ventures, 100, 0, 'Bull');
-  // Passing it and seeing a bull and no mongbat: likelier bulls, less likely mongbats.
-  expect(chances()['attack Mongbat']).toBeLessThan(mongbat);
+  // Passing it and seeing a bull and no mongbat: likelier bulls, and no mongbat before it respawns.
+  expect(chances()['attack Mongbat']).toBeUndefined();
   expect(chances()['attack Bull']).toBeGreaterThan(1 - 0.6 ** 4);
 });
 
@@ -202,4 +201,58 @@ test('a place its walks failed to reach is not somewhere to go until that failur
   expect(places().sort()).toEqual([100, 300]);
   mind.notice('route-failed', { from: at(0), goal: { x: 100, y: 0, z: 0 }, until: Date.now() + 60_000 });
   expect(places()).toEqual([300]);
+});
+
+// ServUO's pace: a tile takes 0.4 seconds walking and 0.2 running on foot, 0.2 walking and 0.1 running
+// mounted. 160 tiles to a spawn is 32 seconds running there on foot.
+test('a walk is priced at how it moves: on foot or mounted, running or winded', async () => {
+  const { tileSeconds } = await import('../src/travel');
+  const ventures = new Ventures([spawner(160, ['mongbat'])]);
+  const walk = (tile: number) =>
+    [
+      ...ventures.ahead(
+        at(0),
+        new Set(),
+        () => true,
+        along,
+        () => true,
+        tile
+      )
+    ][0]?.walk;
+  expect(walk(tileSeconds({ mounted: false, stamina: 50 }))).toBeCloseTo(32);
+  expect(walk(tileSeconds({ mounted: false, stamina: 0 }))).toBeCloseTo(64);
+  expect(walk(tileSeconds({ mounted: true, stamina: 50 }))).toBeCloseTo(16);
+});
+
+// Found empty, a spawner is not gone back to until it has had its whole respawn time (XmlSpawner's
+// longest delay) to fill again; found empty again then, it waits out another.
+test('a spawner found empty is not gone back to before its respawn time, and again after each empty visit', () => {
+  const ventures = new Ventures([spawner(100, ['mongbat'], [5, 10])]);
+  const minute = 60_000;
+  const toSpawner = () => {
+    ventures.walk(now, at(400));
+    return [
+      ...ventures.ahead(
+        at(400),
+        new Set(),
+        () => true,
+        along,
+        () => true,
+        0
+      )
+    ].filter((v) => v.where.x === 100);
+  };
+  // Each pass leaves its sight 3 seconds in.
+  let now = 0;
+  pass(ventures, 100, now);
+  now = 3000 + 9 * minute;
+  expect(toSpawner()).toEqual([]);
+  now = 3000 + 10 * minute;
+  expect(toSpawner().length).toBe(1);
+  pass(ventures, 100, now);
+  const left = now + 3000;
+  now = left + 9 * minute;
+  expect(toSpawner()).toEqual([]);
+  now = left + 10 * minute;
+  expect(toSpawner().length).toBe(1);
 });

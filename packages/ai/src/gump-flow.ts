@@ -57,7 +57,10 @@ export async function awaitMessage(
 // and 3 px above its label), so a reordered recipe list cannot press the wrong item.
 export function buttonFor(layout: string, cliloc: number): number | undefined {
   const commands = gumpCommands(layout);
-  const label = commands.find((c) => c[0]?.startsWith('xmfhtml') && Number(c[5]) === cliloc);
+  // A tokenised label (xmfhtmltok) carries its cliloc after its colour, the others after their size.
+  const label = commands.find(
+    (c) => c[0]?.startsWith('xmfhtml') && Number(c[0] === 'xmfhtmltok' ? c[8] : c[5]) === cliloc
+  );
   if (!label) return;
   const [x, y] = [Number(label[1]), Number(label[2])];
   return commands

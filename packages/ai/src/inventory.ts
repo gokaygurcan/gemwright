@@ -1,9 +1,37 @@
 import { TileFlag } from '@gemwright/common/assets/tiledata';
-import { isA, skillOf } from '@gemwright/common/game/rules';
+import { craftSystemOf, isA, skillOf } from '@gemwright/common/game/rules';
 import { Layer } from '@gemwright/network/layers';
 
+import { harvestBy, tools } from './knowledge';
 import type { Mind } from './mind';
+import { craftSkill } from './self';
 import type { Terrain } from './terrain';
+
+// The tools it works with: for each harvest it is in the trade of and each craft it has skill in,
+// one on its person and one spare in its bank. Every other tool is goods like anything else.
+export function toolsInUse(mind: Mind) {
+  const kept = new Set<number>();
+  const held = new Set<string>();
+  for (const [serial, item] of mind.belongings()) {
+    const harvest = harvestBy(item.name);
+    const system = item.name
+      .split('/')
+      .map((type) => craftSystemOf(type))
+      .find(Boolean);
+    const graphic = mind.graphicOf(serial) ?? 0;
+    const use = harvest
+      ? mind.inTrade(harvest.skill) && harvest.skill
+      : system
+        ? mind.skill(craftSkill[system] ?? '') > 0 && system
+        : tools.has(graphic) && String(graphic);
+    if (!use) continue;
+    const key = `${use} ${mind.banked(serial) ? 'bank' : 'person'}`;
+    if (held.has(key)) continue;
+    held.add(key);
+    kept.add(serial);
+  }
+  return kept;
+}
 
 export function weaponSkill(name: string) {
   return name

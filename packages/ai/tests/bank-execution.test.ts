@@ -8,6 +8,8 @@ function client() {
   const world = {
     serial: 1,
     status: { weight: 100, maxWeight: 150 },
+    // Its bank box, shown open.
+    shown: new Set([5]),
     entities: new Map([
       [2, { serial: 2, parent: 1, layer: 21, amount: 1, graphic: 3701, properties: [] }],
       [5, { serial: 5, parent: 1, layer: 29, amount: 1, graphic: 3701, properties: [] }],
@@ -73,7 +75,8 @@ test('a sale cannot include the useful weapon excluded from its same-name spare 
       [12, { serial: 12, kind: 'item', graphic: 3937, parent: 2 }],
       [13, { serial: 13, kind: 'item', graphic: 3937, parent: 2 }]
     ]),
-    sellOffers: offers
+    sellOffers: offers,
+    journal: []
   };
   const session = {
     world,

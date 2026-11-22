@@ -22,9 +22,11 @@ export interface Deliberation {
   steps?: Steps;
   // Where it may go (the cities it is kept to).
   allowed?: (p: { x: number; y: number }) => boolean;
+  // What a tile takes it, as it moves now (travel.ts).
+  tile?: number;
 }
 
-export function* journeys({ where, fight, health, ventures, things, steps, allowed }: Deliberation) {
+export function* journeys({ where, fight, health, ventures, things, steps, allowed, tile }: Deliberation) {
   if (!where) return;
   const forecasts = new Map<string, ReturnType<Fight['foresee']>>();
   for (const venture of ventures.ahead(
@@ -32,7 +34,8 @@ export function* journeys({ where, fight, health, ventures, things, steps, allow
     new Set(),
     (name) => [...things.owned.values()].some((item) => item.name === name),
     steps,
-    allowed
+    allowed,
+    tile
   )) {
     if (!venture.key.startsWith('attack ')) continue;
     if (!forecasts.has(venture.key)) forecasts.set(venture.key, fight.foresee(venture.key.slice(7), health));

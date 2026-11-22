@@ -3,6 +3,7 @@ import { creatures } from '@gemwright/common/game/rules';
 
 import type { HistoryEvent } from './history';
 import type { Spawner } from './spawns';
+import { secondsPerTile } from './travel';
 import { tuning } from './tuning';
 
 type Where = NonNullable<HistoryEvent['where']>;
@@ -42,7 +43,7 @@ const cell = (x: number, y: number) => `${Math.floor(x / square)},${Math.floor(y
 
 // Going somewhere to do something: where it last did each attempt, and the creature spawns it knows
 // in Trammel (those it has come within sight of, and those it only has the shard's word for),
-// reached at the pace it has been seen to walk along the way there (walk-graph.ts): a place with no
+// reached at what a tile takes it along the way there (travel.ts, walk-graph.ts): a place with no
 // way to it is nowhere to go. A spawner says what may be there, not what is, and how much of it: each
 // kind is that share of its spawns (ServUO XmlSpawner MX of the whole), so a full spawner holds at
 // least one of a kind at the odds its share gives over its MaxCount. Each time the resident comes
@@ -63,7 +64,6 @@ export class Ventures {
   private readonly spots = new Map<string, Spot[]>();
   private readonly byType = new Map<string, Spot[]>();
   private readonly near = new Set<Spot>();
-  private walked = { tiles: 0, seconds: 0 };
   private last?: { at: number; where: Where };
 
   constructor(
@@ -86,10 +86,6 @@ export class Ventures {
   }
 
   walk(at: number, where: Where | undefined) {
-    if (where && this.last && this.last.where.map === where.map && at - this.last.at < 2000) {
-      this.walked.tiles += away(where, this.last.where);
-      this.walked.seconds += (at - this.last.at) / 1000;
-    }
     this.last = where ? { at, where } : undefined;
     if (where?.map !== 1) return this.leave(at);
     for (const spot of this.near) if (away(where, spot) > tuning.sight) this.left(spot, at);
@@ -152,10 +148,10 @@ export class Ventures {
     available: ReadonlySet<string>,
     owns: (name: string) => boolean = () => true,
     steps?: Steps,
-    allowed: (p: { x: number; y: number }) => boolean = () => true
+    allowed: (p: { x: number; y: number }) => boolean = () => true,
+    // What a tile takes it, as it moves (travel.ts).
+    tile: number = secondsPerTile.running
   ) {
-    // Until it has walked, a walker's pace (ServUO: a step every 0.4 seconds on foot).
-    const pace = this.walked.seconds ? this.walked.tiles / this.walked.seconds : tuning.walkPace;
     if (here.map !== 1 || !steps) return;
     const now = this.last?.at ?? 0;
     // A place it worked, to work again with the same tool, if it still has one; one in sight is
@@ -166,7 +162,7 @@ export class Ventures {
         continue;
       if (!allowed(where)) continue;
       const walked = steps(here, where);
-      if (walked !== undefined) yield { key, where, walk: walked / pace, chance: 1 };
+      if (walked !== undefined) yield { key, where, walk: walked * tile, chance: 1 };
     }
     // A spawner in sight needs no going to: what is there it sees, and what is not it does not. One
     // it has never been within sight of is where the shard says something may be, and nothing more
@@ -176,22 +172,26 @@ export class Ventures {
         if (away(here, place) <= tuning.sight || !allowed(place)) continue;
         const walked = steps(here, place);
         if (walked === undefined) continue;
-        const walk = walked / pace;
+        const walk = walked * tile;
         const share = place.share[type] ?? 0;
         const kept = place.kept[type] ?? { visits: 0, finds: 0, found: false };
         // As the shard keeps it full: at least one of its spawns of this kind; then borne out by what
         // it saw each time it passed, the shard's word counting as two passes.
         const expected = 1 - (1 - share) ** Math.max(1, place.max);
         const trusted = (kept.finds + tuning.spawnerPrior * expected) / (kept.visits + tuning.spawnerPrior);
-        // Seen gone, it comes back over its share of the spawns, one each delay.
+        // Seen gone, it comes back over its share of the spawns, one each delay; found empty, it is
+        // not gone back to before its whole respawn time (the longest delay) has passed since.
         const [shortest, longest] = place.delay;
+        if (kept.empty && kept.left !== undefined && now + walk * 1000 - kept.left < longest * 60_000) continue;
         const back = (tuning.refillScale * ((shortest + longest) / 2) * 60_000) / Math.max(share, Number.EPSILON);
         const filled = kept.empty && kept.left !== undefined ? Math.min(1, (now + walk * 1000 - kept.left) / back) : 1;
         yield {
           key: `attack ${type}`,
           where: { x: place.x, y: place.y, z: place.z, map: here.map },
           walk,
-          chance: trusted * filled
+          chance: trusted * filled,
+          // As many of its kind as the shard keeps there when it is full.
+          kills: Math.max(1, place.max * share)
         };
       }
   }
