@@ -26,8 +26,8 @@ export interface Wake {
   state?: object;
 }
 
-// A resident's life, append-only and never evicted: everything perceived, predicted, decided and
-// done. Beliefs are derived from it; nothing here is ever updated or deleted.
+// A resident's life, append-only: everything perceived, predicted, decided and done. Beliefs are
+// derived from it; nothing is updated, and only loop, deliberation and perception records age out (FORGOTTEN).
 export class History {
   private readonly db: Database;
   private pending: HistoryEvent[] = [];
@@ -63,7 +63,10 @@ export class History {
     const columns = this.db.query<{ name: string }, []>('PRAGMA table_info(events)').all();
     if (!columns.some((c) => c.name === 'via')) this.db.exec('ALTER TABLE events ADD COLUMN via TEXT');
     this.last = this.db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM events').get()?.id ?? 0;
-    this.timer = setInterval(() => this.flush(), 1000);
+    this.timer = setInterval(() => {
+      this.flush();
+      this.forget();
+    }, 1000);
     this.timer.unref();
   }
 
@@ -103,6 +106,27 @@ export class History {
     })();
   }
 
+  private resting = 0;
+
+  // A slice of the aged records each second, so a long backlog clears without holding up the residents.
+  // A record a waking re-lives stays until its resident's checkpoint has taken it in.
+  forget(now = Date.now(), budgetMs = 20, batch = 500) {
+    if (now < this.resting) return;
+    const start = performance.now();
+    const step = this.db.query<never, [string, number, number, number]>(
+      `DELETE FROM events WHERE id IN (SELECT id FROM events INDEXED BY events_kind_at WHERE kind = ? AND at < ?
+      AND (? = 0 OR id <= (SELECT through FROM checkpoints WHERE checkpoints.resident = events.resident)) LIMIT ?)`
+    );
+    let deleted = 0;
+    for (const [kind, age, relived] of FORGOTTEN)
+      while (performance.now() - start < budgetMs) {
+        const { changes } = step.run(kind, now - age, relived ? 1 : 0, batch);
+        deleted += changes;
+        if (changes < batch) break;
+      }
+    if (!deleted || performance.now() - start < budgetMs) this.resting = now + 60_000;
+  }
+
   saveCheckpoint(resident: string, compatibility: string, through: number, state: object) {
     this.flush();
     this.db
@@ -110,16 +134,20 @@ export class History {
       .run(resident, compatibility, through, serialize(state));
   }
 
-  checkpoint<T>(resident: string, compatibility: string): { through: number; state: T } | undefined {
+  // `stored`: the state as written, for a waking to keep without writing it out again.
+  checkpoint<T>(
+    resident: string,
+    compatibility: string
+  ): { through: number; state: T; stored: Uint8Array } | undefined {
     const row = this.db
       .query<{ through: number; state: Uint8Array }, [string, string]>(
         'SELECT through, state FROM checkpoints WHERE resident = ? AND compatibility = ?'
       )
       .get(resident, compatibility);
-    return row ? { through: row.through, state: deserialize(row.state) as T } : undefined;
+    return row ? { through: row.through, state: deserialize(row.state) as T, stored: row.state } : undefined;
   }
 
-  saveWake(wake: Omit<Wake, 'id'>) {
+  saveWake(wake: Omit<Wake, 'id' | 'state'> & { state?: Uint8Array }) {
     this.db
       .query('INSERT INTO wakes (resident, at, through, after, trade, supporting, state) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(
@@ -129,7 +157,7 @@ export class History {
         wake.after,
         JSON.stringify(wake.trade),
         JSON.stringify(wake.supporting),
-        wake.state ? serialize(wake.state) : null
+        wake.state ?? null
       );
     // A mind's state at a waking is megabytes: only its latest few are kept to re-live from.
     this.db
@@ -288,6 +316,25 @@ const fromRow = (resident: string, r: Row): HistoryEvent => ({
   ...(r.x === null || r.y === null || r.z === null ? {} : { where: { x: r.x, y: r.y, z: r.z, map: r.map } }),
   ...(r.via ? { via: r.via as HistoryEvent['via'] } : {})
 });
+
+// The records that age out, after how long, and whether a waking re-lives them: why it changed course
+// or broke a loop after a day, what it considered and expected (never re-lived) after three.
+const FORGOTTEN: [string, number, boolean][] = [
+  ...['course-changed', 'loop-broken', 'loop-blocked'].map((kind): [string, number, boolean] => [
+    kind,
+    86_400_000,
+    true
+  ]),
+  // What it saw, saw leave and saw change is stale within minutes.
+  ['gone', 15 * 60_000, true],
+  ['changed', 15 * 60_000, true],
+  ['seen', 30 * 60_000, true],
+  ...['considered', 'reconsidered', 'predicted', 'outcome'].map((kind): [string, number, boolean] => [
+    kind,
+    3 * 86_400_000,
+    false
+  ])
+];
 
 // The wakings of each resident whose state is kept: decisions since the oldest of them can be simulated.
 const KEPT_WAKES = 3;

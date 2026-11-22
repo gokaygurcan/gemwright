@@ -57,5 +57,11 @@ while [ ! -e /app/data/world/Regions.xml ] || [ ! -e /app/data/world/teleporters
 done
 trap - TERM INT
 
+# The history rewritten without the room its forgotten records left, given eight minutes at most (a
+# deploy waits fifteen for the residents); cut short, what it forgot stays forgotten and the next start goes on.
+if ! timeout 480 bun /app/dist/compact.js; then
+    echo 'History compaction did not finish; starting with the history as it is.'
+fi
+
 cd /app
 exec bun /app/dist/serve.js

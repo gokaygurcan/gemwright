@@ -178,9 +178,10 @@ function wake(
     after: restored?.through ?? 0,
     trade: [...trade],
     supporting: [...supporting],
-    state: restored?.state
+    state: restored?.stored
   });
   let awake = false;
+  let keeping: ReturnType<typeof setInterval> | undefined;
   const { mind, places, terrain, relive } = awaken(
     history,
     { resident, through, after: restored?.through ?? 0, trade, supporting, state: restored?.state },
@@ -211,6 +212,12 @@ function wake(
     }
     history.saveCheckpoint(resident, compatibility, through, mind.snapshot());
     awake = true;
+    // Taken in every quarter hour, so what it saw ages out of the history (FORGOTTEN) while it lives.
+    keeping = setInterval(
+      () => history.saveCheckpoint(resident, compatibility, history.latest(), mind.snapshot()),
+      15 * 60_000
+    );
+    keeping.unref();
     mind.awake = true;
     for (const event of waiting.splice(0)) mind.observe(event);
   })();
@@ -220,6 +227,7 @@ function wake(
     places,
     terrain,
     stop: () => {
+      clearInterval(keeping);
       stop();
       if (awake) history.saveCheckpoint(resident, compatibility, history.latest(), mind.snapshot());
       else history.flush();

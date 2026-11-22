@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { serialize } from 'node:v8';
 
 import { History } from '../src/history';
 import { digest, liveChoices } from '../src/planning';
@@ -76,8 +77,24 @@ test("only each resident's latest wakings keep the megabytes of its mind", () =>
   const history = new History(join(dir, 'history.sqlite'));
   try {
     for (let i = 0; i < 5; i++)
-      history.saveWake({ resident: 'r', at: i, through: i, after: 0, trade: [], supporting: [], state: { i } });
-    history.saveWake({ resident: 'other', at: 9, through: 9, after: 0, trade: [], supporting: [], state: { i: 9 } });
+      history.saveWake({
+        resident: 'r',
+        at: i,
+        through: i,
+        after: 0,
+        trade: [],
+        supporting: [],
+        state: serialize({ i })
+      });
+    history.saveWake({
+      resident: 'other',
+      at: 9,
+      through: 9,
+      after: 0,
+      trade: [],
+      supporting: [],
+      state: serialize({ i: 9 })
+    });
     expect(history.wakes('r').map((wake) => wake.state)).toEqual([undefined, undefined, { i: 2 }, { i: 3 }, { i: 4 }]);
     expect(history.wakes('other')[0]?.state).toEqual({ i: 9 });
   } finally {
