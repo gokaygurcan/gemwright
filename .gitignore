@@ -41,6 +41,9 @@ files/
 # test shard configuratiosn
 test-shards/
 
+# profiling data pulled from a shard
+/profiling/
+
 # CLI package assets
 /packages/cli/workspace/
 /packages/cli/.github/

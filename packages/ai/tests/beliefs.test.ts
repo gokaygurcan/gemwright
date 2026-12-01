@@ -35,3 +35,14 @@ test('beliefs keep recent attempts and the sum of all of them', () => {
   old.restore({ ...old.snapshot(), pasts } as unknown as ReturnType<Beliefs['snapshot']>);
   expect(kept(old.snapshot())).toBeLessThan(2000);
 });
+
+// Each kind of attempt keeps hundreds of its recent ones, nearly every part of them nothing: what it
+// keeps of each is what it brought, and what it expects is the same as from the whole of them.
+test('a remembered attempt keeps only what it brought, and is expected from alike', () => {
+  const beliefs = new Beliefs();
+  const dug = { ...empty(), seconds: 1.5, gained: { IronOre: 2 }, heard: { 503043: 1 } };
+  for (let i = 0; i < 4; i++) beliefs.learn('dig', { health: 1 - i / 10 }, dug, worth);
+  const kept = (beliefs.snapshot() as unknown as { pasts: Map<string, { outcome: object }[]> }).pasts.get('dig');
+  expect(kept?.[0]?.outcome).toEqual({ seconds: 1.5, gained: { IronOre: 2 }, heard: { 503043: 1 } });
+  expect(beliefs.expect('dig', { health: 0.9 }, undefined, { health: 1 }).outcome).toEqual(dug);
+});

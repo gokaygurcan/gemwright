@@ -4,6 +4,8 @@ import type { HistoryEvent } from './history';
 import { gaining } from './knowledge';
 import { Self } from './self';
 
+const AGGRESSION = 2 * 60_000;
+
 type Data = Record<string, unknown>;
 type Mean = { sum: number; n: number };
 
@@ -145,6 +147,9 @@ export class Fight {
   private striker?: number;
   // The mobiles whose blows or spells have reached it.
   private readonly foes = new Set<number>();
+  // When each last did: the shard forgets an aggressor two minutes after its last blow (ServUO
+  // AggressorInfo.ExpireDelay), and it is one fighting it only until then.
+  private readonly harmed = new Map<number, number>();
   // The mobiles it has fought itself: one of these that strikes it only answers its attack.
   private readonly engaged = new Set<number>();
   // Of each kind, how many came close to it and how many of those struck it first: how ready that
@@ -233,6 +238,10 @@ export class Fight {
         const serial = Number(data.key);
         const amount = (data.value as { amount: number }).amount;
         const from = this.spelled ? this.blamed : this.striker;
+        if (serial === this.self && from !== undefined) {
+          for (const [foe, at] of this.harmed) if (event.at - at >= AGGRESSION) this.harmed.delete(foe);
+          this.harmed.set(from, event.at);
+        }
         if (serial === this.self && from !== undefined && !this.foes.has(from)) {
           this.foes.add(from);
           const name = nameOf(from);
@@ -310,6 +319,12 @@ export class Fight {
   // Whether this mobile has struck it.
   foe(serial: number) {
     return this.foes.has(serial);
+  }
+
+  // Whether this mobile is fighting it: its last blow not yet forgotten.
+  fighting(serial: number, now: number) {
+    const at = this.harmed.get(serial);
+    return at !== undefined && now - at < AGGRESSION;
   }
 
   skill(name: string) {

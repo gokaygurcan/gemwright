@@ -58,8 +58,9 @@ test('with nothing worth working on screen, it finds what the whole search finds
         220 + Math.floor(random() * 3)
       );
     }).filter((t) => away(t) > 18);
-    const spent = new Set(table.filter(() => random() < 0.3));
-    const score = (t: WorkTile) => (spent.has(t) ? Number.NEGATIVE_INFINITY : rated(t, away(t)));
+    const key = (t: WorkTile) => `${t.x},${t.y},${t.land}`;
+    const spent = new Set(table.filter(() => random() < 0.3).map(key));
+    const score = (t: WorkTile) => (spent.has(key(t)) ? Number.NEGATIVE_INFINITY : rated(t, away(t)));
     const upper = (t: Pick<WorkTile, 'land'>, d: number) => Math.max(-1, rated(t, d));
     const value = (spots: WorkTile[]) =>
       Object.fromEntries(spots.map((t) => [t.land, score(t)]).filter(([, v]) => (v as number) > -1));

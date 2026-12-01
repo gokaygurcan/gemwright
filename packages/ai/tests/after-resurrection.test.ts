@@ -49,14 +49,15 @@ test('raised far from any town, it stays by the healer rather than walk back', (
   expect(found.some((o) => o.key === 'rest after resurrection')).toBe(true);
 });
 
-test('struck while its health comes back, it still fights back', () => {
+// Inside the guards' protection it attacks no one, not even what strikes it (attack-rules.test.ts).
+test('struck while its health comes back in a guarded town, it does not fight back', () => {
   const { mind, see } = raised(true);
   see('seen', { serial: 50, kind: 'mobile', graphic: 3, is: ['Zombie'], x: 101, y: 100, z: 0 });
   see('changed', { serial: 50, name: 'a zombie' });
   const struck = spyOn(mind, 'struck').mockImplementation((serial) => serial === 50);
   try {
     const found = options(mind, undefined, new Set(), [{ x: 104, y: 100 }], []);
-    expect(found.some((o) => o.steps.some((s) => s.verb === 'fight' && s.serial === 50 && s.back))).toBe(true);
+    expect(found.some((o) => o.steps.some((s) => s.verb === 'fight'))).toBe(false);
   } finally {
     struck.mockRestore();
   }

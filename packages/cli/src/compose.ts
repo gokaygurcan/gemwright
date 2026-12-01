@@ -87,6 +87,7 @@ export function composeProject(config: ShardConfig, state: LocalState, vps?: { d
         GEMWRIGHT_SHARD: composeLiteral(JSON.stringify(aiSettings(config)))
       },
       env_file: ['./ai.env'],
+      ...(config.ai?.memory ? { mem_limit: config.ai.memory } : {}),
       volumes: ['ai-data:/app/data', './gamefiles:/app/data/assets:ro', './world:/app/data/world:ro'],
       healthcheck: {
         test: ['CMD', 'test', '-f', '/app/data/.ai-ready'],

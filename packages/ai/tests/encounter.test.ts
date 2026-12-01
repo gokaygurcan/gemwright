@@ -130,9 +130,10 @@ function crowd(f: ReturnType<typeof encounter>, graphic: number, name: string, i
   f.world.revision++;
 }
 function strikes(f: ReturnType<typeof encounter>, serials: number[], amount: number) {
+  const now = Date.now();
   for (const serial of serials) {
-    f.mind.observe({ resident: 'r', at: 3, kind: 'animated', data: { serial, type: 0, action: 0 } });
-    f.mind.observe({ resident: 'r', at: 3, kind: 'damage', data: { key: 1, value: { amount } } });
+    f.mind.observe({ resident: 'r', at: now, kind: 'animated', data: { serial, type: 0, action: 0 } });
+    f.mind.observe({ resident: 'r', at: now, kind: 'damage', data: { key: 1, value: { amount } } });
   }
 }
 
@@ -190,4 +191,16 @@ test('in danger it runs for a near town, and with none near it fights back', asy
   const home = new Encounter(near.session, near.mind, undefined);
   home.havens = [{ x: 98, y: 100 }];
   expect(home.response()?.steps[0]).toEqual({ verb: 'escape', to: { x: 98, y: 100 } });
+});
+
+// Inside the guards' protection it attacks no one: cornered there, it gets away rather than fight.
+test('cornered in a guard zone, it gets away rather than fight back', async () => {
+  const { Encounter } = await import('../src/encounter');
+  const f = encounter();
+  crowd(f, 24, 'a lich', 'Lich', 3);
+  strikes(f, [60, 61, 62], 20);
+  f.mind.observe({ resident: 'r', at: Date.now(), kind: 'heard', data: { cliloc: 500112, arguments: '' } });
+  const cornered = new Encounter(f.session, f.mind, undefined);
+  cornered.havens = [{ x: 900, y: 100 }];
+  expect(cornered.response()?.steps[0]).toMatchObject({ verb: 'escape' });
 });

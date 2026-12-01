@@ -84,3 +84,18 @@ test('containers are named after the shard and their part', () => {
     'gemwright-caddy'
   ]);
 });
+
+// 26 Nov: the AI, unlimited on a 3.8 GB host it shares with the shard, sized its heap by the whole
+// machine and was killed for memory every few minutes. ai.memory caps it, and Bun sizes its heap by it.
+test('ai.memory caps the AI container, and nothing else', () => {
+  const state = { emulator: 'servuo' as const, parts: ['server', 'ai'] as ('server' | 'ai')[], aiPatched: true };
+  const limited = composeProject(createConfig({ client: { version: '7.0.117.0' }, ai: { memory: '2.5g' } }), state);
+  const services = limited.services as Record<string, { mem_limit?: string }>;
+  expect(services.ai?.mem_limit).toBe('2.5g');
+  expect(services.server?.mem_limit).toBeUndefined();
+  const open = composeProject(createConfig({ client: { version: '7.0.117.0' } }), state);
+  expect((open.services as Record<string, { mem_limit?: string }>).ai?.mem_limit).toBeUndefined();
+  expect(() => createConfig({ client: { version: '7.0.117.0' }, ai: { memory: 'lots' } })).toThrow(
+    'Invalid ai settings'
+  );
+});

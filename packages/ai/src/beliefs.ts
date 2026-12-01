@@ -52,14 +52,14 @@ export const scale = (o: Outcome, by: number): Outcome => {
     crossed: round(o.crossed * by)
   };
 };
-export const fold = (into: Outcome, o: Outcome, by = 1) => {
-  into.seconds += o.seconds * by;
-  into.health += o.health * by;
-  into.skill += o.skill * by;
-  into.died += o.died * by;
-  into.killed += o.killed * by;
-  into.moved += o.moved * by;
-  into.crossed += o.crossed * by;
+export const fold = (into: Outcome, o: Partial<Outcome>, by = 1) => {
+  into.seconds += (o.seconds ?? 0) * by;
+  into.health += (o.health ?? 0) * by;
+  into.skill += (o.skill ?? 0) * by;
+  into.died += (o.died ?? 0) * by;
+  into.killed += (o.killed ?? 0) * by;
+  into.moved += (o.moved ?? 0) * by;
+  into.crossed += (o.crossed ?? 0) * by;
   for (const part of ['skills', 'gained', 'lost', 'heard'] as const)
     for (const [k, v] of Object.entries(o[part] ?? {})) add(into[part], k, v * by);
 };
@@ -100,6 +100,7 @@ export class Beliefs {
     for (const [key, pasts] of this.pasts) {
       if (!this.tried.has(key)) this.tried.set(key, pasts.length);
       forget(pasts);
+      for (const past of pasts) past.outcome = sparse(past.outcome);
     }
   }
 
@@ -147,7 +148,7 @@ export class Beliefs {
     return past ? (past.succeeded + tuning.chancePrior) / (past.tries + tuning.chancePrior) : 1;
   }
   // Its recent attempts of each kind in detail; the rest only as their totals, moments and count.
-  private readonly pasts = new Map<string, { context: Context; outcome: Outcome }[]>();
+  private readonly pasts = new Map<string, { context: Context; outcome: Partial<Outcome> }[]>();
   private readonly tried = new Map<string, number>();
   private readonly totals = new Map<string, Outcome>();
   private readonly moments = new Map<string, Map<string, { n: number; mean: number; m2: number }>>();
@@ -181,7 +182,7 @@ export class Beliefs {
       moments.set(part, moment);
     }
     this.moments.set(key, moments);
-    pasts.push({ context, outcome });
+    pasts.push({ context, outcome: sparse(outcome) });
     forget(pasts);
     this.tried.set(key, (this.tried.get(key) ?? pasts.length - 1) + 1);
     fold(this.lived, outcome);
@@ -270,6 +271,13 @@ export class Beliefs {
     };
   }
 }
+
+// What an attempt brought, without the parts it left at nothing: most of a past attempt is nothing,
+// and hundreds of each kind are kept.
+const sparse = (o: Partial<Outcome>): Partial<Outcome> =>
+  Object.fromEntries(
+    Object.entries(o).filter(([, v]) => (typeof v === 'number' ? v !== 0 : Object.keys(v ?? {}).length > 0))
+  );
 
 const forget = (pasts: unknown[]) => {
   if (pasts.length > tuning.pastsKept) pasts.splice(0, pasts.length - tuning.pastsKept);

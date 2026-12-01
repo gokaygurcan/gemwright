@@ -22,7 +22,8 @@ export class WorkIndex {
     private readonly statics: Buffer
   ) {}
 
-  private blocks(tiles: Tiles) {
+  // `keep`: indexed for later lookups; a listing taken once (area-work.ts) leaves nothing behind.
+  private blocks(tiles: Tiles, keep = true) {
     const key = JSON.stringify(tiles);
     const known = this.cached.get(key);
     if (known) return known;
@@ -92,16 +93,17 @@ export class WorkIndex {
       }
       packed.set(graphic, root);
     }
-    this.cached.set(key, packed);
+    if (keep) this.cached.set(key, packed);
     return packed;
   }
 
-  *find(tiles: Tiles): Generator<WorkTile> {
+  *find(tiles: Tiles, keep = true): Generator<WorkTile> {
     function* points(node: Node): Generator<number> {
       if (node.points) yield* node.points;
       for (const child of node.children ?? []) yield* points(child);
     }
-    for (const [graphic, root] of this.blocks(tiles)) for (const point of points(root)) yield unpack(point, graphic);
+    for (const [graphic, root] of this.blocks(tiles, keep))
+      for (const point of points(root)) yield unpack(point, graphic);
   }
 
   // Only provably dominated destinations are skipped. The upper bound ignores local failures;

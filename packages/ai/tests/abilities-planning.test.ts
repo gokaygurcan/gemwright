@@ -108,3 +108,15 @@ test('a craft tool is tried only by one with some skill in its craft', () => {
   expect(probes({ Swords: 50 })).toBe(0);
   expect(probes({ Blacksmith: 30 })).toBe(1);
 });
+
+// Rel'Ahm, 23 Nov 04:22 to 05:54: a gargoyle tamed three horses and the shard refused it each ride
+// ("gargoyles can't mount", ServUO BaseMount 1112281), and all three followed it about. A pet it does
+// not ride it lets go: named, "release", and confirmed (ServUO ConfirmReleaseGump).
+test('a pet it tamed and does not ride, it releases', () => {
+  const tamer = resident({ AnimalTaming: 40 });
+  const event = (kind: string, data: object) => tamer.mind.observe({ resident: 'r', at: 3, kind, data });
+  event('acted', { verb: 'target', type: 0, serial: 30, x: 0, y: 0, z: 0, graphic: 0 });
+  event('heard', { serial: -1, cliloc: 502799 });
+  const release = options(tamer.mind, terrain, new Set()).find((o) => o.id === 'release 30');
+  expect(release?.steps).toEqual([{ verb: 'release', serial: 30 }]);
+});

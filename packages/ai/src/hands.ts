@@ -141,6 +141,8 @@ export class Hands {
         return this.encounter?.treat(step.treatment, going) ?? false;
       case 'tame':
         return this.tame(step.serial, going);
+      case 'release':
+        return this.release(step.serial);
       case 'escape':
         return (
           this.encounter?.escape(
@@ -661,7 +663,7 @@ export class Hands {
   // Fighting back, it stays on what is already fighting it whether or not it would have chosen to.
   private async fight(serial: number, going: () => boolean | Promise<boolean>, back = false) {
     if (this.world.entities.get(serial)?.kind !== 'mobile') return false;
-    if (!back && this.encounter?.allows(serial) === false) {
+    if (this.encounter?.mayAttack(serial) === false || (!back && this.encounter?.allows(serial) === false)) {
       if (this.world.warMode) this.session.setWarMode(false);
       return false;
     }
@@ -983,6 +985,25 @@ export class Hands {
       if (!(await going())) return false;
     }
     return false;
+  }
+
+  // Its pet named and told "release", and the shard's question whether it is sure answered with its
+  // CONTINUE (ServUO BaseAI 0x16D, ConfirmReleaseGump 1046257, button 2).
+  private async release(serial: number) {
+    const name = this.world.entities.get(serial)?.name;
+    if (!name) return false;
+    const before = new Set(this.world.gumps?.keys() ?? []);
+    this.session.say(`${name} release`);
+    const asked = () =>
+      [...(this.world.gumps?.entries() ?? [])].find(
+        ([key, g]) => !before.has(key) && g.layout.includes('1046257')
+      )?.[1];
+    if (!(await this.until(() => !!asked(), 3000))) return false;
+    const gump = asked();
+    if (!gump) return false;
+    this.session.replyGump(gump.serial, gump.id, 2, []);
+    this.notice?.('care', { action: 'released', serial });
+    return true;
   }
 
   private gone(serial: number, where: 'pack' | 'bank') {

@@ -180,3 +180,11 @@ test('a gump reply must use the controls the gump offered, by id and not by type
   expect(offersReply(points, 1, [2], [])).toBe(true);
   expect(offersReply(points, 1, [3], [])).toBe(false);
 });
+
+// A pet is let go by its owner naming it and "release" (BaseAI.OnSpeech 0x16D, "*release"): the line
+// carries that keyword, or the pet never hears the order.
+test('a release order carries the release keyword', () => {
+  const packet = packets.speech('a horse release');
+  expect(packet.readUInt8(3) & 0xc0).toBe(0xc0);
+  expect(((packet.readUInt8(13) & 0x0f) << 8) | packet.readUInt8(14)).toBe(0x16d);
+});

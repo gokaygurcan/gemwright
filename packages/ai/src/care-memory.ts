@@ -19,6 +19,10 @@ export class CareMemory {
   // from a tree ("An axe would probably get you more wood"): no tools to gather with, or poor ones.
   untargeted = new Set<string>();
   kindlingOnly = new Set<string>();
+  // The creatures it tamed and has not let go: what its taming cursor was last put on, when the shard
+  // answered that it took it as master (ServUO AnimalTaming 502799, 502797).
+  pets = new Set<number>();
+  private tamedLast?: number;
 
   observe(event: HistoryEvent) {
     const data = event.data as Record<string, unknown>;
@@ -33,8 +37,13 @@ export class CareMemory {
       this.rode = true;
       this.claimAfter = 0;
     }
+    if (event.kind === 'acted' && data.verb === 'target' && typeof data.serial === 'number' && data.serial > 0)
+      this.tamedLast = data.serial;
+    if (event.kind === 'heard' && (data.cliloc === 502799 || data.cliloc === 502797) && this.tamedLast !== undefined)
+      this.pets.add(this.tamedLast);
     if (event.kind === 'care') {
       const action = String(data.action);
+      if (action === 'released') this.pets.delete(Number(data.serial));
       if (action === 'training-spent' && typeof data.amount === 'number') {
         this.spending = this.spending.filter((s) => event.at - s.at < 3_600_000);
         this.spending.push({ at: event.at, amount: data.amount });

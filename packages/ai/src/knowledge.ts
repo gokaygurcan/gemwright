@@ -368,6 +368,8 @@ export interface Facts {
   strength?: number;
   resists?: Partial<Record<'physical' | 'fire' | 'cold' | 'poison' | 'energy', number>>;
   durability?: [number, number];
+  // "Quest Giver" (ServUO MondainQuester): one who gives quests.
+  quester?: boolean;
 }
 const resistances = new Map<number, 'physical' | 'fire' | 'cold' | 'poison' | 'energy'>([
   [1060448, 'physical'],
@@ -391,6 +393,7 @@ export function facts(properties: readonly { cliloc: number; arguments: string }
     else if (cliloc === 1061167) found.speed = a;
     else if (cliloc === 1061170) found.strength = a;
     else if (cliloc === 1060639) found.durability = [a, b];
+    else if (cliloc === 1072269) found.quester = true;
     else {
       const resist = resistances.get(cliloc);
       if (resist) found.resists = { ...found.resists, [resist]: a };

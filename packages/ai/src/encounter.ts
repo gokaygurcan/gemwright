@@ -14,6 +14,8 @@ import type { Option } from './options';
 import { screenOf } from './perceive';
 import type { Terrain } from './terrain';
 
+const ESCAPE_SECONDS = 30;
+
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
@@ -50,6 +52,9 @@ export class TapedEncounter {
   response() {
     return this.answer<Option | null | undefined>('response', undefined) ?? undefined;
   }
+  fleeing() {
+    return this.answer('fleeing', false);
+  }
 }
 
 // The same encounter admission for choosing a target, approaching it and continuing a fight.
@@ -63,6 +68,11 @@ export class Encounter {
   private told<T>(question: string, answer: T) {
     for (const tape of this.tapes) tape.push([question, answer]);
     return answer;
+  }
+
+  // Whether it must get away, as a decision asks it.
+  fleeing() {
+    return this.told('fleeing', this.needsEscape());
   }
 
   constructor(
@@ -229,7 +239,9 @@ export class Encounter {
     const exposed = theirs > own ? 3 : haven ? away(here, haven) * own : Number.POSITIVE_INFINITY;
     const running = fight.total * exposed;
     const quickest = fight.fights[0];
-    if (haven && running < fight.loss)
+    // One it may not attack (inside the guards' protection, or one who serves) it gets away from.
+    const turnable = !!quickest && this.mind.mayAttack(quickest.serial);
+    if (haven && (running < fight.loss || !turnable))
       return {
         key: 'leave an unsafe encounter',
         id: 'escape',
@@ -239,6 +251,16 @@ export class Encounter {
         steps: [{ verb: 'escape', to: haven }]
       };
     if (!quickest) return undefined;
+    // With no haven, away from them for as long as an escape goes on (escape: half a minute at most).
+    if (!turnable)
+      return {
+        key: 'leave an unsafe encounter',
+        id: 'escape',
+        urgent: true,
+        value: 0,
+        seconds: Number.isFinite(exposed) ? exposed : ESCAPE_SECONDS,
+        steps: [{ verb: 'escape' }]
+      };
     return {
       key: `fight back ${this.mind.call(quickest.serial)?.split('/')[0] ?? 'an attacker'}`,
       id: `fight back ${quickest.serial}`,
@@ -247,6 +269,10 @@ export class Encounter {
       seconds: quickest.seconds,
       steps: [{ verb: 'fight', serial: quickest.serial, back: true }]
     };
+  }
+
+  mayAttack(serial: number) {
+    return this.mind.mayAttack(serial);
   }
 
   treat(medicine: Treatment, going: () => boolean | Promise<boolean>) {
@@ -334,7 +360,7 @@ export class Encounter {
         await walk(safe, near ? 0 : 3).catch((error) => {
           if (!(error instanceof Blocked) || error.reason === 'halted') throw error;
         });
-      const until = Date.now() + 30_000;
+      const until = Date.now() + ESCAPE_SECONDS * 1000;
       let moveAt = 0;
       while (Date.now() < until && (this.attackers().length || this.threats(7).length)) {
         if (this.stopping() || this.session.phase !== 'ready') throw new Blocked('halted', 'Escape interrupted');

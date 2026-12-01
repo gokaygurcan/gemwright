@@ -320,3 +320,38 @@ test('a forge that is an item where it stands is aimed at as that item', async (
   await new Hands(session, undefined).do({ verb: 'target', x: 3467, y: 2541, z: 36, graphic: 4017 }, () => true);
   expect(aimed[0]?.serial).toBe(77);
 });
+
+// Letting a pet go: it names the pet and says "release", and answers the shard's "Are you sure you
+// want to release your pet?" (ServUO ConfirmReleaseGump, cliloc 1046257) with its CONTINUE, button 2.
+test('a pet is released by name, and the shard asking if it is sure is answered yes', async () => {
+  const said: string[] = [];
+  const replies: [number, number, number][] = [];
+  const noticed: object[] = [];
+  const gumps = new Map<string, { serial: number; id: number; packed: boolean; layout: string }>();
+  const world = {
+    serial: 1,
+    position: { x: 10, y: 10, z: 0, direction: 0 },
+    entities: new Map([[30, { serial: 30, kind: 'mobile', name: 'a horse', position: { x: 11, y: 10, z: 0 } }]]),
+    gumps
+  };
+  const session = {
+    world,
+    say: (text: string) => {
+      said.push(text);
+      gumps.set('77:900', {
+        serial: 77,
+        id: 900,
+        packed: false,
+        layout:
+          '{ xmfhtmlgump 20 15 230 60 1046257 1 1 } { button 20 80 4005 4007 1 0 2 } { button 135 80 4005 4007 1 0 1 }'
+      });
+    },
+    replyGump: (serial: number, id: number, button: number) => replies.push([serial, id, button])
+  } as unknown as PlayerSession;
+  const hands = new Hands(session, undefined as unknown as Terrain);
+  hands.notice = (kind, data) => noticed.push({ kind, ...data });
+  expect(await hands.do({ verb: 'release', serial: 30 }, () => true)).toBe(true);
+  expect(said).toEqual(['a horse release']);
+  expect(replies).toEqual([[77, 900, 2]]);
+  expect(noticed).toContainEqual({ kind: 'care', action: 'released', serial: 30 });
+});

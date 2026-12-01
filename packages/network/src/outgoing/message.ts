@@ -40,8 +40,13 @@ export function speech(text: string, type = 0): Buffer {
   // Speech IDs: 0x0000 withdraw, 0x0001 balance, 0x0002 bank (Banker.OnSpeech); 0x0007 guards
   // (GuardedRegion.OnSpeech); 0x0009 claim (AnimalTrainer); 0x0035 young renouncement (Keywords.cs);
   // 0x0023 lock down and 0x0025 secure (HouseRegion.OnSpeech);
-  // pet orders from BaseAI.OnSpeech: 0x167 all stop, 0x168 all kill, 0x16B all guard me, 0x16C all follow me.
-  const keyword = /^withdraw [1-9]\d{0,4}$/i.test(text) ? 0 : keywords.get(text.toLowerCase());
+  // pet orders from BaseAI.OnSpeech: 0x167 all stop, 0x168 all kill, 0x16B all guard me, 0x16C all follow me,
+  // 0x16D "<its name> release".
+  const keyword = /^withdraw [1-9]\d{0,4}$/i.test(text)
+    ? 0
+    : / release$/i.test(text)
+      ? 0x16d
+      : keywords.get(text.toLowerCase());
   if (keyword !== undefined) {
     const body = Buffer.alloc(12 + Buffer.byteLength(text, 'utf8') + 1);
     body[0] = 0xc0 | type;

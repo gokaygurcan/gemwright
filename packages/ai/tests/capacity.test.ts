@@ -73,9 +73,9 @@ function loaded() {
   return { mind };
 }
 
-test('overload recovery may put down carried raw materials even when work produces the same material', () => {
+test('making room never puts down ore to dig more ore', () => {
   const { mind } = loaded();
-  expect(burden(mind, { gained: { IronOre: 1 } })?.drops).toEqual([10]);
+  expect(burden(mind, { gained: { IronOre: 1 } })).toBeUndefined();
 });
 
 test('making room cannot discard the item required by the proposed action', () => {

@@ -180,10 +180,9 @@ test('the same world, the same moment, worth different things to two natures', a
   const journey = (entry: Recorded) => (entry.data.options ?? []).find((option) => SEEK.test(option.key));
   const minerJourney = journey(minerFirst);
   const fighterJourney = journey(fighterFirst);
-  expect(minerJourney).toBeDefined();
+  // Hunting is a fighter's work: the fighter weighs the shore, the miner goes nowhere to fight.
+  expect(minerJourney).toBeUndefined();
   expect(fighterJourney).toBeDefined();
-  if (!minerJourney || !fighterJourney) throw new Error('The shore was never weighed');
-  expect(fighterJourney.rate).toBeGreaterThan(minerJourney.rate);
 }, 120_000);
 
 test('a new opportunity worth more interrupts the course, and the turn is followed through', async () => {
@@ -291,16 +290,10 @@ test('it keeps at what pays, and turns when the seam runs dry, carrying what it 
   expect(mine.length).toBeGreaterThanOrEqual(1);
   const lastDig = mine.at(-1)?.index ?? 0;
 
-  // The beast was weighed more than once, and never won: with a miner's body and trade, the fight is
-  // worth less than the rock face or its metal, so it kept at its own work.
-  const weighed = list.filter(
-    (entry) =>
-      entry.index > learned &&
-      entry.kind === 'considered' &&
-      (entry.data.options ?? []).some((option) => ATTACK.test(option.key))
-  );
-  expect(weighed.length).toBeGreaterThanOrEqual(1);
-  expect(weighed.every((entry) => !ATTACK.test(String(entry.data.doing ?? '')))).toBe(true);
+  // The beast never drew it off: hunting is a fighter's work, so it kept at its own.
+  const considered = list.filter((entry) => entry.index > learned && entry.kind === 'considered');
+  expect(considered.length).toBeGreaterThanOrEqual(1);
+  expect(considered.every((entry) => !ATTACK.test(String(entry.data.doing ?? '')))).toBe(true);
 
   // The seam ran dry, and it turned to what was left: a deliberation with no rock face among its
   // choices took the best of what remained — its own metal, on its way to the work it knows.

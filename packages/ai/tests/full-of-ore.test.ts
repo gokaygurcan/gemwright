@@ -120,3 +120,56 @@ test('with a pickaxe again and his pack still full of ore, he smelts before he d
   });
   expect(found[0]?.id).toStartWith('smelt ');
 });
+
+// Owen Ward at New Haven, 23 Nov 00:45: 396 of 390 stones, 27 iron ore in his pack, and the only
+// thing he weighed was putting it down. Over the limit the shard only tires him as he walks
+// (ServUO WeightOverloading), so the forge is still within reach: he smelts it rather than drop it.
+test('a miner over its weight limit walks its ore to the forge instead of dropping it', () => {
+  const mind = nolan();
+  mind.observe({
+    resident: 'r',
+    at: 1000,
+    kind: 'self',
+    data: { weight: { current: 459, max: 450 } },
+    where: { x: 3525, y: 2538, z: 20, map: 1 }
+  });
+  const found = choices(mind, undefined, new Set(), {
+    bankers: [{ x: 3600, y: 2600 }],
+    vendors: [{ x: 3523, y: 2538, types: ['Blacksmith'] }],
+    forges: [{ x: 3525, y: 2530, z: 20, id: 4017 }]
+  });
+  expect(found[0]?.id).toStartWith('smelt ');
+});
+
+// A mine is where the ore is and a forge to smelt it at; a lone rock by the road is a long carry from
+// any. Of two rocks as near to it, a miner digs at the one a forge stands beside.
+test('of two rocks as near, a miner digs at the one beside a forge', () => {
+  const mind = new Mind('r', () => {}, traitsOf([], () => 0.5).traits, [], ['Mining', 'Blacksmith']);
+  const see = (kind: string, data: object) =>
+    mind.observe({ resident: 'r', at: 0, kind, data, where: { x: 3500, y: 2500, z: 20, map: 1 } });
+  see('awake', {
+    serial: 1,
+    self: { health: { current: 100, max: 100 }, weight: { current: 60, max: 390 } },
+    skills: { Mining: 100, Blacksmith: 78.6 }
+  });
+  see('revealed', { serial: 2, kind: 'item', graphic: 3701, parent: 1, layer: 21, is: ['Backpack'] });
+  see('revealed', { serial: 60, kind: 'item', graphic: 3718, parent: 2, is: ['Pickaxe'], properties: weighs(11) });
+  see('revealed', {
+    serial: 70,
+    kind: 'item',
+    graphic: 6585,
+    amount: 2,
+    parent: 2,
+    is: ['IronOre'],
+    properties: weighs(24)
+  });
+  const lone = { x: 3480, y: 2500, z: 20, land: rock };
+  const mine = { x: 3520, y: 2500, z: 20, land: rock };
+  const terrain = { bestTiles: () => [lone, mine], findTiles: () => [] } as unknown as Terrain;
+  const found = choices(mind, terrain, new Set(), {
+    bankers: [],
+    vendors: [],
+    forges: [{ x: 3522, y: 2500, z: 20, id: 4017 }]
+  }).filter((o) => o.id.startsWith('harvest '));
+  expect(found[0]?.id).toContain('3520,2500');
+});

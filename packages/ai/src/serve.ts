@@ -9,6 +9,7 @@ import { setDebug } from './debug';
 import { prepareLand } from './land';
 import { logger, logToStdout } from './log';
 import { startExport, stopExport } from './otlp-export';
+import { startProfiling } from './profiling';
 import { runPopulation } from './run-population';
 import { confine } from './shadow';
 import { checkProvisioning, loadShardProfile } from './shard-profile';
@@ -36,12 +37,14 @@ const shard = JSON.parse(required('GEMWRIGHT_SHARD')) as {
   ai?: {
     population?: number;
     debug?: boolean;
+    profile?: boolean;
     cities?: string[];
   };
 };
 // Visible debugging (debug.ts): every resident emotes the phase it is in above its head.
 setDebug(shard.ai?.debug === true);
 if (shard.ai?.debug) logger('debug').info('ai.debug is on: residents emote their phase above their heads');
+if (shard.ai?.profile) startProfiling(data);
 // The cities residents are kept to: every city when unset.
 checkCities(shard.ai?.cities);
 confine(shard.ai?.cities);

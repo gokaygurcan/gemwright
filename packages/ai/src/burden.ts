@@ -1,3 +1,5 @@
+import { isA } from '@gemwright/common/game/rules';
+
 import type { Outcome } from './beliefs';
 import { worth } from './choose';
 import { toolsInUse } from './inventory';
@@ -31,7 +33,31 @@ export function burden(mind: Mind, outcome: Partial<Outcome>, consumes: readonly
   return freed >= excess ? { cost: mind.cost(lost), drops } : undefined;
 }
 
-export function droppable(mind: Mind, consumes: readonly number[] = []) {
+// A player puts down only what is of no use to it (no vendor buys it, it works nothing and uses nothing),
+// or, overloaded past what tires it (ServUO WeightOverloading) with something after it, what it must
+// to get away. Colored ore and ingots and gems never. Into its bank box (`banking`) anything goes.
+const uses = [
+  'BaseTool',
+  'BaseHarvestTool',
+  'BaseWeapon',
+  'BaseArmor',
+  'BaseClothing',
+  'BaseJewel',
+  'Food',
+  'BaseGranite',
+  'BaseScales',
+  'Sand'
+];
+const useless = (name: string) =>
+  worth(name) <= 0 && !name.split('/').some((type) => uses.some((use) => isA(type, use)));
+function disposable(mind: Mind, serial: number, name: string) {
+  if (isKeepsake(name)) return false;
+  if (mind.deathRobe(serial)) return true;
+  const weight = mind.self.weight;
+  return useless(name) || (!!weight && weight.current > weight.max + 4 && !!mind.encounter?.fleeing());
+}
+
+export function droppable(mind: Mind, consumes: readonly number[] = [], banking = false) {
   const using = new Set([...consumes, ...toolsInUse(mind)]);
   const pack = mind.pack;
   return [...mind.belongings()]
@@ -41,7 +67,7 @@ export function droppable(mind: Mind, consumes: readonly number[] = []) {
         pack !== undefined &&
         mind.sight(serial)?.parent === pack &&
         !using.has(serial) &&
-        !isKeepsake(item.name) &&
+        (banking || disposable(mind, serial, item.name)) &&
         (mind.described(serial)?.weight ?? 0) > 0
       );
     })
@@ -53,8 +79,9 @@ export function droppable(mind: Mind, consumes: readonly number[] = []) {
     .sort((a, b) => a.worth / a.weight - b.worth / b.weight);
 }
 
-// Over its limit with nothing better to do, it puts down the least it can to be under it again, as a
-// player does: of what it carries loose in its pack, the part of a stack whose loss is worth least
+// Over its limit, every step tires it until it cannot move (ServUO WeightOverloading), so it puts down
+// the least it can to be under it again, as a player does: never colored ore, ingots or gems; of what
+// it carries loose in its pack, the part of a stack whose loss is worth least
 // for the weight it frees. A unit weight not yet known is learned by putting down one and seeing what
 // the shard counts afterwards.
 export function shedding(mind: Mind): { serial: number; amount: number } | undefined {
@@ -69,7 +96,8 @@ export function shedding(mind: Mind): { serial: number; amount: number } | undef
         mind.canDrop(serial) && mind.sight(serial)?.parent === pack && !using.has(serial) && !isKeepsake(item.name)
     )
     .map(([serial, item]) => {
-      const unit = mind.unitWeight(item.name);
+      const stack = mind.described(serial)?.weight;
+      const unit = stack !== undefined && item.amount ? stack / item.amount : undefined;
       const amount = unit ? Math.min(item.amount, Math.ceil(excess / unit)) : 1;
       return { serial, amount, freed: unit ? unit * amount : undefined, lost: worth(item.name) * amount };
     })

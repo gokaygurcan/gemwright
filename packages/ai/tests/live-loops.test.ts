@@ -122,7 +122,7 @@ test('with every way refused it says so and keeps on, never ending its life', as
   expect(mind.care.helpAfter).toBeGreaterThan(Date.now());
 }, 20_000);
 
-test('over its limit with nothing worth doing it puts down the least it can, and never stops', async () => {
+test('over its limit with nothing worth doing it puts down what is of no use, keeps its ore, and never stops', async () => {
   const world = new WorldView();
   world.serial = 1;
   world.position = { x: 100, y: 100, z: 0, direction: 0 };
@@ -133,6 +133,7 @@ test('over its limit with nothing worth doing it puts down the least it can, and
   observe('self', { weight: { current: 389, max: 386 } });
   observe('revealed', { serial: 2, kind: 'item', parent: 1, layer: 21, is: ['Backpack'] });
   observe('revealed', { serial: 10, kind: 'item', parent: 2, graphic: 0x19b8, amount: 14, is: ['IronOre'] });
+  observe('revealed', { serial: 11, kind: 'item', parent: 2, graphic: 0x14ed, amount: 1, is: ['LibraryApplication'] });
   const session = { world, phase: 'ready', emote: () => {}, refreshSkills: async () => {} } as unknown as PlayerSession;
   let stopped = false;
   const choose = spyOn(planning, 'liveChoices').mockResolvedValue([]);
@@ -153,7 +154,7 @@ test('over its limit with nothing worth doing it puts down the least it can, and
       () => stopped,
       () => {}
     );
-    expect(dropped).toEqual([{ verb: 'drop', serial: 10, amount: 1 }]);
+    expect(dropped).toEqual([{ verb: 'drop', serial: 11, amount: 1 }]);
   } finally {
     choose.mockRestore();
     act.mockRestore();

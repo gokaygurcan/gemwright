@@ -306,6 +306,11 @@
           "type": "boolean",
           "description": "Whether the Order and Chaos guild alliances go to war with each other. Off by default."
         },
+        "memory": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?[kmgKMG]$",
+          "description": "The most memory the AI container may use, as a Docker size (2.5g, 2560m); unlimited when unset."
+        },
         "cities": {
           "description": "The only cities AI residents go to (shops, banks, healers, moongates and the grounds around them); every city when unset.",
           "type": "array",
@@ -334,6 +339,10 @@
         "debug": {
           "type": "boolean",
           "description": "Whether residents emote their current phase above their heads. Off by default."
+        },
+        "profile": {
+          "type": "boolean",
+          "description": "Whether the AI samples where its main thread's time goes and what its heap holds, into profiles/ on its data volume. Off by default."
         }
       },
       "description": "AI residents (ServUO only): how many, how they decide and speak, and where they live."

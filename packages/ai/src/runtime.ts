@@ -12,6 +12,16 @@ import { ResidentStore } from './store';
 import { configureTelemetry, registerActor } from './telemetry';
 import { startRuntimeHealth } from './telemetry-health';
 
+// The runtime sizes its heap by the whole machine's memory, not knowing the shard and the rest share
+// it: left alone it let garbage pile up to 2.7 GB while its minds and land held 0.7 GB, and was
+// killed for memory every few minutes (26 Nov). A full collection every half minute keeps the garbage
+// to what half a minute makes (a replay of the residents' own events: 1.6 GB at most, 68 ms each).
+export function collectGarbage(everyMs = 30_000) {
+  const timer = setInterval(() => Bun.gc(true), everyMs);
+  timer.unref();
+  return () => clearInterval(timer);
+}
+
 // Opens the store, takes the single shard lease, and closes every tracked session on SIGINT,
 // SIGTERM, or a lost lease. One runtime process may drive one or many residents.
 export async function withRuntime<T>(
@@ -60,6 +70,7 @@ export async function withRuntime<T>(
     }
   };
   const saveActivity = setInterval(recordActivity, 5 * 60_000);
+  const stopCollecting = collectGarbage();
   let ownership: RuntimeOwnership | null = null;
   let stopping = false;
   const controller = new AbortController();
@@ -108,6 +119,7 @@ export async function withRuntime<T>(
   } finally {
     stopHealth();
     clearInterval(saveActivity);
+    stopCollecting();
     if (ownership) recordActivity();
     closeAll();
     PathPool.closeAll();

@@ -182,9 +182,9 @@ export class Terrain {
     return this.landKind(this.cell(x, y).land.id);
   }
 
-  findTiles(tiles: { land: number[]; statics: number[] }): Iterable<WorkTile> {
+  findTiles(tiles: { land: number[]; statics: number[] }, keep = true): Iterable<WorkTile> {
     this.workIndex ??= new WorkIndex(this.map, this.index, this.statics);
-    return this.workIndex.find(tiles);
+    return this.workIndex.find(tiles, keep);
   }
 
   bestTiles(

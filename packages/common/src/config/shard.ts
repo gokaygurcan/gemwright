@@ -164,7 +164,7 @@ export function createConfig(
       throw new Error('Invalid Sphere settings or scripts source.');
   }
   if (input.ai) {
-    const { population, decisions, speech, races, chaos, wars, debug } = input.ai;
+    const { population, decisions, speech, races, chaos, wars, debug, profile, memory } = input.ai;
     decisionProviders(decisions);
     if (
       emulator !== 'servuo' ||
@@ -173,11 +173,13 @@ export function createConfig(
       (chaos !== undefined && (typeof chaos !== 'number' || !(chaos >= 0 && chaos <= 1))) ||
       (wars !== undefined && typeof wars !== 'boolean') ||
       (debug !== undefined && typeof debug !== 'boolean') ||
+      (profile !== undefined && typeof profile !== 'boolean') ||
+      (memory !== undefined && (typeof memory !== 'string' || !/^\d+(\.\d+)?[kmg]$/i.test(memory))) ||
       (races !== undefined &&
         (!Array.isArray(races) || !races.length || races.some((r) => !['human', 'elf', 'gargoyle'].includes(r))))
     )
       throw new Error(
-        'Invalid ai settings: ServUO only, population 0-300, speech authored or claude, races human, elf or gargoyle, chaos 0-1, wars true or false, debug true or false.'
+        'Invalid ai settings: ServUO only, population 0-300, speech authored or claude, races human, elf or gargoyle, chaos 0-1, wars true or false, debug true or false, profile true or false, memory a Docker size (2.5g).'
       );
     // Elves arrive with Mondain's Legacy, gargoyles with Stygian Abyss.
     const era = expansions.findIndex((option) => option.value === expansion);

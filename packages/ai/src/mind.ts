@@ -1,3 +1,4 @@
+import { isA } from '@gemwright/common/game/rules';
 import { gumpButtons } from '@gemwright/network/gumps';
 import { Notoriety } from '@gemwright/network/opcodes';
 
@@ -189,7 +190,9 @@ export class Mind {
   private readonly creatures = new Set<number>();
   // The kind of the last event that made its picture of the world change (`revision`).
   changedBy = '';
+  // Put down and handed back, where (`place`; '*' anywhere: a quest item kept to its backpack).
   private readonly refusedDrops = new Map<number, { amount: number | undefined; place: string }>();
+  private dropping?: number;
   // What its tools answered when it tried them, as a player learns a tool's menus: every menu the
   // shard opened (its serial, id and reply buttons), the menu each tool opens, and which button of
   // which menu opens what next — the whole interaction chain, its branches and its ways back. Also
@@ -233,7 +236,7 @@ export class Mind {
     return (
       !refused ||
       refused.amount !== this.things.owned.get(serial)?.amount ||
-      refused.place !== JSON.stringify(this.where)
+      (refused.place !== '*' && refused.place !== JSON.stringify(this.where))
     );
   }
 
@@ -310,6 +313,7 @@ export class Mind {
   }
 
   refuseDrop(serial: number) {
+    if (this.refusedDrops.get(serial)?.place === '*') return;
     this.revision++;
     const refusal = { serial, amount: this.things.owned.get(serial)?.amount, place: JSON.stringify(this.where) };
     this.refusedDrops.set(serial, refusal);
@@ -369,6 +373,7 @@ export class Mind {
         this.unworn.add(Number(data.serial));
         break;
       case 'drop-refused':
+        if (this.refusedDrops.get(Number(data.serial))?.place === '*') break;
         this.refusedDrops.set(Number(data.serial), {
           amount: data.amount as number | undefined,
           place: String(data.place)
@@ -402,6 +407,7 @@ export class Mind {
         break;
       case 'acted':
         if (data.verb === 'walk') this.ventures.walk(event.at, event.where);
+        if (data.verb === 'drop') this.dropping = Number(data.serial);
         this.act(data, event.at);
         break;
       // A menu opened, whether from a tool's use or from answering a button: its buttons are
@@ -498,6 +504,12 @@ export class Mind {
         // kindling from a tree.
         const using = data.cliloc === 500492 && /^double-click my (.+?) > /.exec(this.attempt?.key ?? '')?.[1];
         if (using) this.care.kindlingOnly.add(using);
+        // "An item must be in your backpack ... to be toggled as a quest item" (ServUO
+        // Container.TryDropItem): what it put down is a quest item, kept to its backpack anywhere.
+        if (data.cliloc === 1074769 && this.dropping !== undefined) {
+          this.refusedDrops.set(this.dropping, { amount: this.things.owned.get(this.dropping)?.amount, place: '*' });
+          this.revision++;
+        }
         if (data.cliloc === 500112 || data.cliloc === 500113) {
           this.guarded = data.cliloc === 500112;
           // The shard is right about its guards; where the map said otherwise, that is noted.
@@ -1165,8 +1177,22 @@ export class Mind {
       this.price
     );
   }
+  // Whether a mobile is fighting it: struck it, and the shard has not yet forgotten the blow.
   struck(serial: number) {
-    return this.fight.foe(serial);
+    return this.fight.fighting(serial, Date.now());
+  }
+  // Whom it may attack. Never one who serves: vendors, healers (wandering ones too) and quest givers
+  // are all ServUO BaseVendor, and a quest giver's hover says so (1072269). And never inside the
+  // guards' protection, where it stands or where the other does.
+  mayAttack(serial: number) {
+    const name = this.call(serial) ?? '';
+    if (name.split('/').some((type) => isA(type, 'BaseVendor')) || this.described(serial)?.quester) return false;
+    const at = this.things.sight(serial)?.position;
+    return !(this.guarded ?? this.here?.guarded) && !(at && this.guardedAt(at));
+  }
+  // Whether a spot is inside the guards' protection, as the map's regions draw it.
+  guardedAt(p: { x: number; y: number; z?: number }) {
+    return this.atlas?.at({ x: p.x, y: p.y, z: p.z ?? 0, map: this.where?.map ?? 1 }).guarded ?? false;
   }
   // Whether it can harm a mobile at all: anything but the invulnerable.
   attackable(serial: number) {

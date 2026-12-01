@@ -98,8 +98,18 @@ const inherited = <T>(name: string, pick: (facts: ClassFacts) => T | undefined) 
   }
   return undefined;
 };
-export const isA = (name: string, root: string) =>
-  ancestors(name).some((at) => at === root || classes[at]?.i?.includes(root)) || classes[name]?.b === root;
+// Asked on every decision of every resident: each answer is kept, the rules never changing.
+const answers = new Map<string, Map<string, boolean>>();
+export const isA = (name: string, root: string) => {
+  const known = answers.get(root) ?? new Map<string, boolean>();
+  answers.set(root, known);
+  let answer = known.get(name);
+  if (answer === undefined) {
+    answer = ancestors(name).some((at) => at === root || classes[at]?.i?.includes(root)) || classes[name]?.b === root;
+    known.set(name, answer);
+  }
+  return answer;
+};
 export const kindsOf = (root: string) => Object.keys(classes).filter((name) => isA(name, root));
 export const graphicsOf = (name: string): number[] => inherited(name, (f) => (f.g?.length ? f.g : undefined)) ?? [];
 export const graphicOf = (name: string) => {

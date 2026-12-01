@@ -167,7 +167,7 @@ export async function live(
         narrator.why = `walking to ${key} refused (${error.message})`;
         return false;
       };
-      await hands.do(stance([]), going).catch(refused);
+      await hands.do(stance(), going).catch(refused);
       const moved = await hands.do({ verb: 'walk', ...destination, range: 2 }, going).catch(refused);
       const now = screen.position;
       record('course-changed', { destination, reached: moved, position: now });
@@ -386,7 +386,7 @@ export async function live(
       }
       // In danger with no way out it is taking: it turns on the nearest of those fighting it.
       const foe = encounter.needsEscape() ? encounter.attacker() : undefined;
-      if (foe !== undefined) {
+      if (foe !== undefined && mind.mayAttack(foe)) {
         narrator.tell(`fighting back ${mind.call(foe)?.split('/')[0] ?? 'an attacker'}`);
         await hands
           .do({ verb: 'fight', serial: foe, back: true }, () => !cancelled())
@@ -411,7 +411,7 @@ export async function live(
     narrator.tell(bound ? `${describe(best.key, best.steps)} (${bound.to})` : describe(best.key, best.steps));
     // Keeping at it, unless something else is worth more by more than its patience holds it.
     await hands
-      .do(stance(best.steps), () => !stopping())
+      .do(stance(), () => !stopping())
       .catch((error: Error) => {
         narrator.why = `${describe(best.key, best.steps)}: getting ready refused (${error.message})`;
         return false;

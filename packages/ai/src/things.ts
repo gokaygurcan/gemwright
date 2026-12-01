@@ -1,4 +1,5 @@
 import { isDeathRobe } from '@gemwright/common/game/items';
+import { isA } from '@gemwright/common/game/rules';
 
 import { add, type Outcome } from './beliefs';
 import type { HistoryEvent } from './history';
@@ -373,12 +374,16 @@ export class Things {
   }
 
   // What one of a kind of thing weighs, from the piles of it it has hovered.
+  // The heaviest seen: ore comes dug in piles of any size whatever its metal (ServUO BaseOre.RandomSize).
   unitWeight(name: string) {
+    const ore = isA(name, 'BaseOre');
+    let unit: number | undefined;
     for (const [serial, item] of this.owned) {
       const weight = this.described.get(serial)?.weight;
-      if (item.name === name && weight !== undefined && item.amount) return weight / item.amount;
+      const alike = item.name === name || (ore && isA(item.name, 'BaseOre'));
+      if (alike && weight !== undefined && item.amount) unit = Math.max(unit ?? 0, weight / item.amount);
     }
-    return undefined;
+    return unit;
   }
 
   // Lifting one of its own: in hand, and part of a stack leaves the rest behind as a new item

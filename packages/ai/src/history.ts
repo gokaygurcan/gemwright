@@ -27,7 +27,8 @@ export interface Wake {
 }
 
 // A resident's life, append-only: everything perceived, predicted, decided and done. Beliefs are
-// derived from it; nothing is updated, and only loop, deliberation and perception records age out (FORGOTTEN).
+// derived from it; nothing is updated, and records age out: loop, deliberation and perception ones sooner
+// (FORGOTTEN), all but who it is after three days (AGED).
 export class History {
   private readonly db: Database;
   private pending: HistoryEvent[] = [];
@@ -121,6 +122,19 @@ export class History {
     for (const [kind, age, relived] of FORGOTTEN)
       while (performance.now() - start < budgetMs) {
         const { changes } = step.run(kind, now - age, relived ? 1 : 0, batch);
+        deleted += changes;
+        if (changes < batch) break;
+      }
+    const aged = this.db.query<never, [string, number, number, number]>(
+      `DELETE FROM events WHERE id IN (SELECT id FROM events INDEXED BY events_resident_at WHERE resident = ? AND at < ?
+      AND kind NOT IN ('born', 'trade') AND id <= ? LIMIT ?)`
+    );
+    const checkpoints = this.db.query<{ resident: string; through: number }, []>(
+      'SELECT resident, through FROM checkpoints'
+    );
+    for (const { resident, through } of checkpoints.all())
+      while (performance.now() - start < budgetMs) {
+        const { changes } = aged.run(resident, now - AGED, through, batch);
         deleted += changes;
         if (changes < batch) break;
       }
@@ -335,6 +349,9 @@ const FORGOTTEN: [string, number, boolean][] = [
     false
   ])
 ];
+
+// Everything else, once its checkpoint has taken it in, after three days; but who it is (born, trade).
+const AGED = 3 * 86_400_000;
 
 // The wakings of each resident whose state is kept: decisions since the oldest of them can be simulated.
 const KEPT_WAKES = 3;

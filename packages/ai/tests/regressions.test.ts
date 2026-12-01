@@ -100,7 +100,7 @@ test('peaceful tool use clears inherited war mode', async () => {
   } as unknown as PlayerSession;
   const hands = new Hands(session, undefined);
   const steps: Step[] = [{ verb: 'use', serial: 10 }];
-  await hands.do(stance(steps), () => true);
+  await hands.do(stance(), () => true);
   expect(await hands.do(steps[0] as Step, () => true)).toBe(true);
   expect(modes).toEqual([false]);
 });

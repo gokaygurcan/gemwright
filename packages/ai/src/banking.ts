@@ -181,11 +181,12 @@ export function depositing(
 }
 
 export function bankBatch(mind: Mind, requested: readonly { serial: number; amount: number }[], partial = false) {
-  let room = mind.self.abilities().carries ?? Infinity;
+  const weight = mind.self.weight;
+  let room = weight ? Math.max(0, weight.max - weight.current) : Infinity;
   // Each thing taken out takes one of the pack's places; the shard bounces any past its last.
   let places = mind.packCapacity.max - mind.packCapacity.count;
   const batch: { serial: number; amount: number }[] = [];
-  let weight = 0;
+  let loaded = 0;
   for (const request of requested) {
     const item = mind.belongings().get(request.serial);
     if (!item || !mind.banked(request.serial)) return undefined;
@@ -206,11 +207,11 @@ export function bankBatch(mind: Mind, requested: readonly { serial: number; amou
     if (!amount) continue;
     batch.push({ serial: request.serial, amount });
     places--;
-    const loaded = amount * (unit ?? 0);
-    room -= loaded;
-    weight += loaded;
+    const load = amount * (unit ?? 0);
+    room -= load;
+    loaded += load;
   }
-  return batch.length ? { batch, weight } : undefined;
+  return batch.length ? { batch, weight: loaded } : undefined;
 }
 
 // Places nearest first by the way there, not as the crow flies (one across the water is far), and
@@ -254,15 +255,15 @@ export function overload(mind: Mind, bankers: readonly { x: number; y: number }[
   const excess = weight.current - weight.max;
   const here = mind.position;
   const nearBank = here && bankers.some((p) => away(p, here) <= BANKER_SPEECH_RANGE);
-  const items = droppable(mind);
+  const banking = mind.bankBox !== undefined && !!nearBank && mind.pack !== undefined;
+  const items = droppable(mind, [], banking);
   return items.map((item) => {
     const owned = mind.belongings().get(item.serial)?.amount ?? 1;
     const amount = Math.min(owned, Math.ceil(excess / (item.weight / owned)));
-    const returning = mind.bankBox !== undefined && nearBank && mind.pack !== undefined && !mind.deathRobe(item.serial);
+    const returning = banking && !mind.deathRobe(item.serial);
     return {
       key: returning ? 'return excess to bank' : 'make room',
       id: `${returning ? 'return' : 'drop'} ${item.serial}`,
-      urgent: true,
       frees: returning ? (item.weight * amount) / owned : item.weight,
       value: returning ? 0 : -mind.cost(item.worth),
       seconds: 1,

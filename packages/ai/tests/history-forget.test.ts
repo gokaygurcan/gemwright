@@ -64,3 +64,33 @@ test('history forgets sightings, departures and changes its checkpoint has taken
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// 26 Nov: 42.7 GB and growing about 5 GB a day, its actions, movement and sightings kept for good.
+// Anything older than three days its checkpoint has taken in goes; who it is (born, trade) stays.
+test('history forgets everything older than three days but who it is', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ai-forget-'));
+  const history = new History(join(dir, 'history.sqlite'));
+  try {
+    const day = 86_400_000;
+    const now = 10 * day;
+    const at = (kind: string, age: number) => history.record({ resident: 'r', at: now - age, kind, data: {} });
+    at('born', 9 * day);
+    at('trade', 5 * day);
+    at('acted', 4 * day);
+    at('movement', 4 * day);
+    at('acted', 2 * day);
+    history.saveCheckpoint('r', 'v', history.latest(), {});
+    at('heard', 4 * day);
+    history.flush();
+    history.forget(now);
+    expect([...history.between('r', 0, Number.MAX_SAFE_INTEGER)].map((e) => e.kind)).toEqual([
+      'born',
+      'trade',
+      'acted',
+      'heard'
+    ]);
+  } finally {
+    history.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

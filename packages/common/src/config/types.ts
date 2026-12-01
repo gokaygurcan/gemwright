@@ -97,7 +97,13 @@ export interface AiSettings {
   wars?: boolean;
   // The only cities residents go to; every city when unset.
   cities?: string[];
+  // The most memory the AI container may use (Docker size: 2.5g, 2560m); unlimited when unset. Bun
+  // sizes its heap by it, not by the whole machine the shard shares.
+  memory?: string;
   // Whether every resident emotes the phase it is in above its head (watchStep): reads a stuck loop
   // in the game itself, before any log. Off by default; the shard turns it on while tuning.
   debug?: boolean;
+  // Whether the AI samples where its main thread's time goes and what its heap holds, into
+  // profiles/ on its data volume (profiling.ts). Off by default.
+  profile?: boolean;
 }

@@ -45,11 +45,9 @@ test('what fits in the pack costs nothing to carry', () => {
   expect(burden(seeing(mind, session), { gained: { IronOre: 1 } })).toEqual({ cost: 0, drops: [] });
 });
 
-// 299 of 300 stones and a pile of ore to pick up: over its strength it would tire with every step, so
-// it puts down what is worth least for its weight (the firewood) to make room, at what that is worth.
-test('a pick-up that would overload it makes room by dropping what is worth least for its weight', () => {
+// 299 of 300 stones and a pile of ore to pick up: its firewood sells and its ore smelts, and a player
+// puts down nothing of use to make room for more, so it finds no room.
+test('a pick-up that would overload it puts down nothing of use to make room', () => {
   const { mind, session } = pack(299);
-  const carried = burden(seeing(mind, session), { gained: { IronOre: 1 } });
-  expect(carried?.drops).toEqual([7]);
-  expect(carried?.cost).toBe(mind.cost(12));
+  expect(burden(seeing(mind, session), { gained: { IronOre: 1 } })).toBeUndefined();
 });

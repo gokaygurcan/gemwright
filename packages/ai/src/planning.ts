@@ -97,6 +97,8 @@ export function* deliberate(
     // Hunting is a fighter's work: a miner or a crafter goes nowhere to fight, unless it is to earn
     // the tool of its trade it cannot pay for.
     if (venture.key.startsWith('attack ') && !hunts) continue;
+    // Nor inside the guards' protection, where it attacks no one.
+    if (venture.key.startsWith('attack ') && mind.guardedAt(venture.where)) continue;
     // A hunt is on the land it stands on: never across the water or through a gate.
     if (!onLand(venture.where)) continue;
     if (venture.key.startsWith('attack ') && (fightable || kinds.has(kind) || recovering(mind))) continue;
@@ -266,6 +268,7 @@ export function* deliberate(
     const peak = Math.max(
       p.weight,
       p.option.loads ?? p.weight,
+      p.option.brings ?? p.weight,
       fills(p.option) && Number.isFinite(capacity) ? capacity + 1 : 0
     );
     if (peak < 0 || peak <= capacity || (p.option.requiresGold ?? 0) > gold) continue;
@@ -296,12 +299,16 @@ export function* deliberate(
       (option.requiresGold ?? 0) > gold ||
       fills(option) ||
       (weight > capacity && weight >= 0) ||
+      (option.brings !== undefined && option.brings > capacity) ||
       (option.loads !== undefined && option.loads > Math.max(0, capacity))
     )
       continue;
-    const travel = route(option, mind.position).travel;
+    // Carrying what it brings away to be worked counts as the walk there does.
+    const travel = route(option, mind.position).travel + (option.haul ?? 0);
     const elapsed = seconds + travel;
-    if (!Number.isFinite(elapsed) || (capacity < 0 && travel > 0)) continue;
+    // Over its limit the shard only tires it as it walks (ServUO WeightOverloading): it still walks
+    // to what lightens it.
+    if (!Number.isFinite(elapsed) || (capacity < 0 && travel > 0 && weight >= 0)) continue;
     const relief = needed > 0 ? (opportunity * Math.min(needed, Math.max(0, -weight))) / needed : 0;
     const fought = option.steps.find((s) => s.verb === 'fight');
     const sought = option.steps.find((s) => s.verb === 'seek');
@@ -408,8 +415,10 @@ export function advance(option: Option): Option {
   return { ...option, id: identity(option), steps: option.steps.slice(1) };
 }
 
-export function stance(steps: readonly Step[]): Step {
-  return { verb: 'war', enabled: steps.some((s) => s.verb === 'fight' || s.verb === 'seek') };
+// Out of war mode whatever it sets out to do: a player is in war mode only in a fight, put there by the
+// shard as it attacks (ServUO Mobile.Attack), and out of it once the fight is over (hands.ts).
+export function stance(): Step {
+  return { verb: 'war', enabled: false };
 }
 
 export function continuation(revision: () => number, reconsider: () => boolean) {
