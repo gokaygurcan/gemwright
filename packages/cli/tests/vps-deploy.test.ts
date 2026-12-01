@@ -215,6 +215,31 @@ test('AI residents join a Docker VPS bundle only beside an AI-patched server', a
   expect(JSON.parse(await readFile(join(root, 'compose.json'), 'utf8')).services.ai).toBeDefined();
 });
 
+test('a fresh VPS runs only the parts deployed to it, whatever this folder last deployed elsewhere', async () => {
+  const { directory, staged } = await fixture();
+  const config = createConfig({ client: { version: '7.0.45.1' } });
+  const options = { publicHost: '203.0.113.1', aiPatched: true };
+  const world = join(directory, 'world-staged');
+  await mkdir(join(world, 'Spawns'), { recursive: true });
+  await mkdir(join(world, 'Decoration'), { recursive: true });
+  for (const file of ['Spawns/world.xml', 'Decoration/town.cfg', 'Regions.xml', 'teleporters.csv'])
+    await writeFile(join(world, file), '');
+  const assets = join(directory, 'assets');
+  await mkdir(assets);
+  await writeFile(join(assets, 'tiledata.mul'), 'map fixture');
+  await writeVpsBundle(directory, config, { ...options, ai: true }, staged, undefined, world);
+  const root = await writeVpsBundle(
+    directory,
+    config,
+    { ...options, client: true, domain: 'play.example.com', deployed: null },
+    staged,
+    assets
+  );
+  const compose = JSON.parse(await readFile(join(root, 'compose.json'), 'utf8'));
+  expect(Object.keys(compose.services).sort()).toEqual(['caddy', 'client', 'server']);
+  expect(JSON.parse(await readFile(join(root, 'state.json'), 'utf8'))).toMatchObject({ client: true, ai: false });
+});
+
 test('images are built for the VPS architecture and only the built services are shipped', () => {
   expect(dockerPlatform('x86_64')).toBe('linux/amd64');
   expect(dockerPlatform('aarch64')).toBe('linux/arm64');

@@ -32,6 +32,8 @@ export interface VpsOptions {
   domain?: string;
   prepare?: boolean;
   installDeps?: boolean;
+  // What the target VPS already runs, read from it (null: nothing yet); unset, this folder's own bundle.
+  deployed?: VpsState | null;
 }
 
 export function validateVpsOptions(options: VpsOptions) {
@@ -51,7 +53,7 @@ export function validateVpsOptions(options: VpsOptions) {
   if (options.domain && !options.client) throw new Error('--domain requires --client.');
 }
 
-interface VpsState {
+export interface VpsState {
   emulator: string;
   client: boolean;
   ai?: boolean;
@@ -167,10 +169,13 @@ export async function writeVpsBundle(
   validateVpsOptions(options);
   const root = join(directory, '.gemwright/vps');
   const statePath = join(root, 'state.json');
-  const previous: VpsState | undefined = await readFile(statePath, 'utf8').then(JSON.parse, (error) => {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  });
+  const previous: VpsState | undefined =
+    options.deployed !== undefined
+      ? (options.deployed ?? undefined)
+      : await readFile(statePath, 'utf8').then(JSON.parse, (error) => {
+          if (error.code !== 'ENOENT') throw error;
+          return undefined;
+        });
   if (previous && previous.emulator !== config.emulator)
     throw new Error('The VPS bundle belongs to another emulator. Use a separate shard directory.');
   if (!staged && !previous) throw new Error('Deploy the server to this VPS first: gemwright shard deploy --server.');
@@ -273,10 +278,10 @@ export async function deployVps(options: VpsOptions & { ssh?: string }, director
     );
   }
   const assets = resolve(directory, source);
-  const previous: VpsState | undefined = await readFile(join(bundle, 'state.json'), 'utf8').then(
-    JSON.parse,
-    () => undefined
-  );
+  const previous: VpsState | undefined =
+    options.deployed !== undefined
+      ? (options.deployed ?? undefined)
+      : await readFile(join(bundle, 'state.json'), 'utf8').then(JSON.parse, () => undefined);
   if (options.ai) validateAiSettings(config);
   const aiPatched = config.emulator === 'servuo' && (!!options.ai || !!previous?.aiPatched);
   const components = (['server', 'client', 'ai'] as const).filter((part) =>

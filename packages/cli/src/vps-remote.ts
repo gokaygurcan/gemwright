@@ -138,7 +138,10 @@ done`);
   if (install && os !== 'ubuntu') throw new Error('Automatic package installation currently supports Ubuntu.');
   const existing = await inspectVpsDestination(destination, remote);
   await preflight({ ...options, installDeps: install }, destination, !!existing, remote);
-  const root = await deployVps({ ...options, prepare: true }, directory);
+  const root = await deployVps(
+    { ...options, prepare: true, deployed: existing ? JSON.parse(existing) : null },
+    directory
+  );
   const localState = JSON.parse(await readFile(join(root, 'state.json'), 'utf8'));
   if (existing) {
     const previous = JSON.parse(existing);
