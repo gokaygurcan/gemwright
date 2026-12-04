@@ -10,7 +10,7 @@ import { PlayerSession } from '@gemwright/network/session';
 import { supportingOf } from './archetypes';
 import { superviseBehavior } from './behavior-supervisor';
 import type { PopulationConfig } from './config';
-import { connectionAdmission } from './connection-admission';
+import type { ConnectionAdmission } from './connection-admission';
 import { creationRequest } from './creation-request';
 import { residentCredentials } from './credentials';
 import { historyAt } from './history';
@@ -21,7 +21,7 @@ import { withRuntime } from './runtime';
 import { registerDurability } from './session-durability';
 import { act } from './shadow';
 import { recordSkills } from './skill-snapshots';
-import type { Resident, ResidentStore } from './store';
+import type { Resident, ResidentAccess } from './store';
 import { emitEvent, inSession, makeEvent } from './telemetry';
 import { miningTools } from './vendor-catalog';
 
@@ -103,11 +103,13 @@ export interface ResidentOptions {
   live?: boolean;
 }
 
-// Shared by every resident a runtime drives: one store, one shard lease, one stop signal.
+// Shared by every resident a runtime drives: one store, one shard lease, one stop signal, and one
+// queue of logins across the whole population, whichever thread a resident runs on.
 export interface RuntimeShared {
-  store: ResidentStore;
+  store: ResidentAccess;
   signal: AbortSignal;
-  ownership: RuntimeOwnership;
+  ownership: Pick<RuntimeOwnership, 'assert'>;
+  admit: ConnectionAdmission['run'];
   stopping: () => boolean;
   // The resident's current session, so a shutdown or lost lease can close it.
   track: (residentId: string, session: PlayerSession | null) => void;
@@ -132,7 +134,7 @@ export async function runResident(shared: RuntimeShared, options: ResidentOption
     );
     const flush = () => store.flush();
     const connect = () =>
-      connectionAdmission.run(async () => {
+      shared.admit(async () => {
         await flush();
         ownership.assert();
         runtime.session?.close();

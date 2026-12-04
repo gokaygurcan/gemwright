@@ -31,18 +31,22 @@ export interface Wake {
 // (FORGOTTEN), all but who it is after three days (AGED).
 export class History {
   private readonly db: Database;
-  private pending: HistoryEvent[] = [];
+  private pending: [number, HistoryEvent][] = [];
   private readonly timer?: ReturnType<typeof setInterval>;
   // The id the last event recorded has, or will have once written: events are numbered as recorded.
   private last = 0;
+  // Shared with the other threads writing this history (population-threads.ts), so ids stay unique.
+  private ids?: BigInt64Array;
 
   constructor(
     readonly path: string,
-    readonly readonly = false
+    readonly readonly = false,
+    shared?: { ids: BigInt64Array; forgets: boolean }
   ) {
     this.db = new Database(path, readonly ? { readonly: true, strict: true } : { create: true, strict: true });
     if (readonly) return;
     this.db.exec(`PRAGMA journal_mode = WAL;
+      PRAGMA busy_timeout = 10000;
       CREATE TABLE IF NOT EXISTS events (
         id INTEGER PRIMARY KEY,
         resident TEXT NOT NULL,
@@ -64,22 +68,33 @@ export class History {
     const columns = this.db.query<{ name: string }, []>('PRAGMA table_info(events)').all();
     if (!columns.some((c) => c.name === 'via')) this.db.exec('ALTER TABLE events ADD COLUMN via TEXT');
     this.last = this.db.query<{ id: number | null }, []>('SELECT MAX(id) AS id FROM events').get()?.id ?? 0;
+    this.ids = shared?.ids;
     this.timer = setInterval(() => {
       this.flush();
-      this.forget();
+      if (shared?.forgets !== false) this.forget();
     }, 1000);
     this.timer.unref();
   }
 
   // Its id: what it will be written under.
   record(event: HistoryEvent) {
-    this.pending.push(event);
-    return ++this.last;
+    const id = this.ids ? Number(Atomics.add(this.ids, 0, 1n)) + 1 : ++this.last;
+    this.pending.push([id, event]);
+    return id;
   }
 
-  // The id of the newest event recorded so far, written or not.
+  // The id of the newest event recorded so far, by any thread, written or not.
   mark() {
-    return this.last;
+    return this.ids ? Number(Atomics.load(this.ids, 0)) : this.last;
+  }
+
+  // Lets other threads record into this history: the counter they number their events from.
+  share() {
+    if (!this.ids) {
+      this.ids = new BigInt64Array(new SharedArrayBuffer(8));
+      this.ids[0] = BigInt(this.last);
+    }
+    return this.ids;
   }
 
   flush() {
@@ -89,11 +104,10 @@ export class History {
     const insert = this.db.query(
       'INSERT INTO events (id, resident, at, kind, x, y, z, map, data, via) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
-    const first = this.last - batch.length - this.pending.length + 1;
     this.db.transaction(() => {
-      for (const [i, e] of batch.entries())
+      for (const [id, e] of batch)
         insert.run(
-          first + i,
+          id,
           e.resident,
           e.at,
           e.kind,
@@ -261,7 +275,7 @@ export class History {
   // The newest event so far: a replay up to it does not meet what this session records after.
   latest() {
     this.flush();
-    return this.readonly ? this.newest() : this.last;
+    return this.readonly ? this.newest() : this.mark();
   }
 
   private newest() {
@@ -343,6 +357,12 @@ const FORGOTTEN: [string, number, boolean][] = [
   ['gone', 15 * 60_000, true],
   ['changed', 15 * 60_000, true],
   ['seen', 30 * 60_000, true],
+  // What it did, moved, heard, was and watched move, recorded about a thousand times a second, after an hour.
+  ...['acted', 'movement', 'left', 'heard', 'self', 'animated'].map((kind): [string, number, boolean] => [
+    kind,
+    60 * 60_000,
+    true
+  ]),
   ...['considered', 'reconsidered', 'predicted', 'outcome'].map((kind): [string, number, boolean] => [
     kind,
     3 * 86_400_000,
@@ -357,6 +377,12 @@ const AGED = 3 * 86_400_000;
 const KEPT_WAKES = 3;
 
 const open = new Map<string, History>();
+// A thread recording into a history another thread numbers and forgets (population-worker.ts).
+export const joinHistory = (path: string, ids: BigInt64Array) => {
+  const history = new History(path, false, { ids, forgets: false });
+  open.set(path, history);
+  return history;
+};
 export const historyAt = (path: string) => {
   const history = open.get(path) ?? new History(path);
   open.set(path, history);

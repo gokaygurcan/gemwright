@@ -4,11 +4,11 @@ import type { CharacterRequest } from '@gemwright/network/session';
 
 import { appearanceOf } from './appearance';
 import { shardProfile } from './shard-profile';
-import type { Resident, ResidentStore } from './store';
+import type { Resident, ResidentAccess } from './store';
 import { weightedPick } from './world';
 
 // A new resident's first login creates its character from its template; a bound one logs in.
-export function creationRequest(store: ResidentStore, resident: Resident, enabled: boolean): CharacterRequest {
+export function creationRequest(store: ResidentAccess, resident: Resident, enabled: boolean): CharacterRequest {
   if (!enabled || resident.binding) return { slot: 0 };
   const template = store.template(resident.templateId, resident.creationVersion);
   if (!template) throw new Error('Resident creation template is missing');

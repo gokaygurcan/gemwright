@@ -2,6 +2,8 @@ import { dirname, join } from 'node:path';
 
 import type { PlayerSession } from '@gemwright/network/session';
 
+import { type ActivityReading, activityReading, loopLag } from './activity';
+import { connectionAdmission } from './connection-admission';
 import { openLifeJournal } from './life-journal';
 import { logger } from './log';
 import { RuntimeOwnership } from './ownership';
@@ -22,11 +24,22 @@ export function collectGarbage(everyMs = 30_000) {
   return () => clearInterval(timer);
 }
 
+// What the runtime's own thread offers the residents it runs, and what runs them on other threads needs.
+export interface RuntimeHost extends RuntimeShared {
+  store: ResidentStore;
+  ownership: RuntimeOwnership;
+  // Where the five-minute activity save reads its residents from: this thread's sessions unless replaced.
+  useActivity: (
+    source: () => Promise<{ readings: ReadonlyMap<string, ActivityReading>; lag: typeof loopLag }>
+  ) => () => void;
+  collectActivity: (residentId: string, reading: ActivityReading) => void;
+}
+
 // Opens the store, takes the single shard lease, and closes every tracked session on SIGINT,
 // SIGTERM, or a lost lease. One runtime process may drive one or many residents.
 export async function withRuntime<T>(
   options: Pick<ResidentOptions, 'population' | 'connection' | 'dbPath'>,
-  body: (shared: RuntimeShared) => Promise<T>
+  body: (shared: RuntimeHost) => Promise<T>
 ): Promise<T | { stoppedBySignal: true }> {
   if (options.population.shardId !== options.connection.shardId)
     throw new Error('Connection and population belong to different shards');
@@ -61,10 +74,16 @@ export async function withRuntime<T>(
     journal: journal.statistics
   });
   const activity = store.activityRecorder();
+  const ownSessions = async () => ({
+    readings: new Map([...sessions].map(([id, session]) => [id, activityReading(session)])),
+    lag: loopLag
+  });
+  let readActivity: Parameters<RuntimeHost['useActivity']>[0] = ownSessions;
   // Reports are never worth a resident: a failed save is logged and skipped.
-  const recordActivity = () => {
+  const recordActivity = async () => {
     try {
-      activity.save(sessions);
+      const { readings, lag } = await readActivity();
+      activity.save(readings, lag);
     } catch (error) {
       logger('runtime').error(`[activity] save failed: ${error instanceof Error ? error.message : error}`);
     }
@@ -102,13 +121,21 @@ export async function withRuntime<T>(
       store,
       signal: controller.signal,
       ownership,
+      admit: (action, signal) => connectionAdmission.run(action, signal),
+      useActivity: (source) => {
+        readActivity = source;
+        return () => {
+          readActivity = ownSessions;
+        };
+      },
+      collectActivity: (id, reading) => activity.collect(id, reading),
       stopping: () => stopping,
       track: (id, session) => {
         if (session) {
           registerActor(session, id, store.get(id)?.proposedName ?? id);
         }
         const previous = sessions.get(id);
-        if (previous && previous !== session) activity.collect(id, previous);
+        if (previous && previous !== session) activity.collect(id, activityReading(previous));
         if (session) sessions.set(id, session);
         else sessions.delete(id);
       }
@@ -120,7 +147,7 @@ export async function withRuntime<T>(
     stopHealth();
     clearInterval(saveActivity);
     stopCollecting();
-    if (ownership) recordActivity();
+    if (ownership) await recordActivity();
     closeAll();
     PathPool.closeAll();
     try {

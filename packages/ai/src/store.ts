@@ -87,6 +87,12 @@ export const onlineResidents = (dir: string): Map<string, { record: boolean }> |
   return new Map(list.map((r) => [r.id, { record: r.record === true }]));
 };
 
+// What a running resident needs of the store, whichever thread it runs on (population-worker.ts).
+export type ResidentAccess = Pick<
+  ResidentStore,
+  'get' | 'credentials' | 'storeCredentials' | 'template' | 'bind' | 'skillSnapshot' | 'saveSkillSnapshot' | 'flush'
+>;
+
 export class ResidentStore {
   private readonly db: Database;
 

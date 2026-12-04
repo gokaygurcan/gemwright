@@ -31,11 +31,13 @@ export class PathPool {
     PathPool.corridors = corridors;
     for (const pool of PathPool.pools.values()) for (const slot of pool.slots) slot.worker.postMessage({ corridors });
   }
+  // Path workers per pool: one where many threads each run residents (population-worker.ts).
+  static size = 2;
   static get(directory: string, facet: number, buffers?: TerrainBuffers) {
     const key = `${directory}:${facet}`;
     let pool = PathPool.pools.get(key);
     if (!pool) {
-      pool = new PathPool(directory, facet, 2, buffers);
+      pool = new PathPool(directory, facet, PathPool.size, buffers);
       PathPool.pools.set(key, pool);
     }
     return pool;

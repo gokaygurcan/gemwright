@@ -11,10 +11,32 @@ import { mindOf } from './mind-sizes';
 // Event-loop lag since the last save (run-population.ts measures it), for the population metrics.
 export const loopLag = { max: 0, stalls: 0 };
 
-const counted = (session: PlayerSession) => {
+// What the recorder needs of a session, taken where the session lives (a worker thread, possibly).
+export interface ActivityReading {
+  session: string;
+  steps: number;
+  ready: boolean;
+  map: number | null;
+  position: { x: number; y: number } | null;
+  gold: number | null;
+  bank: number | null;
+}
+const keys = new WeakMap<PlayerSession, string>();
+export function activityReading(session: PlayerSession): ActivityReading {
+  const key = keys.get(session) ?? crypto.randomUUID();
+  keys.set(session, key);
   const moves = session.movementCounts;
-  return { steps: moves.walking + moves.running };
-};
+  const position = session.world.position;
+  return {
+    session: key,
+    steps: moves.walking + moves.running,
+    ready: session.phase === 'ready',
+    map: session.world.map,
+    position: position ? { x: position.x, y: position.y } : null,
+    gold: session.world.status?.gold ?? null,
+    bank: mindOf(session)?.bankGold ?? null
+  };
+}
 
 const retentionMs = 30 * 24 * 3600_000;
 
@@ -28,9 +50,9 @@ export const activitySchema = `CREATE TABLE activity (
   CREATE INDEX activity_samples_at ON activity_samples (at);`;
 
 export class ActivityRecorder {
-  // What each session had counted at the last save, so only growth is added.
-  private readonly saved = new WeakMap<PlayerSession, Record<string, number>>();
-  private readonly pending = new Map<string, Record<string, number>>();
+  // What each resident's session had counted at the last save, so only growth is added.
+  private readonly saved = new Map<string, { session: string; steps: number }>();
+  private readonly pending = new Map<string, number>();
 
   constructor(private readonly db: Database) {
     db.exec(`CREATE TABLE IF NOT EXISTS population_metrics (
@@ -39,20 +61,16 @@ export class ActivityRecorder {
   }
 
   // Takes a session's unsaved growth; called on every save and when a session is replaced or ends.
-  collect(residentId: string, session: PlayerSession) {
-    const now = counted(session);
-    const before = this.saved.get(session) ?? {};
-    const into = this.pending.get(residentId) ?? {};
-    for (const [name, value] of Object.entries(now)) {
-      const grown = value - (before[name] ?? 0);
-      if (grown > 0) into[name] = (into[name] ?? 0) + grown;
-    }
-    this.saved.set(session, now);
-    this.pending.set(residentId, into);
+  collect(residentId: string, reading: ActivityReading) {
+    const before = this.saved.get(residentId);
+    const grown = reading.steps - (before?.session === reading.session ? before.steps : 0);
+    if (grown > 0) this.pending.set(residentId, (this.pending.get(residentId) ?? 0) + grown);
+    this.saved.set(residentId, { session: reading.session, steps: reading.steps });
   }
 
-  save(sessions: Map<string, PlayerSession>, at = Date.now()) {
-    for (const [id, session] of sessions) this.collect(id, session);
+  // `lag`: the worst event-loop lag of every thread running residents since the last save.
+  save(readings: ReadonlyMap<string, ActivityReading>, lag = loopLag, at = Date.now()) {
+    for (const [id, reading] of readings) this.collect(id, reading);
     const read = this.db.query<{ totals_json: string }, [string]>(
       'SELECT totals_json FROM activity WHERE resident_id = ?'
     );
@@ -64,28 +82,25 @@ export class ActivityRecorder {
       'INSERT INTO activity_samples (resident_id, at, map, x, y, phase, gold, bank) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
     this.db.transaction(() => {
-      for (const [id, grown] of this.pending) {
-        if (!Object.keys(grown).length) continue;
+      for (const [id, steps] of this.pending) {
         const totals = JSON.parse(read.get(id)?.totals_json ?? '{}') as Record<string, number>;
-        for (const [name, value] of Object.entries(grown)) totals[name] = (totals[name] ?? 0) + value;
+        totals.steps = (totals.steps ?? 0) + steps;
         write.run(id, JSON.stringify(totals), at);
       }
-      for (const [id, session] of sessions) {
-        const position = session.world.position;
-        if (session.phase !== 'ready' || !position) continue;
-        const bank = mindOf(session)?.bankGold ?? null;
-        sample.run(id, at, session.world.map, position.x, position.y, null, session.world.status?.gold ?? null, bank);
+      for (const [id, reading] of readings) {
+        if (!reading.ready || !reading.position) continue;
+        sample.run(id, at, reading.map, reading.position.x, reading.position.y, null, reading.gold, reading.bank);
       }
       // How the process itself is doing, once a save: residents online, memory, worst event-loop lag.
-      const online = [...sessions.values()].filter((s) => s.phase === 'ready').length;
+      const online = [...readings.values()].filter((reading) => reading.ready).length;
       this.db
         .query('INSERT INTO population_metrics (at, online, rss_mb, lag_max_ms, stalls) VALUES (?, ?, ?, ?, ?)')
-        .run(at, online, Math.round(process.memoryUsage().rss / 1_048_576), Math.round(loopLag.max), loopLag.stalls);
-      loopLag.max = 0;
-      loopLag.stalls = 0;
+        .run(at, online, Math.round(process.memoryUsage().rss / 1_048_576), Math.round(lag.max), lag.stalls);
       this.db.query('DELETE FROM activity_samples WHERE at < ?').run(at - retentionMs);
       this.db.query('DELETE FROM population_metrics WHERE at < ?').run(at - retentionMs);
     })();
     this.pending.clear();
+    loopLag.max = 0;
+    loopLag.stalls = 0;
   }
 }

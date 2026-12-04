@@ -78,7 +78,7 @@ test('history forgets everything older than three days but who it is', () => {
     at('trade', 5 * day);
     at('acted', 4 * day);
     at('movement', 4 * day);
-    at('acted', 2 * day);
+    at('awake', 2 * day);
     history.saveCheckpoint('r', 'v', history.latest(), {});
     at('heard', 4 * day);
     history.flush();
@@ -86,9 +86,31 @@ test('history forgets everything older than three days but who it is', () => {
     expect([...history.between('r', 0, Number.MAX_SAFE_INTEGER)].map((e) => e.kind)).toEqual([
       'born',
       'trade',
-      'acted',
+      'awake',
       'heard'
     ]);
+  } finally {
+    history.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// 4 Dec: 92 GB at about 1,000 events a second, its actions, movement, departures and what it heard
+// kept three days. Once its checkpoint has taken them in, they go after an hour.
+test('history forgets high-volume records its checkpoint has taken in after an hour', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ai-forget-'));
+  const history = new History(join(dir, 'history.sqlite'));
+  try {
+    const minute = 60_000;
+    const now = 1000 * minute;
+    const kinds = ['acted', 'movement', 'left', 'heard', 'self', 'animated'];
+    for (const kind of kinds) history.record({ resident: 'r', at: now - 61 * minute, kind, data: {} });
+    history.record({ resident: 'r', at: now - 30 * minute, kind: 'acted', data: {} });
+    history.saveCheckpoint('r', 'v', history.latest(), {});
+    history.record({ resident: 'r', at: now - 61 * minute, kind: 'movement', data: {} });
+    history.flush();
+    history.forget(now);
+    expect([...history.between('r', 0, Number.MAX_SAFE_INTEGER)].map((e) => e.kind)).toEqual(['acted', 'movement']);
   } finally {
     history.close();
     rmSync(dir, { recursive: true, force: true });

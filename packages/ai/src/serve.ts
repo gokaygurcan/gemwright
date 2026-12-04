@@ -9,6 +9,7 @@ import { setDebug } from './debug';
 import { prepareLand } from './land';
 import { logger, logToStdout } from './log';
 import { startExport, stopExport } from './otlp-export';
+import { residentThreads } from './population-threads';
 import { startProfiling } from './profiling';
 import { runPopulation } from './run-population';
 import { confine } from './shadow';
@@ -109,7 +110,11 @@ while (!stopping) {
       reconnectAttempts: 5,
       durationSeconds: Number.POSITIVE_INFINITY,
       staggerSeconds: 2,
-      continuous: true
+      continuous: true,
+      threads: {
+        count: residentThreads(count),
+        setup: { data, cities: shard.ai?.cities, debug: shard.ai?.debug === true, shardFile, stdout: true }
+      }
     });
   } catch (error) {
     logger('serve').error(`[serve] population round failed: ${error instanceof Error ? error.message : error}`);

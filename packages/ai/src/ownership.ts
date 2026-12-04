@@ -13,7 +13,8 @@ const GRACE_MS = 10_000;
 export class RuntimeOwnership {
   private readonly token: string;
   private readonly heartbeat: ReturnType<typeof setInterval>;
-  private expiresAt = Date.now() + LEASE_MS;
+  // When the lease runs out, 0 once lost or released: shared with the threads that run residents.
+  readonly expiry = new Float64Array(new SharedArrayBuffer(8));
   private lost = false;
   private renewing = false;
 
@@ -22,6 +23,7 @@ export class RuntimeOwnership {
     onLost: () => void
   ) {
     this.token = store.acquireLease(LEASE_MS);
+    this.expiry[0] = Date.now() + LEASE_MS;
     this.heartbeat = setInterval(() => this.renew(onLost), BEAT_MS);
   }
 
@@ -30,14 +32,15 @@ export class RuntimeOwnership {
     this.renewing = true;
     try {
       this.store.renewLease(this.token, LEASE_MS);
-      this.expiresAt = Date.now() + LEASE_MS;
+      this.expiry[0] = Date.now() + LEASE_MS;
     } catch (error) {
       // Retried on the next beat: only an actually expired lease means another runtime may take over.
       logger('runtime').error(
         `[persistence] Lease renewal failed (${error instanceof Error ? error.message : String(error)}); retrying`
       );
-      if (Date.now() > this.expiresAt + GRACE_MS) {
+      if (Date.now() > (this.expiry[0] ?? 0) + GRACE_MS) {
         this.lost = true;
+        this.expiry[0] = 0;
         clearInterval(this.heartbeat);
         onLost();
       }
@@ -47,11 +50,13 @@ export class RuntimeOwnership {
   }
 
   assert(): void {
-    if (this.lost || Date.now() >= this.expiresAt) throw new Error('Runtime no longer owns this shard');
+    if (this.lost) throw new Error('Runtime no longer owns this shard');
+    assertLease(this.expiry);
   }
 
   close(): void {
     this.lost = true;
+    this.expiry[0] = 0;
     clearInterval(this.heartbeat);
     try {
       this.store.releaseLease(this.token);
@@ -61,4 +66,8 @@ export class RuntimeOwnership {
       );
     }
   }
+}
+
+export function assertLease(expiry: Float64Array) {
+  if (Date.now() >= (expiry[0] ?? 0)) throw new Error('Runtime no longer owns this shard');
 }

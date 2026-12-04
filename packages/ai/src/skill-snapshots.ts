@@ -1,7 +1,7 @@
 import { skillNames } from '@gemwright/common/game/skills';
 import type { PlayerSession } from '@gemwright/network/session';
 
-import type { ResidentStore, SkillReading } from './store';
+import type { ResidentAccess, SkillReading } from './store';
 
 // Each resident's skills as the server reports them, written to the resident database at most once
 // an hour: checked a minute after login (once the skill list has arrived) and every ten minutes
@@ -9,7 +9,7 @@ import type { ResidentStore, SkillReading } from './store';
 const SAVE_EVERY_MS = 60 * 60_000;
 const CHECK_EVERY_MS = 10 * 60_000;
 
-export function recordSkills(store: ResidentStore, residentId: string, session: PlayerSession) {
+export function recordSkills(store: ResidentAccess, residentId: string, session: PlayerSession) {
   const check = () => {
     if (session.phase === 'offline' || session.phase === 'failed') {
       clearTimeout(first);
