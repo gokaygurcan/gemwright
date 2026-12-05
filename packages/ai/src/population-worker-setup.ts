@@ -13,6 +13,7 @@ export interface WorkerSetup {
   debug: boolean;
   shardFile: string;
   stdout: boolean;
+  profile: boolean;
 }
 
 // What a worker is handed of each resident it runs: the store's rows, read on the runtime's thread.

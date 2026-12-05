@@ -46,3 +46,13 @@ test('a remembered attempt keeps only what it brought, and is expected from alik
   expect(kept?.[0]?.outcome).toEqual({ seconds: 1.5, gained: { IronOre: 2 }, heard: { 503043: 1 } });
   expect(beliefs.expect('dig', { health: 0.9 }, undefined, { health: 1 }).outcome).toEqual(dug);
 });
+
+// The same question asked twice has one answer until another attempt is learned.
+test('an expectation is answered again only after something is learned', () => {
+  const beliefs = new Beliefs();
+  beliefs.learn('mine', {}, { ...empty(), killed: 1 }, worth);
+  const first = beliefs.expect('mine', { health: 1 });
+  expect(beliefs.expect('mine', { health: 1 })).toBe(first);
+  beliefs.learn('mine', {}, { ...empty(), killed: 0 }, worth);
+  expect(beliefs.expect('mine', { health: 1 }).outcome?.killed).toBe(0.5);
+});

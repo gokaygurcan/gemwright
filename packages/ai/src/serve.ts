@@ -113,7 +113,14 @@ while (!stopping) {
       continuous: true,
       threads: {
         count: residentThreads(count),
-        setup: { data, cities: shard.ai?.cities, debug: shard.ai?.debug === true, shardFile, stdout: true }
+        setup: {
+          data,
+          cities: shard.ai?.cities,
+          debug: shard.ai?.debug === true,
+          shardFile,
+          stdout: true,
+          profile: shard.ai?.profile === true
+        }
       }
     });
   } catch (error) {

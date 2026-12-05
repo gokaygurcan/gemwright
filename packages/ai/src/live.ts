@@ -111,15 +111,25 @@ export async function live(
     const trace = { from: mark(), now: Date.now(), slices: [] as [number, number, number][], tape, active };
     encounter.tapes.add(tape);
     const thinking = performance.now();
+    const cost = { ms: 0, longest: 0 };
     // Thinking long enough to be seen standing still, it shows it is thinking.
     const pondering = setTimeout(() => narrator.tell('thinking it over'), 1000);
     try {
-      const valued = await liveChoices(mind, terrain, new Set(), places, cancelled, active, false, (steps, at) =>
-        trace.slices.push([steps, mark(), at])
+      const valued = await liveChoices(
+        mind,
+        terrain,
+        new Set(),
+        places,
+        cancelled,
+        active,
+        false,
+        (steps, at) => trace.slices.push([steps, mark(), at]),
+        cost
       );
       return {
         valued,
         ms: Math.round(performance.now() - thinking),
+        own: `${Math.round(cost.ms)} ms own, longest slice ${Math.round(cost.longest)} ms`,
         trace: { ...trace, digest: digest(valued) }
       };
     } finally {
@@ -332,8 +342,9 @@ export async function live(
       continue;
     }
     const trigger = mind.changedBy;
-    const { valued, ms, trace } = await think();
-    if (ms >= SLOW_DECISION_MS) logger('mind').info(`[mind] slow decision: ${ms} ms after ${trigger || 'start'}`);
+    const { valued, ms, own, trace } = await think();
+    if (ms >= SLOW_DECISION_MS)
+      logger('mind').info(`[mind] slow decision: ${ms} ms (${own}) after ${trigger || 'start'}`);
     if (!valued) {
       if (++searches >= 3) await relocate('Deliberation repeatedly invalidated before choosing work');
       continue;
@@ -427,7 +438,7 @@ export async function live(
       reconsidering = true;
       const noticed = mind.noticed;
       const trigger = mind.changedBy;
-      const { valued: alternatives, ms, trace } = await think(remaining);
+      const { valued: alternatives, ms, own, trace } = await think(remaining);
       reconsidering = false;
       if (!alternatives || interrupted) return;
       checkedNoticed = noticed;
@@ -453,7 +464,8 @@ export async function live(
         keeping,
         alternative: other && { id: other.id, key: other.key, rate: other.rate }
       });
-      if (ms >= SLOW_DECISION_MS) logger('mind').info(`[mind] slow reconsideration: ${ms} ms after ${trigger}`);
+      if (ms >= SLOW_DECISION_MS)
+        logger('mind').info(`[mind] slow reconsideration: ${ms} ms (${own}) after ${trigger}`);
       if (keep) return;
       interrupted = true;
       interruption = {

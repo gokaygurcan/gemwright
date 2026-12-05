@@ -50,12 +50,12 @@ const cgroup = (file: string) =>
     .then((text) => Number(text.trim()))
     .catch(() => undefined);
 
-// ai.profile: every `everyMs` the main thread is sampled for `windowMs` and the summary written to
-// profiles/cpu-<time>.json beside the data; every `memoryMs` the heap by object type, the process
-// and container memory, and each thread's CPU time are appended to profiles/memory.jsonl.
+// ai.profile: every `everyMs` the calling thread is sampled for `windowMs` and the summary written to
+// profiles/cpu-<time>[-<thread>].json beside the data; every `memoryMs` its heap by object type, the
+// process and container memory, and each thread's CPU time are appended to profiles/memory.jsonl.
 export function startProfiling(
   data: string,
-  { everyMs = 30 * 60_000, windowMs = 60_000, memoryMs = 10 * 60_000, intervalUs = 1000 } = {}
+  { everyMs = 30 * 60_000, windowMs = 60_000, memoryMs = 10 * 60_000, intervalUs = 1000, thread = '' } = {}
 ) {
   const directory = join(data, 'profiles');
   let stopped = false;
@@ -75,9 +75,10 @@ export function startProfiling(
     );
     await mkdir(directory, { recursive: true });
     await writeFile(
-      join(directory, `cpu-${started.toISOString().replace(/[:.]/g, '-')}.json`),
+      join(directory, `cpu-${started.toISOString().replace(/[:.]/g, '-')}${thread && `-${thread}`}.json`),
       JSON.stringify({
         at: started.toISOString(),
+        thread,
         seconds: windowMs / 1000,
         intervalUs,
         threadCpuSeconds: cpu,
@@ -96,6 +97,7 @@ export function startProfiling(
       join(directory, 'memory.jsonl'),
       `${JSON.stringify({
         at,
+        thread,
         process: process.memoryUsage(),
         heap: {
           heapSize: heap.heapSize,

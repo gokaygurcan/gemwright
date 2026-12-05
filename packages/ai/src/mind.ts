@@ -166,6 +166,8 @@ export class Mind {
     // Health is what it is (self.ts); a checkpoint from before kept it here.
     // Its places are restored with them (shadow.ts awaken), not here.
     const { beliefs, fight, self, care, things, ventures, places: _places, ...rest } = snapshot;
+    this.situated = { at: '', carried: 0, creatures: 0 };
+    this.weights.clear();
     if (care) Object.assign(this.care, care);
     const {
       health: _health,
@@ -249,7 +251,6 @@ export class Mind {
     switch (kind) {
       case 'gained':
       case 'lost':
-      case 'listed':
       case 'missing':
       case 'damage':
       case 'died':
@@ -261,6 +262,9 @@ export class Mind {
       case 'wear-refused':
       case 'resource-spent':
         return true;
+      // An opened container lists all it holds: only a thing it held missing from it is news.
+      case 'listed':
+        return this.things.missingFrom(data.serial as number, data.contents as number[]);
       case 'self':
         return (health !== undefined && this.health !== null && health < this.health) || data.poison !== undefined;
       // Another kind of place, guarded or not, or other land: not one shop of a town for the next.
@@ -348,9 +352,9 @@ export class Mind {
         'gone',
         'resource-spent',
         'drop-refused',
-        'listed',
         'missing'
       ].includes(event.kind) ||
+      (event.kind === 'listed' && this.things.missingFrom(data.serial as number, data.contents as number[])) ||
       (event.kind === 'changed' && Object.keys(data).some((key) => !['serial', 'x', 'y', 'z'].includes(key)))
     )
       this.revision++;
@@ -683,16 +687,31 @@ export class Mind {
     return this.beliefs.expect(key, context, foreseen);
   }
 
+  // Where its picture of the world is: what it perceived, and what it lifted since.
+  private seenAt() {
+    return `${this.revision}:${this.things.lifts}`;
+  }
+
+  // What it carries outside the bank, by worth, and the creatures about: the same until it perceives a change.
+  private situated = { at: '', carried: 0, creatures: 0 };
+  private situation() {
+    if (this.situated.at !== this.seenAt())
+      this.situated = {
+        at: this.seenAt(),
+        carried: [...this.things.owned].reduce(
+          (sum, [serial, item]) => sum + (this.things.inBank(serial) ? 0 : worth(item.name) * item.amount),
+          0
+        ),
+        creatures: [...this.things.mobiles].filter((serial) => this.fight.isCreature(this.things.names.get(serial)))
+          .length
+      };
+    return this.situated;
+  }
+
   // Its situation now, relative to itself: how healthy, how laden, how many creatures about, and how
   // hurt what it acts on is.
   private context(object?: number, key?: string): Context {
-    const carried = [...this.things.owned].reduce(
-      (sum, [serial, item]) => sum + (this.things.inBank(serial) ? 0 : worth(item.name) * item.amount),
-      0
-    );
-    const creatures = [...this.things.mobiles].filter((serial) =>
-      this.fight.isCreature(this.things.names.get(serial))
-    ).length;
+    const { carried, creatures } = this.situation();
     const its = object === undefined ? undefined : this.things.healths.get(object);
     const trained = key && this.beliefs.trains(key);
     return {
@@ -804,10 +823,7 @@ export class Mind {
       died > expectedOutcome.died
         ? { ...expectedOutcome, died, killed: Math.min(expectedOutcome.killed, 1 - died) }
         : expectedOutcome;
-    const carried = [...this.things.owned].reduce(
-      (sum, [serial, item]) => sum + (this.things.inBank(serial) ? 0 : worth(item.name) * item.amount),
-      0
-    );
+    const { carried } = this.situation();
     const rates = usual([this.beliefs.lived], this.trade);
     const worthOf = (o: Outcome) =>
       value(honestly(key, o, this.traits), this.traits, rates, carried, this.trade, this.price);
@@ -1125,8 +1141,15 @@ export class Mind {
   described(serial: number) {
     return this.things.described.get(serial);
   }
+  private readonly weights = new Map<string, number | undefined>();
+  private weighedAt = '';
   unitWeight(name: string) {
-    return this.things.unitWeight(name);
+    if (this.weighedAt !== this.seenAt()) {
+      this.weighedAt = this.seenAt();
+      this.weights.clear();
+    }
+    if (!this.weights.has(name)) this.weights.set(name, this.things.unitWeight(name));
+    return this.weights.get(name);
   }
   graphicOf(serial: number) {
     return this.things.graphics.get(serial);

@@ -36,6 +36,10 @@ export class WalkGraph {
   private readonly position: Int32Array;
   // Each spot's steps, as asked: the land does not change. Emptied past a bound on its size.
   private readonly known = new Map<number, number[]>();
+  // Each spot's piece of land, as asked: a walk of its whole cell, the same every time.
+  private readonly lands = new Map<number, number | undefined>();
+  // Each spot's nodes of its cell and the steps to them, as asked.
+  private readonly exits = new Map<number, Map<number, number>>();
   // Landmarks spread across the graph and the exact steps from each to every node and from every
   // node to each (all gates open, no variation): by the triangle inequality, a lower bound on the
   // steps between any two nodes that teleporters and gates cannot undercut.
@@ -229,11 +233,20 @@ export class WalkGraph {
       const away = far.get(key);
       if (away !== undefined && this.data.kind[id] !== 1) nodes.set(id, away);
     }
+    if (this.exits.size > 400_000) this.exits.clear();
+    this.exits.set(spotKey(spot), nodes);
     return { far, nodes };
+  }
+
+  private nodesOf(spot: Spot) {
+    return this.exits.get(spotKey(spot)) ?? this.reach(spot).nodes;
   }
 
   // The piece of land a spot stands on (`land`), by the nearest node it walks to in its cell.
   landAt(spot: Spot) {
+    const key = spotKey(spot);
+    if (this.lands.has(key)) return this.lands.get(key);
+    if (this.lands.size > 400_000) this.lands.clear();
     let best: number | undefined;
     let away = Number.POSITIVE_INFINITY;
     for (const [id, steps] of this.reach(spot).nodes)
@@ -242,7 +255,9 @@ export class WalkGraph {
         best = id;
       }
     // A room no crossing of its cell is walked to from: the nearest node about it, near its height.
-    return best === undefined ? this.landNear(spot) : this.land[best];
+    const land = best === undefined ? this.landNear(spot) : this.land[best];
+    this.lands.set(key, land);
+    return land;
   }
 
   // The piece of land of the nearest node about a spot, near its height, without walking to it: for
@@ -397,7 +412,7 @@ export class WalkGraph {
   // joins them.
   route(from: Spot, to: Spot, gateOpen?: (name: string) => boolean, seed = 0): Route | undefined {
     const start = this.reach(from);
-    const end = this.reach(to);
+    const end = { nodes: this.nodesOf(to) };
     const groups = new Set([...end.nodes.keys()].map((id) => this.group[id]));
     const joined = [...start.nodes.keys()].some((id) => groups.has(this.group[id]));
     const inCell = start.far.get(spotKey(to));
@@ -435,7 +450,7 @@ export class WalkGraph {
     return (to: Spot) => {
       const inside = start.far.get(spotKey(to));
       let best = inside ?? Number.POSITIVE_INFINITY;
-      for (const [id, away] of this.reach(to).nodes) best = Math.min(best, (reached[id] ?? Infinity) + away);
+      for (const [id, away] of this.nodesOf(to)) best = Math.min(best, (reached[id] ?? Infinity) + away);
       return best;
     };
   }

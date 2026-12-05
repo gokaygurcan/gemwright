@@ -19,6 +19,13 @@ export interface Outcome {
 // carried, how many creatures were about, how hurt its opponent was. A missing part is unknown.
 export type Context = Record<string, number>;
 
+export interface Expectation {
+  n: number;
+  alike: number;
+  foreseen: boolean;
+  outcome: Outcome | undefined;
+}
+
 export const empty = (): Outcome => ({
   seconds: 0,
   health: 0,
@@ -96,6 +103,7 @@ export class Beliefs {
 
   restore(state: ReturnType<Beliefs['snapshot']>) {
     Object.assign(this, state);
+    expectations.delete(this);
     // A checkpoint from before attempts were counted, or kept whole, holds every attempt.
     for (const [key, pasts] of this.pasts) {
       if (!this.tried.has(key)) this.tried.set(key, pasts.length);
@@ -232,7 +240,29 @@ export class Beliefs {
   readonly lived = empty();
   attempts = 0;
 
-  expect(key: string, context: Context, foresight?: Partial<Outcome>, trying: Record<string, number> = {}) {
+  // The same question asked again before anything new is learned has the same answer.
+  expect(key: string, context: Context, foresight?: Partial<Outcome>, trying?: Record<string, number>): Expectation {
+    if (trying) return this.weigh(key, context, foresight, trying);
+    let memo = expectations.get(this);
+    if (memo?.attempts !== this.attempts || memo.answers.size > 10_000) {
+      memo = { attempts: this.attempts, answers: new Map() };
+      expectations.set(this, memo);
+    }
+    const asked = `${key}\0${JSON.stringify(context)}\0${foresight ? JSON.stringify(foresight) : ''}`;
+    let answer = memo.answers.get(asked);
+    if (!answer) {
+      answer = this.weigh(key, context, foresight, {});
+      memo.answers.set(asked, answer);
+    }
+    return answer;
+  }
+
+  private weigh(
+    key: string,
+    context: Context,
+    foresight: Partial<Outcome> | undefined,
+    trying: Record<string, number>
+  ): Expectation {
     const pasts = this.pasts.get(key) ?? [];
     const tried = this.tried.get(key) ?? pasts.length;
     const spread = new Map<string, { sd: number; weight: number }>();
@@ -271,6 +301,9 @@ export class Beliefs {
     };
   }
 }
+
+// Each resident's answers since it last learned, kept apart from what it checkpoints.
+const expectations = new WeakMap<Beliefs, { attempts: number; answers: Map<string, Expectation> }>();
 
 // What an attempt brought, without the parts it left at nothing: most of a past attempt is nothing,
 // and hundreds of each kind are kept.

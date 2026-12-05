@@ -375,7 +375,9 @@ export async function liveChoices(
   // False when a later change of what it perceives should not void the weighing under way.
   fresh = true,
   // Told how far the weighing had come, and the moment, each time it resumes after letting the session run.
-  resumed: (steps: number, at: number) => void = () => {}
+  resumed: (steps: number, at: number) => void = () => {},
+  // Filled with the thread time the weighing itself took and its longest slice.
+  cost = { ms: 0, longest: 0 }
 ) {
   const revision = mind.revision;
   const work = deliberate(mind, terrain, spent, places, active);
@@ -389,7 +391,8 @@ export async function liveChoices(
   while (!stopping() && (!fresh || mind.revision === revision)) {
     const at = realNow();
     resumed(steps, at);
-    const until = performance.now() + sliceMs;
+    const start = performance.now();
+    const until = start + sliceMs;
     Date.now = () => at;
     let next: IteratorResult<void, Valued[]>;
     try {
@@ -399,6 +402,9 @@ export async function liveChoices(
       } while (!next.done && performance.now() < until);
     } finally {
       Date.now = realNow;
+      const slice = performance.now() - start;
+      cost.ms += slice;
+      cost.longest = Math.max(cost.longest, slice);
     }
     if (next.done) return next.value;
     await Bun.sleep(0);

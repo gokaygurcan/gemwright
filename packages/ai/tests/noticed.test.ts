@@ -43,3 +43,21 @@ test('only what matters to a plan in progress is noticed', () => {
     expect([kind, noticed() > before]).toEqual([kind, true]);
   }
 });
+
+// An opened container lists all it holds: the same contents again tell it nothing; a thing missing does.
+test('a container listed as it was is not noticed', () => {
+  const mind = new Mind('r', () => {}, traitsOf([], () => 0.5).traits);
+  const where = { x: 100, y: 100, z: 0, map: 1 };
+  const event = (kind: string, data: object) => mind.observe({ resident: 'r', at: 1, kind, data, where });
+  event('awake', { serial: 1, self: { health: { current: 50, max: 50 } }, skills: {} });
+  event('revealed', { serial: 2, graphic: 3701, layer: 21, parent: 1, is: ['Backpack'] });
+  event('gained', { serial: 7, graphic: 7154, amount: 3, parent: 2, is: ['IronIngot'] });
+  event('gained', { serial: 8, graphic: 3617, amount: 5, parent: 2, is: ['Bandage'] });
+  let [before, revision] = [mind.noticed, mind.revision];
+  event('listed', { serial: 2, contents: [7, 8] });
+  expect([mind.noticed, mind.revision]).toEqual([before, revision]);
+  [before, revision] = [mind.noticed, mind.revision];
+  event('listed', { serial: 2, contents: [8] });
+  expect(mind.noticed).toBeGreaterThan(before);
+  expect(mind.revision).toBeGreaterThan(revision);
+});

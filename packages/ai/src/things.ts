@@ -314,6 +314,13 @@ export class Things {
   }
 
   // Whether a thing of its own is on its person now: worn or in its pack, not in its bank box.
+  // Whether a container's listing leaves out something it was known to hold.
+  missingFrom(container: number, contents: readonly number[]) {
+    const listed = new Set(contents);
+    for (const [serial, parent] of this.parents) if (parent === container && !listed.has(serial)) return true;
+    return false;
+  }
+
   carrying(serial: number) {
     return this.owned.has(serial) && this.belongs(serial) && !this.inBank(serial);
   }
@@ -388,10 +395,13 @@ export class Things {
 
   // Lifting one of its own: in hand, and part of a stack leaves the rest behind as a new item
   // (ServUO LiftItemDupe).
+  // Each lift changes what it holds without an event of its own.
+  lifts = 0;
   lift(serial: number, amount: number | undefined) {
     const lifted = this.owned.get(serial);
     if (!lifted) return;
     this.held.add(serial);
+    this.lifts++;
     if (amount !== undefined && amount < lifted.amount) {
       this.rest = { name: lifted.name, amount: lifted.amount - amount };
       lifted.amount = amount;
