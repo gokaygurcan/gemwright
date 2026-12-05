@@ -12,7 +12,7 @@ import { BANKER_SPEECH_RANGE, reportedBankGold } from './bank-rules';
 import { bankCount, descendants, seeBank } from './bank-space';
 import { CareHands } from './care-hands';
 import type { Encounter } from './encounter';
-import { facts, trades } from './knowledge';
+import { facts, passedBy, trades, WEAR_REASONS } from './knowledge';
 import { takeMoongate } from './moongate';
 import { bodyOnScreen, type Locomotion, motion } from './motion';
 import { observedTerrain } from './observed-terrain';
@@ -156,8 +156,16 @@ export class Hands {
         return true;
       case 'walk':
         return this.walk(step, going);
-      case 'use':
-        return this.use(step.serial, undefined, undefined, step.gump);
+      case 'use': {
+        const before = new Set(this.world.gumps?.values() ?? []);
+        const used = await this.use(step.serial, undefined, undefined, step.gump);
+        const them = this.world.entities.get(step.serial);
+        if (them?.kind !== 'mobile' || !passedBy(them.properties)) return used;
+        // One it passes by (a quest giver, a town crier) addressed by mistake: its menu closed unanswered.
+        for (const gump of [...(this.world.gumps?.values() ?? [])].filter((g) => !before.has(g)))
+          this.session.replyGump(gump.serial, gump.id, 0, []);
+        return false;
+      }
       case 'inspect':
         if (!(await this.until(() => this.world.entities.has(step.serial), 3000))) return false;
         await this.session.inspectProperties(step.serial);
@@ -419,8 +427,13 @@ export class Hands {
   }
 
   // Into its hand: whatever it holds there (and a shield, for a two-handed tool) goes to its pack first.
-  private async equip(serial: number, layer: number) {
+  // A weapon whose hover says "two-handed weapon" (1061171) takes both hands, whatever the client's
+  // tiles say (a crossbow's tile is one-handed; ServUO's Layer is TwoHanded).
+  private async equip(serial: number, given: number) {
     if (!this.world.entities.has(serial)) return this.gone(serial, 'pack');
+    const layer = this.world.entities.get(serial)?.properties?.some((p) => p.cliloc === 1061171)
+      ? Layer.TwoHanded
+      : given;
     if (isDeathRobe(this.world.entities.get(serial) ?? { graphic: 0 })) return false;
     const world = this.world;
     const pack = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Backpack);
@@ -439,8 +452,14 @@ export class Hands {
         held.serial !== serial
       )
         await this.session.moveItem(held.serial, pack.serial);
-    // Refused, it is never offered to be worn again.
-    const refused = () => this.notice?.('wear-refused', { serial });
+    // Refused, it is never offered to be worn again; nor any of its kind when the shard says whom it is
+    // for (only females, males, elves, gargoyles).
+    const heard = new Set(world.journal ?? []);
+    const refused = () =>
+      this.notice?.('wear-refused', {
+        serial,
+        reason: world.journal?.find((e) => !heard.has(e) && WEAR_REASONS.has(e.cliloc ?? 0))?.cliloc
+      });
     try {
       await this.session.equipItem(serial, layer);
     } catch (error) {
@@ -644,7 +663,9 @@ export class Hands {
             e.kind === 'mobile' &&
             e.serial !== this.world.serial &&
             e.position &&
-            this.call(e.serial)?.split('/').includes(step.kind)
+            this.call(e.serial)?.split('/').includes(step.kind) &&
+            // One it can see: the shard takes no attack on one out of its sight (Mobile.CheckAttack).
+            this.terrain?.sight?.(this.world.position ?? step, e.position) !== false
         )
         .sort(
           (a, b) =>

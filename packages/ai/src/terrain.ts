@@ -12,6 +12,9 @@ import { PathPool } from './path-pool';
 import { RouteSearch, routeSeed } from './path-search';
 import { WorkIndex } from './terrain-work';
 
+// How tall a person stands (ServUO PlayerMobile and the client's 16).
+const PERSON_HEIGHT = 16;
+
 interface Tile {
   flags: number;
   height: number;
@@ -232,9 +235,27 @@ export class Terrain {
   // treated as standing on the road (which made residents wait for it to move).
   sight(from: { x: number; y: number; z?: number }, to: { x: number; y: number; z?: number }): boolean {
     const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y));
-    if (steps === 0) return true;
     const fromZ = from.z ?? 0;
     const toZ = to.z ?? fromZ;
+    // A floor between two storeys: a surface over the lower one's head (a person stands 16 high) and
+    // up to the upper one's feet, on any tile of the line, its ends too.
+    const low = Math.min(fromZ, toZ);
+    const high = Math.max(fromZ, toZ);
+    // The one standing higher stands on its own floor: that one hides nothing (ServUO's end tile).
+    const upper = fromZ >= toZ ? from : to;
+    if (high - low >= PERSON_HEIGHT)
+      for (let step = 0; step <= steps; step++) {
+        const x = Math.round(from.x + (steps ? ((to.x - from.x) * step) / steps : 0));
+        const y = Math.round(from.y + (steps ? ((to.y - from.y) * step) / steps : 0));
+        for (const staticTile of this.cell(x, y).statics)
+          if (
+            staticTile.z >= low + PERSON_HEIGHT &&
+            staticTile.z <= high &&
+            !(x === upper.x && y === upper.y && staticTile.z === high) &&
+            this.tile(staticTile.id, true).flags & TileFlag.Surface
+          )
+            return false;
+      }
     for (let step = 1; step < steps; step++) {
       const x = Math.round(from.x + ((to.x - from.x) * step) / steps);
       const y = Math.round(from.y + ((to.y - from.y) * step) / steps);
@@ -243,11 +264,10 @@ export class Terrain {
       if (this.tile(land.id).flags & (TileFlag.Wall | TileFlag.Impassable)) return false;
       for (const staticTile of statics) {
         if (staticTile.z > z + 16 || staticTile.z + 20 < z - 4) continue;
-        if (
-          this.tile(staticTile.id, true).flags &
-          (TileFlag.Wall | TileFlag.Impassable | TileFlag.Window | TileFlag.NoShoot)
-        )
-          return false;
+        const tile = this.tile(staticTile.id, true);
+        // A flat floor has no height for a line across it to pass through (ServUO LineOfSight).
+        if (!tile.height && tile.flags & TileFlag.Surface) continue;
+        if (tile.flags & (TileFlag.Wall | TileFlag.Impassable | TileFlag.Window | TileFlag.NoShoot)) return false;
       }
     }
     return true;

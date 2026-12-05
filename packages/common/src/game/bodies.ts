@@ -14,6 +14,8 @@ const living = (...names: string[]) => new Set(names.flatMap((name) => [race(nam
 export const HUMAN_BODIES = living('Human', 'Elf', 'Gargoyle');
 // Gargoyle bodies: they fly instead of riding, and wear only gargish gear.
 export const GARGOYLE_BODIES = living('Gargoyle');
+// Elf bodies.
+export const ELF_BODIES = living('Elf');
 // Human and elf bodies only (gargoyles cannot mount, wear human clothing or be begged from).
 export const HUMAN_ELF_BODIES = living('Human', 'Elf');
 // Plain human bodies, the shape of NPC townsfolk and vendors.

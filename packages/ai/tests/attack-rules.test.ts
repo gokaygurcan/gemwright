@@ -93,3 +93,40 @@ test('arrived at a spawn, it attacks no one it may not', async () => {
   expect(await hands.do({ verb: 'seek', kind: 'HireBard', x: 100, y: 10, range: 10 }, () => true)).toBe(false);
   expect(attacked).toEqual([]);
 });
+
+// Haven Island, 5 Dec: one standing on the floor at 35 kept attacking the skeleton a tile over on the
+// floor at 15 below it, and ServUO never took the attack (Mobile.CheckAttack: no line of sight). It
+// goes for one it can see.
+test('arrived at a spawn, it attacks one it can see, not one on the floor below', async () => {
+  const { Hands } = await import('../src/hands');
+  const attacked: number[] = [];
+  const world = {
+    serial: 1,
+    position: { x: 3563, y: 2452, z: 35 },
+    entities: new Map([
+      [20, { serial: 20, kind: 'mobile', position: { x: 3563, y: 2453, z: 15 } }],
+      [21, { serial: 21, kind: 'mobile', position: { x: 3562, y: 2452, z: 35 } }]
+    ])
+  };
+  const session = {
+    world,
+    attack: async (serial: number) => {
+      attacked.push(serial);
+      world.entities.delete(serial);
+    }
+  } as unknown as PlayerSession;
+  const terrain = { sight: (_from: object, to: { z?: number }) => to.z === 35 };
+  const open = { mayAttack: () => true, allows: () => true } as unknown as Encounter;
+  const hands = new Hands(
+    session,
+    terrain as never,
+    () => undefined,
+    () => 'Skeleton',
+    () => 0,
+    undefined,
+    () => true,
+    open
+  );
+  await hands.do({ verb: 'seek', kind: 'Skeleton', x: 3598, y: 2450, range: 8 }, () => true);
+  expect(attacked).toEqual([21]);
+});

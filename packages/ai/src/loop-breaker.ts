@@ -93,3 +93,26 @@ export class LoopBreaker {
 // How long a plan may run before it is given up: as long as it is expected to take (the walk there
 // included), stretched by the resident's patience; never under a minute.
 export const planBudget = (seconds: number, patience: number) => Math.max(60_000, seconds * 1000 * (1 + patience));
+
+// Whether a plan moved it on: its progress grew, or, for an urgent plan or while it mends after
+// death, its health came back (or its poison went).
+export function progressed({
+  progress,
+  health,
+  poison,
+  urgent,
+  mending
+}: {
+  progress: readonly [number, number];
+  health: readonly [number | undefined, number | undefined];
+  poison: readonly [number | null | undefined, number | null | undefined];
+  urgent: boolean;
+  mending: boolean;
+}) {
+  const [before, after] = health;
+  return (
+    progress[1] > progress[0] ||
+    ((urgent || mending) &&
+      ((before !== undefined && (after ?? before) > before) || ((poison[0] ?? 0) > 0 && poison[1] === 0)))
+  );
+}

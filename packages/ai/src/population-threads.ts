@@ -35,7 +35,8 @@ export async function runThreads(
   const { threads, ...rest } = options;
   if (!threads) throw new Error('No worker setup for resident threads');
   const data = dirname(options.dbPath);
-  const historyIds = historyAt(join(data, 'history.sqlite')).share();
+  const history = historyAt(join(data, 'history.sqlite'));
+  const historyIds = history.share();
   const assets = join(data, 'assets');
   const terrain = existsSync(assets) ? Terrain.shared(assets, 1).sharedBuffers() : undefined;
   const online = onlineResidents(data);
@@ -68,13 +69,16 @@ export async function runThreads(
     for (let attempt = 0; ; attempt++) {
       if (host.stopping())
         return group.map(({ resident }) => ({ residentId: resident.id, outcome: 'not-started' as const }));
+      const historyPort = history.port();
       const worker = new Worker(workerEntry('population-worker'), {
+        transferList: [historyPort],
         workerData: {
           label,
           setup: threads.setup,
           options: rest,
           terrain,
           historyIds,
+          historyPort,
           expiry: host.ownership.expiry,
           // A thread started again lets its residents arrive in turn from now.
           residents: group.map(({ resident, index }, order) => snapshot(resident, attempt ? order : index))

@@ -582,6 +582,8 @@ function interactions(
     const name = mind.call(serial);
     const label = mind.label(serial);
     if (!name || !label || mind.creature(name) || away(here, entity.position) > 18) continue;
+    // Quest givers and town criers serve it nothing: passed by, never addressed.
+    if (mind.passesBy(serial)) continue;
     const walk: Step = { verb: 'walk', x: entity.position.x, y: entity.position.y, range: 2 };
     if (menus(label, label, serial, [walk])) continue;
     if (!mind.tried(label))

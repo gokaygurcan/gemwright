@@ -1,4 +1,4 @@
-import { GARGOYLE_BODIES } from '@gemwright/common/game/bodies';
+import { GARGOYLE_BODIES, GHOST_BODIES } from '@gemwright/common/game/bodies';
 import { Layer } from '@gemwright/network/layers';
 
 import type { Mind } from './mind';
@@ -15,7 +15,8 @@ export interface Locomotion {
   observed: (key: string, steps: number, seconds: number, stamina: number) => void;
 }
 // The body that moves: riding or not, flying or not, whether it has wings to choose with, and the
-// stamina it has to run on.
+// stamina it has to run on; none for a ghost, which reads none and runs regardless (ServUO checks
+// stamina only for the living, WeightOverloading.EventSink_Movement).
 export interface Body {
   mounted: boolean;
   flying: boolean;
@@ -27,7 +28,7 @@ export const bodyOf = (mind: Mind): Body => ({
   mounted: mind.riding,
   flying: mind.self.flying,
   winged: GARGOYLE_BODIES.has(mind.self.body ?? 0),
-  stamina: mind.self.stamina?.current
+  stamina: GHOST_BODIES.has(mind.self.body ?? 0) ? undefined : mind.self.stamina?.current
 });
 // Its body as the screen shows it now (perceive.ts), for the hands that move it.
 export const bodyOnScreen = (screen: Screen): Body => {
@@ -36,7 +37,7 @@ export const bodyOnScreen = (screen: Screen): Body => {
     mounted: [...screen.entities.values()].some((e) => e.parent === screen.serial && e.layer === Layer.Mount),
     flying: !!((self?.flags ?? 0) & 4),
     winged: GARGOYLE_BODIES.has(self?.graphic ?? 0),
-    stamina: screen.status?.stamina
+    stamina: GHOST_BODIES.has(self?.graphic ?? 0) ? undefined : screen.status?.stamina
   };
 };
 export function motion(body: Body, tiles: number, learned?: Locomotion) {

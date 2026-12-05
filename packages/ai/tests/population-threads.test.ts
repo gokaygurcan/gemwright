@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 
-import { History } from '../src/history';
+import { historyAt } from '../src/history';
 import { assertLease, RuntimeOwnership } from '../src/ownership';
 import { residentThreads } from '../src/population-threads';
 import { ResidentStore } from '../src/store';
@@ -14,7 +14,7 @@ import { ResidentStore } from '../src/store';
 test('threads recording into one history never share an event id', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ai-threads-'));
   const path = join(dir, 'history.sqlite');
-  const history = new History(path);
+  const history = historyAt(path);
   try {
     history.record({ resident: 'before', at: 0, kind: 'born', data: {} });
     history.flush();
@@ -23,8 +23,10 @@ test('threads recording into one history never share an event id', async () => {
       ['a', 'b', 'c'].map(
         (resident) =>
           new Promise((resolve, reject) => {
+            const port = history.port();
             const worker = new Worker(new URL('./history-writer.ts', import.meta.url), {
-              workerData: { path, ids, resident, count: 400 }
+              transferList: [port],
+              workerData: { path, ids, port, resident, count: 400 }
             });
             worker.once('message', resolve);
             worker.once('error', reject);
@@ -33,7 +35,7 @@ test('threads recording into one history never share an event id', async () => {
     );
     expect(history.mark()).toBe(1201);
     expect(history.record({ resident: 'after', at: 0, kind: 'born', data: {} })).toBe(1202);
-    history.flush();
+    await history.synced();
     for (const resident of ['a', 'b', 'c']) {
       const events = [...history.between(resident, 0, Number.MAX_SAFE_INTEGER)];
       expect(events.map((e) => (e.data as { i: number }).i)).toEqual([...Array(400).keys()]);
@@ -44,7 +46,7 @@ test('threads recording into one history never share an event id', async () => {
     expect(new Set(all).size).toBe(1202);
     expect(Math.max(...all)).toBe(1202);
   } finally {
-    history.close();
+    await history.closed();
     rmSync(dir, { recursive: true, force: true });
   }
 });

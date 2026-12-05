@@ -29,7 +29,7 @@ import { learnRoute, shareRoutes } from './unreachable';
 // the runtime's thread, reached by message.
 const port = parentPort;
 if (!port) throw new Error('population-worker runs only as a worker thread');
-const { label, setup, options, terrain, historyIds, expiry, residents } = workerData as WorkerData;
+const { label, setup, options, terrain, historyIds, historyPort, expiry, residents } = workerData as WorkerData;
 const post = (message: FromWorker) => port.postMessage(message);
 
 if (setup.stdout) logToStdout();
@@ -39,7 +39,7 @@ if (setup.profile) startProfiling(setup.data, { thread: label.replace(/\W+/g, '-
 await loadShardProfile(setup.shardFile);
 PathPool.size = 1;
 if (terrain) Terrain.shared(join(setup.data, 'assets'), 1, terrain);
-const history = joinHistory(join(dirname(options.dbPath), 'history.sqlite'), historyIds);
+const history = joinHistory(join(dirname(options.dbPath), 'history.sqlite'), historyIds, historyPort);
 await prepareLand(setup.data, setup.cities);
 shareRoutes((event, scope) => post({ type: 'route', event, scope }));
 for (const { resident, record } of residents)
@@ -191,5 +191,5 @@ stopHealth();
 stopCollecting();
 stopMonitor();
 PathPool.closeAll();
-history.flush();
+await history.synced();
 post({ type: 'done', outcomes, lag: takeLag() });

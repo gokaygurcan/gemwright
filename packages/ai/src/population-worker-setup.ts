@@ -1,3 +1,5 @@
+import type { MessagePort } from 'node:worker_threads';
+
 import type { ActivityReading } from './activity';
 import type { CharacterTemplate } from './config';
 import type { HistoryEvent } from './history';
@@ -32,6 +34,7 @@ export interface WorkerData {
   options: Omit<PopulationOptions, 'threads'>;
   terrain?: TerrainBuffers;
   historyIds: BigInt64Array;
+  historyPort: MessagePort;
   expiry: Float64Array;
   residents: ResidentSnapshot[];
 }

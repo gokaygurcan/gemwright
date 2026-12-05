@@ -3,6 +3,7 @@ import { CommandRejected } from '@gemwright/network/errors';
 import { Layer } from '@gemwright/network/layers';
 import type { PlayerSession } from '@gemwright/network/session';
 
+import { WEAR_REASONS } from './knowledge';
 import type { Mind } from './mind';
 import { screenOf } from './perceive';
 import type { Terrain } from './terrain';
@@ -41,15 +42,19 @@ export async function dress(session: PlayerSession, mind: Mind, terrain: Terrain
     const worn = has.worn.find((w) => w.layer === tile.layer);
     if (worn && value(worn.serial) >= value(item.serial)) continue;
     if (worn) await session.moveItem(worn.serial, pack);
+    const heard = new Set(screen.journal ?? []);
+    // Why the shard refused it, when it says (only females, males, elves, gargoyles may wear it).
+    const reason = () => screen.journal?.find((e) => !heard.has(e) && WEAR_REASONS.has(e.cliloc ?? 0))?.cliloc;
     try {
       await session.equipItem(item.serial, tile.layer);
     } catch (error) {
-      if (error instanceof CommandRejected) mind.notice('wear-refused', { serial: item.serial });
+      if (error instanceof CommandRejected) mind.notice('wear-refused', { serial: item.serial, reason: reason() });
       throw error;
     }
     for (const end = Date.now() + 1500; Date.now() < end && screen.entities.get(item.serial)?.parent !== self; )
       await Bun.sleep(100);
-    if (screen.entities.get(item.serial)?.parent !== self) mind.notice('wear-refused', { serial: item.serial });
+    if (screen.entities.get(item.serial)?.parent !== self)
+      mind.notice('wear-refused', { serial: item.serial, reason: reason() });
     changed = true;
   }
   return changed;

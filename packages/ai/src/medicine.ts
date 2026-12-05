@@ -6,6 +6,7 @@ import type { Mind } from './mind';
 import { screenOf } from './perceive';
 import { spellNamed } from './spell-rules';
 import { onItem, useOn } from './target-action';
+import { spellbookAtHand } from './training-hands';
 
 export type Treatment =
   | { kind: 'potion' | 'bandage'; serial: number; cure: boolean }
@@ -65,6 +66,7 @@ export async function takeTreatment(
     if ('why' in result) {
       if (
         treatment.kind === 'spell' &&
+        spellbookAtHand(world) &&
         world.journal.some((e) => !heard.has(e) && e.cliloc === ShardMessage.noSuchSpell)
       )
         mind.refuseSpell(treatment.spell);

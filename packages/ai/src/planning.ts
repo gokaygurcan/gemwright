@@ -298,7 +298,8 @@ export function* deliberate(
     if (
       (option.requiresGold ?? 0) > gold ||
       fills(option) ||
-      (weight > capacity && weight >= 0) ||
+      // More than it has room for; what adds nothing to carry is never too heavy.
+      (weight > 0 && weight > capacity) ||
       (option.brings !== undefined && option.brings > capacity) ||
       (option.loads !== undefined && option.loads > Math.max(0, capacity))
     )

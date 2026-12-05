@@ -62,7 +62,8 @@ export function equipmentToKeep(mind: Mind, terrain?: Terrain, bank = false) {
       weapons.push({
         serial,
         skill,
-        layer: tile?.layer === Layer.TwoHanded ? Layer.TwoHanded : Layer.OneHanded,
+        layer:
+          (mind.described(serial)?.twoHanded ?? tile?.layer === Layer.TwoHanded) ? Layer.TwoHanded : Layer.OneHanded,
         worth: mind.worthOf(serial)
       });
       continue;

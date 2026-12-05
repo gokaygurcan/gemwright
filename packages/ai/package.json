@@ -18,16 +18,16 @@
   "scripts": {
     "start": "bun dist/serve.js",
     "dev": "bun --watch src/serve.ts",
-    "build": "rm -rf dist && bun build src/index.ts src/serve.ts src/load-test.ts src/persistence-worker.ts src/life-journal-worker.ts src/path-worker.ts src/population-worker.ts src/history-cli.ts src/simulate-cli.ts src/compact.ts --root src --outdir dist --target bun && cp ../../LICENSE ."
+    "build": "rm -rf dist && bun build src/index.ts src/serve.ts src/load-test.ts src/persistence-worker.ts src/life-journal-worker.ts src/path-worker.ts src/population-worker.ts src/history-writer.ts src/history-cli.ts src/simulate-cli.ts src/compact.ts --root src --outdir dist --target bun && cp ../../LICENSE ."
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.12.0",
+    "@anthropic-ai/sdk": "1.17.0",
     "@gemwright/common": "workspace:*",
     "@gemwright/network": "workspace:*",
     "@opentelemetry/api-logs": "0.223.0",
-    "@opentelemetry/exporter-logs-otlp-http": "0.301.2",
-    "@opentelemetry/resources": "3.1.1",
-    "@opentelemetry/sdk-logs": "3.1.1",
+    "@opentelemetry/exporter-logs-otlp-http": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-logs": "3.1.2",
     "@typesafe-ai/sdk": "0.7.0"
   },
   "files": [

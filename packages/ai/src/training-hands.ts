@@ -20,6 +20,15 @@ const plainMaterials = [1044022, 1072643];
 const noWood = 1044351;
 const stopped = [ShardCraft.toolWornOut, ShardCraft.stationMessage, 1044037, 1044153, 1042404, packFull, noWood];
 
+// A spellbook ServUO casts from (Spellbook.FindSpellbookInList): held, or straight in the backpack;
+// one in a bag or the bank is not, and its spells are then answered "You do not have that spell!".
+export function spellbookAtHand(world: ReturnType<typeof screenOf>) {
+  const pack = [...world.entities.values()].find((i) => i.parent === world.serial && i.layer === Layer.Backpack);
+  return [...world.entities.values()].some(
+    (i) => i.graphic === spellbook && (i.parent === world.serial || (pack !== undefined && i.parent === pack.serial))
+  );
+}
+
 export class TrainingHands {
   constructor(
     private readonly session: PlayerSession,
@@ -60,7 +69,7 @@ export class TrainingHands {
         )?.cliloc;
       if (!(await this.until(() => !!world.target || reply() !== undefined, 5000, going))) return false;
       if (reply() === ShardMessage.noSuchSpell) {
-        this.notice('spell-missing', { spell: step.spell });
+        if (spellbookAtHand(world)) this.notice('spell-missing', { spell: step.spell });
         return false;
       }
       if (world.target) this.session.target(null);
@@ -68,10 +77,20 @@ export class TrainingHands {
       const scroll = this.carried().find((i) => i.graphic === step.scroll);
       if (!scroll) return false;
       const amount = scroll.amount ?? 1;
-      await this.session.moveItem(scroll.serial, book.serial, amount > 1 ? 1 : undefined);
+      // The book already holding it (500179, "That spell is already present in that spellbook"), the
+      // shard gives the scroll back: the spell is known all the same.
+      const present = () => world.journal.some((e) => !before.has(e) && e.cliloc === 500179);
+      try {
+        await this.session.moveItem(scroll.serial, book.serial, amount > 1 ? 1 : undefined);
+      } catch (error) {
+        if (!present()) throw error;
+      }
       if (
         !(await this.until(
-          () => !world.entities.has(scroll.serial) || (world.entities.get(scroll.serial)?.amount ?? amount) < amount,
+          () =>
+            present() ||
+            !world.entities.has(scroll.serial) ||
+            (world.entities.get(scroll.serial)?.amount ?? amount) < amount,
           3000,
           going
         ))

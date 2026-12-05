@@ -1,3 +1,4 @@
+import { ELF_BODIES, GARGOYLE_BODIES } from '@gemwright/common/game/bodies';
 import { isA } from '@gemwright/common/game/rules';
 import { gumpButtons } from '@gemwright/network/gumps';
 import { Notoriety } from '@gemwright/network/opcodes';
@@ -12,7 +13,7 @@ import type { Encounter } from './encounter';
 import { Fight, motion } from './fight';
 import type { HistoryEvent } from './history';
 import { kindOf } from './inventory';
-import { foreseeHarvest, foreseeTrade } from './knowledge';
+import { foreseeHarvest, foreseeTrade, WEAR_REASONS } from './knowledge';
 import type { Locomotion } from './motion';
 import { bodyOf } from './motion';
 import type { Places } from './places';
@@ -152,6 +153,7 @@ export class Mind {
       revision: this.revision,
       refusedDrops: this.refusedDrops,
       unworn: this.unworn,
+      unwearable: this.unwearable,
       places: this.places?.snapshot(),
       menus: this.menus,
       roots: this.roots,
@@ -312,8 +314,20 @@ export class Mind {
   // What the shard would not let it wear (an item of another race, too heavy for its hands): never
   // offered to be put on again.
   private readonly unworn = new Set<number>();
+  // Kinds the shard said it may not wear, with the reason (only females, males, elves or gargoyles).
+  private readonly unwearable = new Set<string>();
+  // Whom it passes by (knowledge.ts passedBy), as its hover or its name showed it.
+  passesBy(serial: number) {
+    const known = this.things.described.get(serial);
+    return !!known?.quester || !!known?.crier || !!this.call(serial)?.split('/').includes('TownCrier');
+  }
+
   wears(serial: number) {
-    return !this.unworn.has(serial);
+    const race = this.things.described.get(serial)?.race;
+    const body = this.self.body ?? 0;
+    const own = GARGOYLE_BODIES.has(body) ? 'Gargoyle' : ELF_BODIES.has(body) ? 'Elf' : 'Human';
+    const name = this.things.owned.get(serial)?.name;
+    return !this.unworn.has(serial) && !(name && this.unwearable.has(name)) && (!race || race === own);
   }
 
   refuseDrop(serial: number) {
@@ -375,6 +389,10 @@ export class Mind {
       case 'wear-refused':
         this.revision++;
         this.unworn.add(Number(data.serial));
+        if (WEAR_REASONS.has(Number(data.reason))) {
+          const name = this.things.owned.get(Number(data.serial))?.name;
+          if (name) this.unwearable.add(name);
+        }
         break;
       case 'drop-refused':
         if (this.refusedDrops.get(Number(data.serial))?.place === '*') break;

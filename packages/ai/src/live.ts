@@ -11,7 +11,7 @@ import { keepStatLocks } from './growth';
 import { Hands } from './hands';
 import { hover } from './hover';
 import { logger } from './log';
-import { LoopBreaker, planBudget } from './loop-breaker';
+import { LoopBreaker, planBudget, progressed } from './loop-breaker';
 import type { Mind } from './mind';
 import { describe, Narrator } from './narrate';
 import { screenOf } from './perceive';
@@ -21,6 +21,7 @@ import { rebirth, type Shrine } from './rebirth';
 import { shower } from './show';
 import type { Terrain } from './terrain';
 import { tuning } from './tuning';
+import { recovering } from './upkeep';
 
 // What tells it a spot has nothing left to harvest (ServUO Mining, Lumberjacking, Fishing
 // NoResourcesMessage), and how long until a spot's resources grow back at the latest (their
@@ -526,11 +527,13 @@ export async function live(
     }
     spot = undefined;
     if (!interrupted && !stopping() && session.phase === 'ready') mind.complete(best.id, done === best.steps.length);
-    const advanced =
-      mind.progress > progress ||
-      (!!best.urgent &&
-        ((health !== undefined && (screen.status?.hits ?? health) > health) ||
-          ((poison ?? 0) > 0 && screen.poisonLevel === 0)));
+    const advanced = progressed({
+      progress: [progress, mind.progress],
+      health: [health, screen.status?.hits],
+      poison: [poison, screen.poisonLevel],
+      urgent: !!best.urgent,
+      mending: recovering(mind)
+    });
     progress = mind.progress;
     // Broken off for something else or not, the same plan three times without progress is a loop.
     const looped =

@@ -370,6 +370,12 @@ export interface Facts {
   durability?: [number, number];
   // "Quest Giver" (ServUO MondainQuester): one who gives quests.
   quester?: boolean;
+  // A town crier ("the town crier" after its name): it only tells the shard's news.
+  crier?: boolean;
+  // Who alone may wear it ("Elves Only", "Gargoyles Only").
+  race?: 'Elf' | 'Gargoyle';
+  // A weapon's hands: "two-handed weapon" or "one-handed weapon".
+  twoHanded?: boolean;
 }
 const resistances = new Map<number, 'physical' | 'fire' | 'cold' | 'poison' | 'energy'>([
   [1060448, 'physical'],
@@ -394,6 +400,11 @@ export function facts(properties: readonly { cliloc: number; arguments: string }
     else if (cliloc === 1061170) found.strength = a;
     else if (cliloc === 1060639) found.durability = [a, b];
     else if (cliloc === 1072269) found.quester = true;
+    else if (cliloc === 1050045 && text.split('\t')[2]?.trim().toLowerCase() === 'the town crier') found.crier = true;
+    else if (cliloc === 1075086) found.race = 'Elf';
+    else if (cliloc === 1111709) found.race = 'Gargoyle';
+    else if (cliloc === 1061171) found.twoHanded = true;
+    else if (cliloc === 1061824) found.twoHanded = false;
     else {
       const resist = resistances.get(cliloc);
       if (resist) found.resists = { ...found.resists, [resist]: a };
@@ -401,6 +412,16 @@ export function facts(properties: readonly { cliloc: number; arguments: string }
   }
   return found;
 }
+
+// ServUO's reasons a piece may not be worn by whom it is (BaseArmor, BaseClothing, BaseWeapon): only
+// females, only males, only elves, only gargoyles. Each holds for the whole kind, not one piece.
+export const WEAR_REASONS: ReadonlySet<number> = new Set([1010388, 1063343, 1072203, 1111707]);
+
+// Who residents pass by: quest givers and town criers serve them nothing.
+export const passedBy = (properties: readonly { cliloc: number; arguments: string }[] = []) => {
+  const known = facts(properties);
+  return !!known.quester || !!known.crier;
+};
 
 // The tools a craft works with (each craft's menu opener, and the smith's tongs): kept, not banked.
 export const tools: ReadonlySet<number> = new Set(
