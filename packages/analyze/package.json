@@ -21,7 +21,7 @@
     "build": "rm -rf dist && bun build src/index.ts src/serve.ts src/replay-runner.ts src/lab/worker.ts --outdir dist/src --target bun && bun web/build.ts dist/web"
   },
   "dependencies": {
-    "preact": "11.2.0"
+    "preact": "11.3.0"
   },
   "devDependencies": {
     "@gemwright/common": "workspace:*",
