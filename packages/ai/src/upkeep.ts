@@ -1,11 +1,11 @@
 import { TileFlag } from '@gemwright/common/assets/tiledata';
-import { GHOST_BODIES, HUMAN_ELF_BODIES } from '@gemwright/common/game/bodies';
+import { GHOST_BODIES } from '@gemwright/common/game/bodies';
 import { craftSystemOf, isA } from '@gemwright/common/game/rules';
 import { Notoriety } from '@gemwright/network/opcodes';
 
 import { bankBatch, bankSteps, byWay } from './banking';
 import { equipmentToKeep, weaponSkill } from './inventory';
-import { harvestBy, isKeepsake } from './knowledge';
+import { harvestBy, isKeepsake, isPerson } from './knowledge';
 import type { Mind } from './mind';
 import { bodyOf } from './motion';
 import type { Option } from './options';
@@ -148,7 +148,7 @@ export function guards(mind: Mind): Option | undefined {
     (e) =>
       e.kind === 'mobile' &&
       e.position &&
-      HUMAN_ELF_BODIES.has(e.graphic ?? 0) &&
+      isPerson(mind.call(e.serial)) &&
       (e.notoriety === Notoriety.criminal || e.notoriety === Notoriety.murderer) &&
       away(here, e.position) <= 12 &&
       (mind.care.cooldowns.get(`guards ${e.serial}`) ?? 0) <= Date.now()

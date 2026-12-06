@@ -1,8 +1,8 @@
-import { graphicsOf } from '@gemwright/common/game/rules';
 import type { PlayerSession } from '@gemwright/network/session';
 
 import { byWay } from './banking';
 import type { Hands } from './hands';
+import { identify, mayBe } from './knowledge';
 import { screenOf } from './perceive';
 import type { Steps } from './ventures';
 
@@ -11,7 +11,6 @@ import type { Steps } from './ventures';
 // Its first button accepts.
 const offered = '1011022';
 // Ankhs a ghost may use (ServUO Ankhs.cs: AnkhWest and AnkhNorth, plain or bloodied).
-const ankhGraphics: ReadonlySet<number> = new Set([...graphicsOf('AnkhWest'), ...graphicsOf('AnkhNorth')]);
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
@@ -92,7 +91,11 @@ export async function rebirth(
       await hands.do({ verb: 'walk', trying: true, x: place.x, y: place.y, range: 1 }, going);
       if (!offer()) {
         const ankh = [...world.entities.values()].find(
-          (e) => ankhGraphics.has(e.graphic) && e.position && away(e.position, place) <= 2
+          (e) =>
+            e.kind === 'item' &&
+            ['AnkhWest', 'AnkhNorth'].some((kind) => mayBe(identify(e as Parameters<typeof identify>[0]), kind)) &&
+            e.position &&
+            away(e.position, place) <= 2
         );
         if (ankh) session.use(ankh.serial);
       }

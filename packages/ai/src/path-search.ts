@@ -50,8 +50,13 @@ const isRoad = (terrain: Pick<Terrain, 'tile'>, id: number) => {
 
 // The same line for every re-plan of one walk (a fresh seed per request made each re-plan prefer
 // another way and the walk circled); a different one for a trip there ten minutes later.
-export const routeSeed = (goal: { x: number; y: number }, now = Date.now()) =>
-  ((goal.x * 73856093) ^ (goal.y * 19349663) ^ Math.imul(Math.floor(now / 600_000), 83492791)) | 1;
+// The way searched to a goal for a while: each walker its own (`self`), so no two walk in step.
+export const routeSeed = (goal: { x: number; y: number }, now = Date.now(), self = 0) =>
+  ((goal.x * 73856093) ^
+    (goal.y * 19349663) ^
+    Math.imul(Math.floor(now / 600_000), 83492791) ^
+    Math.imul(self, 2654435761)) |
+  1;
 
 // One reusable workspace per worker. Both the discovered set and heap have a hard bound.
 export class RouteSearch {

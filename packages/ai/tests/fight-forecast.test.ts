@@ -6,6 +6,7 @@ import type { PlayerSession } from '@gemwright/network/session';
 import { canBeat, encounterTarget, harmless, selfState } from '../src/fight-forecast';
 import { behaviorFixture } from './behavior-fixture';
 import { fighterFixture } from './fighter-fixture';
+import { hoverName } from './fixtures/shard-packets';
 
 // Finn Gray's numbers: Mace Fighting 81, Tactics 84, Wrestling 40, 102 hit points.
 function finn() {
@@ -124,7 +125,14 @@ test('cows and boars never start a fight; zombies do', () => {
 test('a crowd is fought one by one when the whole encounter is winnable, else fled', () => {
   const crowd = (graphic: number, name: string, count: number) => {
     const f = fighterFixture();
-    f.world.entities.set(40, { serial: 40, kind: 'item', graphic: 0x13ff, parent: 1, layer: 1 });
+    f.world.entities.set(40, {
+      serial: 40,
+      kind: 'item',
+      graphic: 0x13ff,
+      parent: 1,
+      layer: 1,
+      properties: [{ cliloc: hoverName(0x13ff)[0], arguments: '' }]
+    });
     for (let i = 0; i < count; i++) {
       f.world.entities.set(60 + i, {
         serial: 60 + i,

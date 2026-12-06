@@ -96,6 +96,17 @@ export function choiceDoc(lived: Lived, runs: Runs | undefined, id: number): Doc
           ['Woken by', String(d.trigger || 'start')],
           ['Where it stood', row.x === null ? '' : `${row.x},${row.y}`],
           ['Thought for', `${d.ms} ms`],
+          ...(['motivation', 'corridor', 'way', 'excursion'] as const).map((kind): [string, Cell] => {
+            const last = db
+              .query<Row, [string, string, number, number]>(
+                'SELECT * FROM events WHERE resident = ? AND kind = ? AND at <= ? AND id < ? ORDER BY at DESC, id DESC LIMIT 1'
+              )
+              .get(row.resident, kind, row.at, id);
+            return [
+              kind.charAt(0).toUpperCase() + kind.slice(1),
+              last ? link(summary(kind, last.data), `/event/${last.id}`) : 'none'
+            ];
+          }),
           ['Chose', chosen(row.kind, d as Recorded)],
           ...(row.kind === 'considered'
             ? ([

@@ -38,6 +38,8 @@ function miner() {
   const terrain = {
     bestTiles: () => [{ x: 310, y: 10, z: 0, land: rock }],
     findTiles: () => [],
+    // As the client's tiledata names it: 4017 hovers as a forge.
+    named: (name: string) => new Set<number>(name === 'forge' ? [4017] : []),
     findStatics: () => [],
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: x === 310 && y === 10 ? rock : 3 } })
   } as unknown as Terrain;
@@ -384,6 +386,7 @@ test('a tool that only got kindling is not used for wood while a proper one is a
     bestTiles: () => [{ x: 30, y: 10, z: 0, id: tree }],
     tile: () => ({ flags: 0, layer: 1 }),
     findTiles: () => [],
+    named: () => new Set<number>(),
     findStatics: () => [],
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: 3 } })
   } as unknown as Terrain;

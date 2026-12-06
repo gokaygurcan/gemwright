@@ -20,7 +20,7 @@ function trip(ghost = false) {
     position: { ...from, direction: 2 },
     entities: new Map([
       [1, { serial: 1, graphic: ghost ? 402 : 400 }],
-      [2, { serial: 2, graphic: moongate, position: from }]
+      [2, { serial: 2, kind: 'item', graphic: moongate, position: from }]
     ]),
     gumps: new Map<number, { serial: number; id: number; layout: string }>(),
     journal: [] as { cliloc: number }[]

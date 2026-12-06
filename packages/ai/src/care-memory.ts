@@ -22,6 +22,13 @@ export class CareMemory {
   // The creatures it tamed and has not let go: what its taming cursor was last put on, when the shard
   // answered that it took it as master (ServUO AnimalTaming 502799, 502797).
   pets = new Set<number>();
+  // Corpses it has emptied, ones the shard will not let it loot (or only as a criminal), and its own
+  // kills it had to leave unlooted, by where they lie (looting.ts).
+  looted = new Set<number>();
+  forbidden = new Set<number>();
+  skipped = new Map<number, { x: number; y: number; map: number; name: string; at: number }>();
+  // Runes it marked and where: the rune itself does not say (magic-travel.ts).
+  runes = new Map<number, { x: number; y: number; z: number; map: number }>();
   private tamedLast?: number;
 
   observe(event: HistoryEvent) {
@@ -49,6 +56,25 @@ export class CareMemory {
         this.spending.push({ at: event.at, amount: data.amount });
       }
       if (action === 'spell-known') this.knownSpells.add(Number(data.spell));
+      if (action === 'looted' || action === 'loot-forbidden') {
+        (action === 'looted' ? this.looted : this.forbidden).add(Number(data.serial));
+        this.skipped.delete(Number(data.serial));
+      }
+      if (action === 'corpse-skipped')
+        this.skipped.set(Number(data.serial), {
+          x: Number(data.x),
+          y: Number(data.y),
+          map: Number(data.map),
+          name: String(data.name),
+          at: event.at
+        });
+      if (action === 'rune-marked')
+        this.runes.set(Number(data.serial), {
+          x: Number(data.x),
+          y: Number(data.y),
+          z: Number(data.z),
+          map: Number(data.map)
+        });
       if (action === 'no-target') this.untargeted.add(String(data.name));
       if (action === 'kindling-only') this.kindlingOnly.add(String(data.name));
       if (action === 'corpse-failed') this.corpseTried = this.corpse?.at;

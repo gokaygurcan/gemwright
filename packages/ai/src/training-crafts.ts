@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 
-import { carpentryTools, scribesPens, spellbook, tinkerTools } from '@gemwright/common/game/items';
 import { manaOf } from '@gemwright/common/game/rules';
 
-import { identify } from './knowledge';
+import { identify, isAnyKind, typesShowing } from './knowledge';
 import type { Mind } from './mind';
 import type { Option } from './options';
 import { packageRoot } from './paths';
 import type { Places } from './planning';
+import { meditation, practiceWorth } from './practice-worth';
 import { prepareSpell } from './training-spells';
 import { prepareTraining, type Supply } from './training-supplies';
 
@@ -29,10 +29,11 @@ interface Craft {
   recipes: Recipe[];
 }
 const crafts = new Map<string, Craft>();
-const profiles: Record<string, { catalog: string; tools: ReadonlySet<number> }> = {
-  Tinkering: { catalog: 'tinkering', tools: tinkerTools },
-  Carpentry: { catalog: 'carpentry', tools: carpentryTools },
-  Inscribe: { catalog: 'inscription', tools: scribesPens }
+const profiles: Record<string, { catalog: string; system: string }> = {
+  Tinkering: { catalog: 'tinkering', system: 'DefTinkering' },
+  Carpentry: { catalog: 'carpentry', system: 'DefCarpentry' },
+  Inscribe: { catalog: 'inscription', system: 'DefInscription' },
+  Alchemy: { catalog: 'alchemy', system: 'DefAlchemy' }
 };
 
 export function craftPractice(mind: Mind, skill: string, placesAbout: Places): Option[] {
@@ -55,11 +56,14 @@ export function craftPractice(mind: Mind, skill: string, placesAbout: Places): O
   // A session's worth: as many as its pack can hold of what it makes (each a thing of its own, and
   // heavier than what it is made of), counted from what one is seen to weigh; until then, one.
   const material = recipe.material ?? craft.graphic;
+  const materials = typesShowing(material);
   const each = [...product].map((type) => mind.unitWeight(type)).find((weight) => weight !== undefined);
   const weight = mind.self.weight;
   const slots = mind.packCapacity.max - mind.packCapacity.count - 1;
   // Only a stock in its bank makes a session: bought, it is bought a craft at a time.
-  const stocked = [...mind.belongings()].some(([serial]) => mind.banked(serial) && mind.graphicOf(serial) === material);
+  const stocked = [...mind.belongings()].some(
+    ([serial, item]) => mind.banked(serial) && isAnyKind(item.name, materials)
+  );
   const session =
     each === undefined || !weight || !stocked
       ? 1
@@ -74,28 +78,24 @@ export function craftPractice(mind: Mind, skill: string, placesAbout: Places): O
           )
         );
   const needs: Supply[] = [
-    {
-      graphics: [...profile.tools],
-      amount: 1,
-      system: skill === 'Tinkering' ? 'DefTinkering' : skill === 'Carpentry' ? 'DefCarpentry' : 'DefInscription'
-    },
-    { graphics: [material], amount: recipe.amount * session, plain: skill !== 'Inscribe' },
-    ...(recipe.extra ?? []).map((n) => ({ graphics: [n.graphic], amount: n.amount }))
+    { kinds: ['Item'], amount: 1, system: profile.system },
+    { kinds: materials, amount: recipe.amount * session, plain: skill !== 'Inscribe' },
+    ...(recipe.extra ?? []).map((n) => ({ kinds: typesShowing(n.graphic), amount: n.amount }))
   ];
-  if (recipe.spell) needs.push({ graphics: [spellbook], amount: 1 });
+  if (recipe.spell) needs.push({ kinds: ['Spellbook'], amount: 1 });
   const supply = prepareTraining(mind, skill, needs, placesAbout);
   if (!supply) return [];
   const crafting = {
     verb: 'craft' as const,
     skill,
-    tools: [...profile.tools],
+    system: profile.system,
     group: recipe.group,
     label: recipe.label,
     spell: recipe.spell
   };
   // Taken from its bank, practised there, and what is left put back before it turns to anything else.
   const taken = supply.option?.steps.flatMap((s) => (s.verb === 'withdraw' ? s.items : [])) ?? [];
-  const stock = taken.filter((serial) => mind.graphicOf(serial) === material);
+  const stock = taken.filter((serial) => isAnyKind(mind.belongings().get(serial)?.name, materials));
   if (!supply.ready && supply.option && stock.length && !supply.option.steps.some((s) => s.verb === 'buy'))
     return [
       {
@@ -111,26 +111,15 @@ export function craftPractice(mind: Mind, skill: string, placesAbout: Places): O
     ];
   if (!supply.ready) return supply.option ? [supply.option] : [];
   const mana = recipe.spell ? manaOf(Math.ceil(recipe.spell / 8)) : 0;
-  if ((mind.self.mana?.current ?? 0) < mana)
-    return [
-      {
-        key: `recover mana for ${skill}`,
-        value: mind.temper.diligence,
-        seconds: 3,
-        steps: [{ verb: 'rest', seconds: 3 }]
-      }
-    ];
-  // What it already carries of what it makes, unsold, is gold still to collect, and each more piece
-  // is worth less.
-  const unsold = [...mind.belongings()]
-    .filter(([serial, item]) => mind.carrying(serial) && item.name.split('/').some((type) => product.has(type)))
-    .reduce((sum, [, item]) => sum + item.amount, 0);
+  if ((mind.self.mana?.current ?? 0) < mana) return [meditation(mind, skill)];
+  // Crafted until the pack will take no more (the menu says so), worth what its tries brought; full,
+  // it sells first (the recipe's follow-up).
+  if (mind.packCapacity.count >= mind.packCapacity.max) return [];
   return [
     {
       key: `practise ${skill}`,
       id: `practice craft ${skill} ${recipe.label}`,
-      value: mind.temper.diligence / (1 + unsold),
-      seconds: 3,
+      ...practiceWorth(mind, skill, 3),
       consumes: supply.consumes,
       steps: [crafting]
     }

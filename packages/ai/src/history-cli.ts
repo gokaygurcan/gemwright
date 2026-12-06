@@ -14,6 +14,10 @@ import { readShardWorld } from './spawns';
 // stays where it was seen, --know <Type> (with --resident and the shard's --world folder) what the
 // resident knows about a type: the wiki's facts, where the shard places it, where it believes it is,
 // --choices how often what it would have chosen agrees with what it did, and where it differs most.
+// --why (with --resident) why it went where (v3.md): its motivations, the corridors and ways of its
+// trips, its excursions, and what it decided and repeated, in order.
+// --measure (over --minutes, default 60) what each v3 step is measured by: decisions and how long they
+// took, repeats, "No worthwhile unblocked work", deaths, per hour across every resident.
 const { values } = parseArgs({
   args: process.argv.slice(2),
   options: {
@@ -27,6 +31,8 @@ const { values } = parseArgs({
     lifetimes: { type: 'boolean' },
     know: { type: 'string' },
     choices: { type: 'boolean' },
+    why: { type: 'boolean' },
+    measure: { type: 'boolean' },
     world: { type: 'string' },
     json: { type: 'boolean' },
     since: { type: 'string' },
@@ -63,7 +69,59 @@ for (const [name, operator] of [
 }
 const filter = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-if (values.json) {
+if (values.measure) {
+  const minutes = Number(values.minutes ?? 60);
+  const since = Date.now() - minutes * 60_000;
+  const count = (kind: string, test?: (data: string) => boolean) =>
+    db
+      .query<{ data: string }, [string, number]>('SELECT data FROM events WHERE kind = ? AND at >= ?')
+      .all(kind, since)
+      .filter((row) => !test || test(row.data)).length;
+  const took = db
+    .query<{ data: string }, [number]>("SELECT data FROM events WHERE kind = 'considered' AND at >= ?")
+    .all(since)
+    .map((row) => (JSON.parse(row.data) as { ms?: number }).ms)
+    .filter((ms): ms is number => typeof ms === 'number')
+    .sort((a, b) => a - b);
+  const at = (p: number) => took[Math.min(took.length - 1, Math.floor(took.length * p))] ?? 0;
+  const hourly = (n: number) => Math.round((n * 60) / minutes);
+  console.log(
+    JSON.stringify({
+      minutes,
+      decisionsPerHour: hourly(took.length),
+      slowPerHour: hourly(took.filter((ms) => ms >= 500).length),
+      decisionMs: { p50: at(0.5), p90: at(0.9), max: took.at(-1) ?? 0 },
+      repeatsPerHour: hourly(count('repeated')),
+      noWorthwhilePerHour: hourly(count('loop-broken', (data) => data.includes('No worthwhile'))),
+      deathsPerHour: hourly(count('died'))
+    })
+  );
+} else if (values.why) {
+  if (!values.resident) throw new Error('--why needs --resident');
+  const kinds = ['motivation', 'corridor', 'way', 'excursion', 'considered', 'repeated'];
+  const rows = db
+    .query<{ at: number; kind: string; data: string }, (string | number)[]>(
+      `SELECT at, kind, data FROM events WHERE resident = ? AND kind IN (${kinds.map(() => '?').join(', ')}) AND at >= ? ORDER BY id`
+    )
+    .all(values.resident, ...kinds, Date.now() - Number(values.minutes ?? 60) * 60_000);
+  const line = (kind: string, d: Record<string, unknown>) => {
+    if (kind === 'motivation') {
+      const m = d.motivation as { want: string; skill?: string; amount: number } | null;
+      return `${m ? `now ${m.want}${m.skill ? ` ${m.skill}` : ''} by ${m.amount}` : 'nothing'}${d.ended ? ` (was ${d.ended})` : ''}`;
+    }
+    if (kind === 'corridor')
+      return `trip to ${JSON.stringify(d.to)}, band ${d.band}${d.valid ? '' : ', not a way it may take'}`;
+    if (kind === 'way') return `by ${d.by}, ${d.steps} steps to ${JSON.stringify(d.to)}`;
+    if (kind === 'excursion')
+      return d.back ? `back from ${d.links} detours` : `detour ${d.links}: ${d.key}, ${d.left}s left`;
+    if (kind === 'repeated') return `again: ${d.key}`;
+    return `${d.doing}${d.recipe ? ` (${(d.recipe as { name: string; stage: string }).name}, ${(d.recipe as { stage: string }).stage})` : ''}`;
+  };
+  for (const row of rows)
+    console.log(
+      `${new Date(row.at).toISOString().slice(11, 19)} ${row.kind.padEnd(10)} ${line(row.kind, JSON.parse(row.data))}`
+    );
+} else if (values.json) {
   const rows = db
     .query<
       {

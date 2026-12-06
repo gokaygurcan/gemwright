@@ -200,12 +200,12 @@
     font: inherit;
     cursor: pointer;
   }
-  button:hover:not(:disabled) {
-    border-color: var(--muted);
-  }
   button:disabled {
     opacity: 0.6;
     cursor: default;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--muted);
   }
   button.primary {
     background: var(--accent);
@@ -498,7 +498,7 @@
     color: var(--muted);
   }
   .lab select,
-  .lab input:not([type="checkbox"]):not([type="range"]) {
+  .lab input:where(:not([type="checkbox"]):not([type="range"])) {
     padding: 6px 8px;
     border: 1px solid var(--line);
     border-radius: 6px;

@@ -90,7 +90,8 @@ test('a dig whose pile would not fit is not taken, however little digs bring on 
   });
   const terrain = {
     bestTiles: () => [{ x: 3515, y: 2745, z: 14, land: harvestTiles.rock.land[0] as number }],
-    findTiles: () => []
+    findTiles: () => [],
+    named: () => new Set<number>()
   } as unknown as Terrain;
   const found = choices(mind, terrain, new Set(), { bankers: [], vendors: [], forges: [] });
   expect(found.filter((o) => o.id.startsWith('harvest ')).map((o) => o.id)).toEqual([]);

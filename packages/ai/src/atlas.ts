@@ -1,7 +1,7 @@
 import { inRect, type Region } from '@gemwright/common/game/regions';
 import { npcTypes } from '@gemwright/common/game/rules';
 
-import { isAnkh, isForge, type Placement } from './decoration';
+import { isAnkh, type Placement } from './decoration';
 import type { Link } from './links';
 import { type OnRoad, Roads } from './roads';
 import type { Corridor } from './route-waypoints';
@@ -95,7 +95,9 @@ export class Atlas {
     spawners: readonly Spawner[],
     decoration: readonly Placement[],
     teleporters: readonly Link[],
-    private readonly graph?: WalkGraph
+    private readonly graph?: WalkGraph,
+    // Whether a placed thing's look hovers as a forge (its tiledata name).
+    forge: (graphic: number) => boolean = () => false
   ) {
     for (const region of regions) {
       if (region.facet !== 'Trammel') continue;
@@ -108,7 +110,7 @@ export class Atlas {
     const mark = (landmark: Landmark) => this.index(this.marks, key(landmark.x, landmark.y), landmark);
     for (const p of decoration) {
       if (isAnkh(p.type)) mark({ kind: 'ankh', name: 'ankh', x: p.x, y: p.y });
-      else if (isForge(p.graphic)) mark({ kind: 'forge', name: 'forge', x: p.x, y: p.y });
+      else if (forge(p.graphic)) mark({ kind: 'forge', name: 'forge', x: p.x, y: p.y });
     }
     for (const s of this.spawners)
       for (const kind of s.kinds) {

@@ -26,7 +26,7 @@ const mindWithPickaxe = () => {
       graphic: 3718,
       parent: 2,
       amount: 1,
-      is: ['SturdyPickaxe', 'Pickaxe', 'Hoe']
+      is: ['Pickaxe']
     })
   );
   return mind;
@@ -42,6 +42,7 @@ const terrainWith = () =>
       score: (spot: { x: number; y: number; z: number; land: number }) => number
     ) => (tiles.land.length ? [NEAR, FAR].filter((spot) => score(spot) > Number.NEGATIVE_INFINITY) : []),
     findTiles: () => [],
+    named: () => new Set<number>(),
     tile: () => ({ flags: 0, height: 0, layer: 0 }),
     sight: () => true,
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: ROCK }, statics: [] })
@@ -86,6 +87,7 @@ test('kept to its cities, ground is looked up in their list, never searched for 
   const terrain = {
     ...terrainWith(),
     findTiles: () => [NEAR, FAR, OUTSIDE],
+    named: () => new Set<number>(),
     bestTiles: () => {
       throw new Error('searched the whole map');
     }
@@ -117,7 +119,7 @@ test('a resident gathers only when the gathering skill is its trade or one it su
         graphic: 3718,
         parent: 2,
         amount: 1,
-        is: ['SturdyPickaxe', 'Pickaxe', 'Hoe']
+        is: ['Pickaxe']
       })
     );
     return options(synced(mind), terrainWith(), new Set()).filter((o) => String(o.id ?? '').startsWith('harvest '))

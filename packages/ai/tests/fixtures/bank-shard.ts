@@ -6,6 +6,7 @@ import { WorldView } from '@gemwright/network/world';
 
 import {
   characterStatus,
+  hoverName,
   itemInContainer,
   loginConfirm,
   mobileIncoming,
@@ -31,7 +32,13 @@ export function bankShard() {
     world.apply(itemInContainer(item.serial, item.graphic, item.amount, item.parent));
     const entity = world.entities.get(item.serial);
     if (entity)
-      world.put({ ...entity, properties: [{ cliloc: 1072789, arguments: String(item.amount * unit(item)) }] });
+      world.put({
+        ...entity,
+        properties: [
+          { cliloc: hoverName(item.graphic)[0], arguments: hoverName(item.graphic)[1] },
+          { cliloc: 1072789, arguments: String(item.amount * unit(item)) }
+        ]
+      });
   };
   const status = () =>
     world.apply(

@@ -1,6 +1,6 @@
 import { GARGOYLE_BODIES } from '@gemwright/common/game/bodies';
 import { isDeathRobe } from '@gemwright/common/game/items';
-import { classesShowing, creatures, doorGraphics, npcTypes, skillOf } from '@gemwright/common/game/rules';
+import { npcTypes, skillOf } from '@gemwright/common/game/rules';
 import { skillId } from '@gemwright/common/game/skills';
 import { CommandRejected } from '@gemwright/network/errors';
 import { Layer } from '@gemwright/network/layers';
@@ -11,8 +11,9 @@ import type { PlayerSession } from '@gemwright/network/session';
 import { BANKER_SPEECH_RANGE, reportedBankGold } from './bank-rules';
 import { bankCount, descendants, seeBank } from './bank-space';
 import { CareHands } from './care-hands';
+import { mayBeDoor } from './doors';
 import type { Encounter } from './encounter';
-import { facts, passedBy, trades, WEAR_REASONS } from './knowledge';
+import { facts, identify, isKind, passedBy, trades, WEAR_REASONS } from './knowledge';
 import { takeMoongate } from './moongate';
 import { bodyOnScreen, type Locomotion, motion } from './motion';
 import { observedTerrain } from './observed-terrain';
@@ -22,6 +23,7 @@ import { screenOf } from './perceive';
 import type { Reach } from './reach';
 import { directionTo, type Terrain } from './terrain';
 import { TrainingHands } from './training-hands';
+import { nearer } from './way';
 
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -31,7 +33,6 @@ const busy = 500119;
 const reach = 2;
 // Farther than this a walk follows the way it knows; nearer, a route search alone.
 const FAR = 48;
-const doors: ReadonlySet<number> = new Set(doorGraphics.flat());
 
 // Its hands: each step as the client does it, and only what the client could do then (the
 // arbiter is the client's own physics). A step that the world refuses ends what it was doing:
@@ -64,9 +65,7 @@ const untamed: ReadonlySet<number> = new Set([
 const notInterested = 'You have nothing I would be interested in.';
 
 const vendorTypes: ReadonlySet<string> = new Set(npcTypes);
-// Every body a ridden creature wears, and what the shard says to a rider it is not theirs to ride
-// (ServUO BaseMount.OnDoubleClick).
-const mountBodies = new Set(creatures.filter((c) => c.mount).flatMap((c) => c.bodies));
+// What the shard says to a rider it is not theirs to ride (ServUO BaseMount.OnDoubleClick).
 const notYours = 501264;
 const wildMount = 501263;
 
@@ -166,6 +165,16 @@ export class Hands {
           this.session.replyGump(gump.serial, gump.id, 0, []);
         return false;
       }
+      case 'loot': {
+        // A corpse it walked to: gone is gone; looted, it is remembered emptied.
+        if (!this.world.entities.has(step.serial)) {
+          this.notice?.('care', { action: 'looted', serial: step.serial });
+          return false;
+        }
+        const took = await this.loot(step.serial, () => true);
+        if (took) this.notice?.('care', { action: 'looted', serial: step.serial });
+        return took;
+      }
       case 'inspect':
         if (!(await this.until(() => this.world.entities.has(step.serial), 3000))) return false;
         await this.session.inspectProperties(step.serial);
@@ -213,7 +222,13 @@ export class Hands {
         if (!(await this.bankerInHearing())) return false;
         this.session.say(step.text);
         if (!(await this.until(() => this.bankOpen(), 3000))) return false;
-        return seeBank(this.session, going);
+        if (!(await seeBank(this.session, going))) return false;
+        {
+          const items = this.toBank?.() ?? [];
+          this.banked = new Set();
+          if (items.length && (await this.deposit(items, going))) this.banked = new Set(items);
+        }
+        return true;
       case 'deposit':
         return this.deposit(step.items, going, step.amounts);
       case 'withdraw':
@@ -246,6 +261,14 @@ export class Hands {
 
   // What it knows of the way to far places (reach.ts), once the land is known.
   reach?: Reach;
+  // The rune it would recall by on the way there (magic-travel.ts, set by intent.ts).
+  recall?: (here: { x: number; y: number }, goal: { x: number; y: number }) => number | undefined;
+  // The way it chooses among those there (way.ts, set by intent.ts); without one, the shortest.
+  way?: (
+    from: Parameters<Reach['route']>[0],
+    to: { x: number; y: number; z: number },
+    seed: number
+  ) => ReturnType<Reach['route']>;
   canReach?: (goal: { x: number; y: number; z?: number }) => boolean;
   notice?: (kind: string, data: object) => void;
   // A walk that did not get there: closed by the land, or only by the creatures about (`hemmed`).
@@ -257,6 +280,9 @@ export class Hands {
   // Told when a thing of its own it reached for is not there: in its pack (or worn), or in its bank
   // box with the box open.
   missing?: (serial: number, where: 'pack' | 'bank') => void;
+  // What goes to the bank: put in whenever its box opens, whatever the plan that opened it.
+  toBank?: () => number[];
+  private banked = new Set<number>();
   // The walk under way was stopped by the creatures about rather than by the land.
   private hemmed = false;
 
@@ -282,14 +308,40 @@ export class Hands {
   }
 
   private async follow(
-    goal: { x: number; y: number; z?: number; range: number; running?: boolean; flying?: boolean },
+    goal: {
+      x: number;
+      y: number;
+      z?: number;
+      range: number;
+      running?: boolean;
+      flying?: boolean;
+      any?: readonly { x: number; y: number }[];
+    },
     going: () => boolean | Promise<boolean>
-  ) {
+  ): Promise<boolean> {
     let here = this.world.position;
     if (!this.reach || !here || away(here, goal) <= FAR) return this.stepTo(goal, going);
+    // By Recall to a rune it marked about there, when that is quicker than the walk (magic-travel.ts).
+    const rune = this.recall?.(here, goal);
+    if (rune !== undefined) {
+      const before = here;
+      await this.do({ verb: 'practice', skill: 'Magery', spell: 32, serial: rune, delay: 4000 }, going);
+      here = this.world.position;
+      if (!here) return false;
+      if (away(here, before) > FAR && away(here, goal) <= FAR) return this.stepTo(goal, going);
+    }
     // At the height it is going to when that is known (a spawner's), else at its own.
     const plan = (at: NonNullable<typeof here>) =>
-      this.reach?.route(at, { x: goal.x, y: goal.y, z: goal.z ?? at.z }, routeSeed(goal));
+      this.way?.(
+        at,
+        { x: goal.x, y: goal.y, z: goal.z ?? at.z },
+        routeSeed(goal, Date.now(), this.world.serial ?? 0)
+      ) ??
+      this.reach?.route(
+        at,
+        { x: goal.x, y: goal.y, z: goal.z ?? at.z },
+        routeSeed(goal, Date.now(), this.world.serial ?? 0)
+      );
     let route = plan(here);
     // No way at all from where it believes it stands: a step's answer carries no height, so that may
     // be its own guess; it asks the shard where it is before giving up on the way.
@@ -305,6 +357,8 @@ export class Hands {
         // Put somewhere else by the gate: where exactly, as the shard has it.
         await this.session.resyncPosition();
         last = this.world.position ?? leg;
+        const other = nearer(goal, last, FAR);
+        if (other) return this.follow(other, going);
         continue;
       }
       if (leg.kind === 'teleport') {
@@ -315,6 +369,8 @@ export class Hands {
         if (!sent() && !(await this.until(sent, 3000))) return false;
         await this.session.resyncPosition();
         last = this.world.position ?? leg;
+        const other = nearer(goal, last, FAR);
+        if (other) return this.follow(other, going);
         continue;
       }
       const final = i === route.legs.length - 1;
@@ -440,10 +496,11 @@ export class Hands {
     if (!pack || !layer) return false;
     const freeing = layer === Layer.TwoHanded ? [Layer.OneHanded, Layer.TwoHanded] : [layer];
     // A one-handed weapon needs the other hand free of a two-handed one (a shield may stay).
-    const twoHandedWeapon = (held: { graphic: number; layer?: number }) =>
+    const twoHandedWeapon = (held: { kind: string; graphic: number; layer?: number }) =>
       layer === Layer.OneHanded &&
       held.layer === Layer.TwoHanded &&
-      classesShowing(held.graphic).some((type) => skillOf(type) !== undefined);
+      held.kind === 'item' &&
+      identify(held as Parameters<typeof identify>[0]).every((type) => skillOf(type) !== undefined);
     for (const held of [...world.entities.values()])
       if (
         held.parent === world.serial &&
@@ -495,7 +552,7 @@ export class Hands {
             .filter(
               (e) =>
                 e.kind === 'mobile' &&
-                mountBodies.has(e.graphic) &&
+                isKind(identify(e as Parameters<typeof identify>[0]).join('/'), 'BaseMount') &&
                 !this.notMine.has(e.serial) &&
                 e.position &&
                 away(here, e.position) <= 12
@@ -536,7 +593,7 @@ export class Hands {
   // A closed door on the tile it was refused: opened, and the step tried again.
   private async throughDoor(next: { x: number; y: number }, direction: number, running: boolean) {
     const door = [...this.world.entities.values()].find(
-      (e) => e.kind === 'item' && doors.has(e.graphic) && e.position?.x === next.x && e.position.y === next.y
+      (e) => e.kind === 'item' && mayBeDoor(e, this.terrain) && e.position?.x === next.x && e.position.y === next.y
     );
     if (!door) return false;
     this.session.use(door.serial);
@@ -721,6 +778,19 @@ export class Hands {
             swing.target === this.world.serial && swing.at >= started && this.world.entities.has(attacker)
         );
       if (safe()) await this.loot(corpse, safe);
+      else {
+        // Still struck: the kill is left for now, and gone back to (looting.ts).
+        const at = this.world.entities.get(corpse)?.position ?? this.world.position;
+        if (at)
+          this.notice?.('care', {
+            action: 'corpse-skipped',
+            serial: corpse,
+            x: at.x,
+            y: at.y,
+            map: this.world.map ?? 1,
+            name: `Corpse of ${this.call(serial)?.split('/')[0] ?? 'a kill'}`
+          });
+      }
     }
     return true;
   }
@@ -734,8 +804,16 @@ export class Hands {
     const pack = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === Layer.Backpack);
     if (!at || !pack || !going() || (world.status && world.status.weight >= world.status.maxWeight)) return false;
     if (!(await this.walk({ ...at, range: reach }, going))) return false;
-    if (!(await this.use(serial, () => [...world.entities.values()].some((e) => e.parent === serial), going)))
+    const heard = world.heard;
+    const opened = await this.use(serial, () => [...world.entities.values()].some((e) => e.parent === serial), going);
+    // The shard answers whether it may loot here (ServUO Corpse.Open, CheckLoot): not its to loot, or
+    // only as a criminal. Either way it takes nothing, and never tries that corpse again.
+    const answer = world.journalSince?.(heard)?.find((e) => [1005035, 1005036, 1010049].includes(e.cliloc ?? 0));
+    if (answer) {
+      this.notice?.('care', { action: 'loot-forbidden', serial, reason: answer.cliloc });
       return false;
+    }
+    if (!opened) return false;
     const inside = [...world.entities.values()]
       .filter((e) => e.parent === serial && !isDeathRobe(e) && this.worth(e.serial) > 0)
       .sort(
@@ -801,9 +879,17 @@ export class Hands {
       const listed = world.received.get(Opcode.vendorBuyList) ?? 0;
       this.session.selectContext(vendor.serial, entry.index);
       if (!(await this.until(() => (world.received.get(Opcode.vendorBuyList) ?? 0) > listed, 2500))) continue;
-      const offer = [...world.buyOffers.values()]
+      const looking = [...world.buyOffers.values()]
         .flat()
-        .filter((o) => world.entities.get(o.serial)?.graphic === step.graphic)
+        .filter((o) => world.entities.get(o.serial)?.graphic === step.graphic);
+      // What looks alike is told apart by its hover, as a player hovers over the list.
+      if (step.item && this.session.inspectProperties)
+        for (const o of looking) await this.session.inspectProperties(o.serial);
+      const offer = looking
+        .filter((o) => {
+          const item = world.entities.get(o.serial);
+          return !step.item || (item?.kind === 'item' && isKind(identify(item).join('/'), step.item));
+        })
         .sort((a, b) => a.price - b.price)[0];
       if (!offer || (step.training && offer.price > step.price)) continue;
       const amount = Math.min(
@@ -931,6 +1017,7 @@ export class Hands {
     for (const serial of items) {
       const bank = box();
       if (!(await going()) || !bank) return false;
+      if (this.banked.has(serial)) continue;
       if (!world.entities.has(serial)) return this.gone(serial, 'pack');
       const item = world.entities.get(serial);
       if (!item || isDeathRobe(item)) return false;

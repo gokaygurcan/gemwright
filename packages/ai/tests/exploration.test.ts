@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 
 import type { PlayerSession } from '@gemwright/network/session';
 
@@ -120,10 +120,12 @@ const harvestIds = (list: Recorded[]) =>
 // for something to fight (it has a pickaxe; the shard's word of a zombie camp is not its business).
 test('it works out the town seam, then goes looking and works the rock it finds, never hunting', async () => {
   const miner = resident(minerTraits, ['Mining'], { Mining: 80, Wrestling: 75, Swords: 75, Tactics: 75 });
+  // Where it looks first is its own chance (variety.test.ts); here it looks the way the rock lies.
+  const chance = spyOn(Math, 'random').mockReturnValue(0);
   const list = await play(miner, (current) => {
     const far = harvestIds(current).filter((id) => id.includes(`${FAR_MINE.x},${FAR_MINE.y}`));
     return far.length >= 2;
-  });
+  }).finally(() => chance.mockRestore());
 
   // It worked the familiar seam first, while it gave.
   expect(harvestIds(list).filter((id) => id.includes(`${TOWN_MINE.x},${TOWN_MINE.y}`)).length).toBeGreaterThanOrEqual(

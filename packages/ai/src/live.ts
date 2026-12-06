@@ -3,21 +3,24 @@ import { Layer } from '@gemwright/network/layers';
 import type { PlayerSession } from '@gemwright/network/session';
 
 import { journey } from './atlas';
-import { byWay } from './banking';
+import { byWay, depositing } from './banking';
 import { shedding } from './burden';
 import { dress, shed } from './dress';
 import { type Answer, Encounter } from './encounter';
 import { keepStatLocks } from './growth';
 import { Hands } from './hands';
-import { hover } from './hover';
+import { hover, lookOver } from './hover';
+import { Intent, wayHands } from './intent';
 import { logger } from './log';
 import { LoopBreaker, planBudget, progressed } from './loop-breaker';
 import type { Mind } from './mind';
+import { vendorBuysAny, workPlaces } from './motivation';
 import { describe, Narrator } from './narrate';
 import { screenOf } from './perceive';
 import { advance, digest, liveChoices, type Places, stance } from './planning';
 import { reachOver } from './reach';
 import { rebirth, type Shrine } from './rebirth';
+import { recipeOf, stillValid } from './recipes';
 import { shower } from './show';
 import type { Terrain } from './terrain';
 import { tuning } from './tuning';
@@ -83,6 +86,7 @@ export async function live(
   if (reach) {
     mind.steps = reach.steps;
     hands.reach = reach;
+    wayHands(mind, hands, reach, () => screen.position?.z ?? 0, record);
   }
   hands.missing = (serial, where) => {
     const data = { serial, where };
@@ -97,11 +101,13 @@ export async function live(
   // The plan it last broke off for something better: not taken back while that something lasts, so
   // two plans cannot trade places back and forth.
   let left: string | undefined;
+  const intent = new Intent(mind, record);
   const breaker = new LoopBreaker();
   // Times in a row it moved on for want of anything worth doing.
   let wanting = 0;
   const visited = new Map<string, number>();
   let searches = 0;
+  let smelting = new Set<number>();
   let progress = mind.progress;
   const cancelled = () => stopping() || session.phase !== 'ready' || narrator.listen();
   // A weighing, traced so it can be simulated again (simulate.ts): where in its history it began,
@@ -147,24 +153,19 @@ export async function live(
     record('loop-broken', { reason, position: here });
     logger('mind').info(`[mind] changing course: ${reason}`);
     narrator.tell('looking for different work');
-    const distance = (point: { x: number; y: number }) =>
-      Math.max(Math.abs(point.x - here.x), Math.abs(point.y - here.y));
-    const destinations = [
-      ...places.bankers,
-      ...places.vendors,
-      ...[
-        [24, 0],
-        [0, 24],
-        [-24, 0],
-        [0, -24],
-        [24, 24],
-        [-24, -24]
-      ].map(([x, y]) => ({ x: here.x + (x ?? 0), y: here.y + (y ?? 0) }))
-    ]
-      .filter((point) => point.x >= 0 && point.y >= 0 && distance(point) > 18 && mind.allowed(point))
-      .sort(
-        (a, b) => (visited.get(`${a.x},${a.y}`) ?? 0) - (visited.get(`${b.x},${b.y}`) ?? 0) || distance(a) - distance(b)
-      );
+    const destinations = workPlaces(
+      here,
+      places,
+      (point) => mind.allowed(point),
+      visited,
+      Math.random,
+      mind.temper.curiosity,
+      (vendor) =>
+        vendorBuysAny(
+          vendor,
+          [...mind.belongings()].filter(([serial]) => mind.carrying(serial)).map(([, item]) => item.name)
+        )
+    );
     const seen = new Set<string>();
     for (const destination of destinations) {
       const key = `${destination.x},${destination.y}`;
@@ -213,7 +214,8 @@ export async function live(
     (serial) => hands.missing?.(serial, 'pack'),
     (doing) => narrator.tell(doing)
   );
-  if (backpack) {
+  // Dead, it looks in no bags: getting itself resurrected is the only thing it does (rebirth below).
+  if (backpack && !GHOST_BODIES.has(screen.entities.get(screen.serial ?? -1)?.graphic ?? 0)) {
     narrator.tell('looking in my backpack');
     session.use(backpack.serial);
     await Bun.sleep(1000);
@@ -235,6 +237,7 @@ export async function live(
         )?.serial;
     }
   }
+  await lookOver(session, mind, stopping);
   // While its hands are at a plan, nothing else touches the world through them.
   let busy = false;
   void hover(session, mind, stopping, hovered, () => busy);
@@ -262,8 +265,9 @@ export async function live(
       await Bun.sleep(1000);
       continue;
     }
+    // Dead, the only thing it does is get itself resurrected, the fastest way: the nearest healer,
+    // wandering healer, shrine or ankh by the way there (rebirth.ts). Nothing else at all.
     if (GHOST_BODIES.has(screen.entities.get(screen.serial ?? -1)?.graphic ?? 0)) {
-      if (mind.care.needsHelp() && (await hands.do({ verb: 'help' }, () => !cancelled()).catch(() => false))) continue;
       narrator.tell('dead; looking for a healer or an ankh');
       const unanswered = await rebirth(
         session,
@@ -342,8 +346,11 @@ export async function live(
       breaker.finish('dressing', true, false);
       continue;
     }
+    const reuse = intent.turn(encounter);
     const trigger = mind.changedBy;
-    const { valued, ms, own, trace } = await think();
+    const { valued, ms, own, trace } = reuse
+      ? { valued: [reuse.best], ms: 0, own: '', trace: undefined }
+      : await think();
     if (ms >= SLOW_DECISION_MS)
       logger('mind').info(`[mind] slow decision: ${ms} ms (${own}) after ${trigger || 'start'}`);
     if (!valued) {
@@ -353,35 +360,45 @@ export async function live(
     searches = 0;
     // Right after a loop, a random other thing, however it rates: what rated best is what looped.
     const random = breaker.looping;
-    const best = breaker.pick(valued);
+    const best = reuse ? reuse.best : breaker.pick(valued, Date.now(), Math.random, mind.temper.curiosity);
+    // Whenever its box opens, what goes to the bank goes in: all but what this plan works with and
+    // the ore it means to smelt (options.ts).
+    if (!reuse) smelting = new Set(valued.filter((o) => o.id?.startsWith('smelt ')).flatMap((o) => o.consumes ?? []));
+    const holding = new Set([...smelting, ...(best?.consumes ?? [])]);
+    hands.toBank = () => depositing(mind, places.bankers, terrain, 0, holding)[0]?.consumes ?? [];
     // Moved on three times over for want of work, it does the best it has rather than move again.
-    const changing = !best || (!random && !best.urgent && best.rate <= tuning.changeCourseBelow && wanting < 3);
+    const pursued = intent.pursued(valued, best, !!reuse);
+    const changing =
+      !best || (!random && !best.urgent && !pursued && best.rate <= tuning.changeCourseBelow && wanting < 3);
     const doing = changing ? 'change course' : best.key;
-    record('considered', {
-      ms,
-      trigger,
-      trace,
-      doing,
-      choice: doing,
-      agrees: true,
-      id: best?.id,
-      steps: best?.steps,
-      value: best?.value,
-      rate: best?.rate,
-      seconds: best?.seconds,
-      urgent: best?.urgent ?? false,
-      funding: best?.funding,
-      guarded: mind.guarded,
-      traits: { ...mind.temper },
-      options: valued.slice(0, 5).map(({ id, key, value, rate, seconds }) => ({
-        id,
-        key,
-        value,
-        rate,
-        seconds,
-        blocked: !breaker.allows(id)
-      }))
-    });
+    if (reuse) record('repeated', { id: reuse.best.id, key: reuse.best.key, recipe: recipeOf(reuse.best.key) });
+    else
+      record('considered', {
+        ms,
+        trigger,
+        trace,
+        doing,
+        choice: doing,
+        recipe: best && recipeOf(best.key),
+        agrees: true,
+        id: best?.id,
+        steps: best?.steps,
+        value: best?.value,
+        rate: best?.rate,
+        seconds: best?.seconds,
+        urgent: best?.urgent ?? false,
+        funding: best?.funding,
+        guarded: mind.guarded,
+        traits: { ...mind.temper },
+        options: valued.slice(0, 5).map(({ id, key, value, rate, seconds }) => ({
+          id,
+          key,
+          value,
+          rate,
+          seconds,
+          blocked: !breaker.allows(id)
+        }))
+      });
     if (changing || !best) {
       // Over its limit: the least it can put down to move freely again.
       const shed = shedding(mind);
@@ -409,6 +426,7 @@ export async function live(
         continue;
       }
       wanting++;
+      intent.idle();
       await relocate('No worthwhile unblocked work at the current location');
       continue;
     }
@@ -420,6 +438,11 @@ export async function live(
         ? journey(best.steps, { ...at, map: screen.map }, mind.here, (p) => atlas.at(p), reach)
         : undefined;
     if (bound) record('bound', { id: best.id, ...bound });
+    if (!intent.setOut(best, at, reach)) {
+      narrator.why = `${describe(best.key, best.steps)}: the way there leaves where it is kept`;
+      breaker.ended(best.id, { completed: false, productive: false, interrupted: false }, Date.now());
+      continue;
+    }
     narrator.tell(bound ? `${describe(best.key, best.steps)} (${bound.to})` : describe(best.key, best.steps));
     // Keeping at it, unless something else is worth more by more than its patience holds it.
     await hands
@@ -432,6 +455,7 @@ export async function live(
     let interrupted = false;
     let interruption: object | undefined;
     let checkedNoticed = mind.noticed;
+    let checkedDisrupted = mind.disrupted;
     let reconsidering = false;
     // Weighed again while it keeps moving, as a player thinks on the way: the step never waits for
     // it, and a better choice stops the plan at the next step.
@@ -485,7 +509,25 @@ export async function live(
       }
       if (interrupted) return false;
       if (best.urgent) return best.steps[0]?.verb === 'escape' || !encounter.needsEscape();
-      if (checkedNoticed !== mind.noticed && !reconsidering) void reconsider();
+      if (intent.spent(best, started)) {
+        interrupted = true;
+        interruption = { reason: 'excursion spent' };
+        return false;
+      }
+      if (checkedNoticed !== mind.noticed && !reconsidering) {
+        // Only its own pack moved (recipes.ts layerOf): the plan's still-valid check, not a full weighing.
+        if (mind.disrupted === checkedDisrupted) {
+          checkedNoticed = mind.noticed;
+          if (!stillValid(mind, best)) {
+            interrupted = true;
+            interruption = { reason: 'recipe stopped' };
+            return false;
+          }
+        } else {
+          checkedDisrupted = mind.disrupted;
+          void reconsider();
+        }
+      }
       return true;
     };
     const heard = screen.heard;
@@ -559,6 +601,13 @@ export async function live(
       interruption,
       refusal,
       seconds: (Date.now() - started) / 1000
+    });
+    intent.ended(best, {
+      started,
+      whole: done === best.steps.length && !interrupted,
+      advanced,
+      looped,
+      until: reuse?.until
     });
   }
 }

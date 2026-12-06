@@ -85,6 +85,10 @@ export class Ventures {
     }
   }
 
+  // Counts what it has learned of the places (a spawner left, a work spot found): journeys priced
+  // before are priced again after (mind.ts).
+  revision = 0;
+
   walk(at: number, where: Where | undefined) {
     this.last = where ? { at, where } : undefined;
     if (where?.map !== 1) return this.leave(at);
@@ -119,6 +123,7 @@ export class Ventures {
   }
 
   private left(spot: Spot, at: number) {
+    this.revision++;
     for (const kept of Object.values(spot.kept)) {
       kept.visits++;
       if (kept.found) kept.finds++;
@@ -137,7 +142,10 @@ export class Ventures {
   // Only what can be done there again: its own tool on the world's tiles, which stay where they are.
   // A thing it took or a creature it killed is not there to return to.
   remember(key: string, where: Where | undefined) {
-    if (where && / > target (tile\d+|land\d*)$/.test(key) && key.split(' ')[1] === 'my') this.done.set(key, where);
+    if (where && / > target (tile\d+|land\d*)$/.test(key) && key.split(' ')[1] === 'my') {
+      if (!this.done.has(key)) this.revision++;
+      this.done.set(key, where);
+    }
   }
 
   // Each venture reachable in Trammel: what to do, where, how many seconds the walk takes, and the
@@ -191,7 +199,9 @@ export class Ventures {
           walk,
           chance: trusted * filled,
           // As many of its kind as the shard keeps there when it is full.
-          kills: Math.max(1, place.max * share)
+          kills: Math.max(1, place.max * share),
+          // Everything the place keeps, by its share: what else is there when it arrives.
+          around: place.share
         };
       }
   }

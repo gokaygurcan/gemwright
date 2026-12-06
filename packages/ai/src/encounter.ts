@@ -1,5 +1,5 @@
 import { GHOST_BODIES } from '@gemwright/common/game/bodies';
-import { creatures } from '@gemwright/common/game/rules';
+import { creatures, isA } from '@gemwright/common/game/rules';
 import { Layer } from '@gemwright/network/layers';
 import { hostileNotoriety } from '@gemwright/network/opcodes';
 import type { PlayerSession } from '@gemwright/network/session';
@@ -58,6 +58,19 @@ export class TapedEncounter {
 }
 
 // The same encounter admission for choosing a target, approaching it and continuing a fight.
+// Where it runs to: a guard or a healer in view, or a guarded town's bank, whichever is nearest
+// (v1 aid.ts shelterNearHelper): the guards end a fight, a healer brings it back.
+export function havenOf(
+  here: { x: number; y: number },
+  banks: readonly { x: number; y: number }[],
+  about: readonly { name: string; position: { x: number; y: number } }[]
+) {
+  const helpers = about
+    .filter(({ name }) => name.split('/').some((type) => isA(type, 'BaseGuard') || isA(type, 'BaseHealer')))
+    .map(({ position }) => ({ x: position.x, y: position.y }));
+  return [...helpers, ...banks].sort((a, b) => away(here, a) - away(here, b))[0];
+}
+
 export class Encounter {
   private revision = -1;
   private readonly admitted = new Map<number, boolean>();
@@ -234,7 +247,11 @@ export class Encounter {
         (f) => creatures.find((c) => this.mind.call(f.serial)?.split('/').includes(c.type))?.speed ?? 0.2
       )
     );
-    const haven = [...this.havens].sort((a, b) => away(here, a) - away(here, b))[0];
+    const haven = havenOf(
+      here,
+      this.havens,
+      this.seen().flatMap((e) => (e.position ? [{ name: this.mind.call(e.serial) ?? '', position: e.position }] : []))
+    );
     // Outrunning them, only the first steps are taken under their blows.
     const exposed = theirs > own ? 3 : haven ? away(here, haven) * own : Number.POSITIVE_INFINITY;
     const running = fight.total * exposed;

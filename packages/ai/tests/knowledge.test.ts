@@ -127,3 +127,16 @@ test('a person is known by the trade their title names', () => {
   // Not only townspeople: a brigand is a brigand by its title too, there to be fought.
   expect(person('the brigand')).toContain('Brigand');
 });
+
+// Callum Thorne's book stayed "GrandGrimoire/Spellbook/Runebook" after he hovered it: what a thing
+// is, among those that look alike, is what its hover names it (Item.AddNameProperty).
+test('a hovered item is what its hover names it, not every type sharing its look', () => {
+  const book = (cliloc: number, args = '') =>
+    identify({ kind: 'item', graphic: 3834, properties: [{ cliloc, arguments: args }] });
+  const unhovered = identify({ kind: 'item', graphic: 3834 });
+  expect(unhovered).toContain('Spellbook');
+  expect(unhovered.length).toBeGreaterThan(1);
+  expect(book(1023834)).toEqual(['Spellbook']);
+  expect(book(1060801)).toEqual(['GrandGrimoire']);
+  expect(book(1041267)).toEqual(['Runebook']);
+});

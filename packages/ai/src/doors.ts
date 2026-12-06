@@ -1,7 +1,8 @@
-import { doorGraphics, graphicsOf, kindsOf } from '@gemwright/common/game/rules';
+import { doorGraphics } from '@gemwright/common/game/rules';
 import type { PlayerSession } from '@gemwright/network/session';
 import type { Entity } from '@gemwright/network/world-types';
 
+import { identify, mayBe } from './knowledge';
 import type { Point, Terrain } from './terrain';
 
 const pairs = new Map<number, 'closed' | 'open'>();
@@ -10,11 +11,20 @@ for (const [closed, open] of doorGraphics) {
   if (open !== closed) pairs.set(open, 'open');
 }
 
-// Secret walls that slide aside (ServUO BaseSliding), by their closed graphic.
-const slidingWalls = new Set(kindsOf('BaseSliding').flatMap((type) => graphicsOf(type).slice(0, 1)));
-
 export function isDoor(graphic: number, terrain: Pick<Terrain, 'tile'>): boolean {
   return pairs.has(graphic) || !!(terrain.tile(graphic, true).flags & 0x20000000);
+}
+
+// Whether a thing in the world may be a door: a door type its look and hover allow (identify), or a
+// look the client marks a door. One that looks like a wall is told only by trying it.
+export function mayBeDoor(entity: Entity, terrain?: Pick<Terrain, 'tile'>) {
+  if (entity.kind !== 'item') return false;
+  const types = identify(entity as Parameters<typeof identify>[0]);
+  return (
+    mayBe(types, 'BaseDoor') ||
+    mayBe(types, 'BaseSliding') ||
+    !!(terrain && terrain.tile(entity.graphic, true).flags & 0x20000000)
+  );
 }
 
 export const isOpenDoor = (graphic: number) => pairs.get(graphic) === 'open';
@@ -38,7 +48,7 @@ export function createDoorOpener(
   const attempts = new Map<number, { at: number; count: number }>();
   return async (from: Point, to: Point): Promise<{ blocked: boolean; locked: boolean }> => {
     const doors = [...session.world.entities.values()].filter(
-      (entity) => entity.kind === 'item' && overlaps(entity, from, to) && isDoor(entity.graphic, terrain)
+      (entity) => overlaps(entity, from, to) && mayBeDoor(entity, terrain)
     );
     let blocked = false;
     let locked = false;
@@ -89,7 +99,7 @@ export function createDoorOpener(
         blocked = true;
         locked = true;
         log(`Door ${door.serial} refused access (${refused.cliloc}); avoiding this step`);
-      } else if (slidingWalls.has(graphic)) {
+      } else if (mayBe(identify(door as Parameters<typeof identify>[0]), 'BaseSliding')) {
         // BaseSliding changes art immediately, then lowers the wall after 1.6 seconds.
         const until = Date.now() + 1800;
         while (
@@ -119,7 +129,7 @@ export async function openNearbyDoors(
       !at ||
       Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y)) > 1 ||
       Math.abs(at.z - from.z) >= 16 ||
-      !isDoor(door.graphic, terrain) ||
+      !mayBeDoor(door, terrain) ||
       pairs.get(door.graphic) === 'open'
     )
       continue;

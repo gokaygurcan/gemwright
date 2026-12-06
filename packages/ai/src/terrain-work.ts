@@ -1,6 +1,9 @@
 import type { Point, WorkTile } from './terrain';
 
 const bucketSize = 64;
+// Tiledata flags (terrain.ts sight).
+const IMPASSABLE = 0x40;
+const SURFACE = 0x200;
 
 type Tiles = { land: number[]; statics: number[] };
 type Node = { x: number; y: number; size: number; children?: Node[]; points?: Float64Array };
@@ -19,7 +22,9 @@ export class WorkIndex {
   constructor(
     private readonly map: Buffer,
     private readonly index: Buffer,
-    private readonly statics: Buffer
+    private readonly statics: Buffer,
+    // A static tile's tiledata flags (terrain.ts).
+    private readonly flags: (id: number) => number = () => 0
   ) {}
 
   // `keep`: indexed for later lookups; a listing taken once (area-work.ts) leaves nothing behind.
@@ -47,16 +52,26 @@ export class WorkIndex {
     for (let block = 0; block < this.map.length / 196; block++) {
       const bx = Math.floor(block / 512) * 8;
       const by = (block % 512) * 8;
-      if (land.size)
+      const listed = block * 12 + 8 <= this.index.length;
+      const start = listed ? this.index.readInt32LE(block * 12) : -1;
+      const length = listed ? this.index.readInt32LE(block * 12 + 4) : 0;
+      if (land.size) {
+        // Ground under a floor or anything solid (a building) is out of reach: not work.
+        const roof = new Map<number, number>();
+        if (start >= 0)
+          for (let offset = start; offset < start + length; offset += 7)
+            if (this.flags(this.statics.readUInt16LE(offset)) & (SURFACE | IMPASSABLE)) {
+              const cell = this.statics.readUInt8(offset + 2) + this.statics.readUInt8(offset + 3) * 8;
+              roof.set(cell, Math.max(roof.get(cell) ?? -128, this.statics.readInt8(offset + 4)));
+            }
         for (let cell = 0; cell < 64; cell++) {
           const offset = block * 196 + 4 + cell * 3;
           const id = this.map.readUInt16LE(offset);
-          if (land.has(id)) add(id, bx + (cell % 8), by + Math.floor(cell / 8), this.map.readInt8(offset + 2));
+          const z = this.map.readInt8(offset + 2);
+          if (land.has(id) && (roof.get(cell) ?? -128) <= z) add(id, bx + (cell % 8), by + Math.floor(cell / 8), z);
         }
-      if (!statics.size || block * 12 + 8 > this.index.length) continue;
-      const start = this.index.readInt32LE(block * 12);
-      const length = this.index.readInt32LE(block * 12 + 4);
-      if (start < 0 || length <= 0) continue;
+      }
+      if (!statics.size || start < 0 || length <= 0) continue;
       for (let offset = start; offset < start + length; offset += 7) {
         const id = this.statics.readUInt16LE(offset);
         if (statics.has(id))

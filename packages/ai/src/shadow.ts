@@ -9,7 +9,7 @@ import { prepareAreaWork } from './area-work';
 import { Atlas } from './atlas';
 import { isAnkh } from './decoration';
 import type { History, HistoryEvent, Wake } from './history';
-import { harvestKinds, isForge } from './knowledge';
+import { harvestKinds } from './knowledge';
 import { live } from './live';
 import { Mind } from './mind';
 import { registerMind } from './mind-sizes';
@@ -30,6 +30,12 @@ const shardWorld = (history: string) => {
   return worlds.get(directory);
 };
 
+// The looks a forge hovers as (their tiledata name), from the client files beside the history.
+const forgeLooks = (history: string): ReadonlySet<number> => {
+  const assets = join(dirname(history), 'assets');
+  return existsSync(assets) ? Terrain.shared(assets, 1).named('forge') : new Set();
+};
+
 // The map of a shard's world, built once its walk graph is known (serve.ts loads it at start).
 const atlases = new Map<string, Atlas>();
 const atlasOf = (history: string) => {
@@ -39,7 +45,10 @@ const atlasOf = (history: string) => {
   const directory = join(dirname(history), 'world');
   const known = atlases.get(directory);
   if (known) return known;
-  const atlas = new Atlas(world.named, world.spawners, world.decoration, world.teleporters, graph);
+  const forges = forgeLooks(history);
+  const atlas = new Atlas(world.named, world.spawners, world.decoration, world.teleporters, graph, (g) =>
+    forges.has(g)
+  );
   atlas.useRoads(PathPool.roads());
   // Without the walk graph yet, only its regions: built again once the graph is known.
   if (graph) atlases.set(directory, atlas);
@@ -129,7 +138,7 @@ export function placesOf(history: History, mind: Mind) {
     ],
     bankers: placed('banker'),
     forges: (world?.decoration ?? [])
-      .filter((p) => isForge(p.graphic) && mind.allowed(p))
+      .filter((p) => forgeLooks(history.path).has(p.graphic) && mind.allowed(p))
       .map((p) => ({ x: p.x, y: p.y, z: p.z, id: p.graphic })),
     // Vendors the shard places, by the kinds each spawner spawns (its type names as the wiki has them).
     vendors: (world?.spawners ?? [])

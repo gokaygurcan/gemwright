@@ -38,8 +38,15 @@ test('ventures go where something can be done again, at what a tile takes it alo
   ventures.remember('pick-up PlateChest > drop my Backpack', at(30));
   expect([...ventures.ahead(at(0), new Set(), () => true, along)]).toEqual([
     { key: 'double-click my FishingPole > target tile6042', where: at(20), walk: 4, chance: 1 },
-    { key: 'attack Mongbat', where: { x: 100, y: 0, z: 0, map: 1 }, walk: 20, chance: 1, kills: 1 },
-    { key: 'attack Mongbat', where: at(40), walk: 8, chance: 1, kills: 1 }
+    {
+      key: 'attack Mongbat',
+      where: { x: 100, y: 0, z: 0, map: 1 },
+      walk: 20,
+      chance: 1,
+      kills: 1,
+      around: { Mongbat: 1 }
+    },
+    { key: 'attack Mongbat', where: at(40), walk: 8, chance: 1, kills: 1, around: { Mongbat: 1 } }
   ]);
 });
 

@@ -13,6 +13,8 @@ import {
   characterStatus,
   containerContents,
   gump,
+  hoverName,
+  hoverOf,
   itemInContainer,
   loginConfirm,
   mobileIncoming,
@@ -76,7 +78,7 @@ export function trainingShard(skill: string) {
   const unit = (graphic: number) => (graphic === 3821 ? 0.02 : 0.1);
   const emit = (item: Item) => {
     world.apply(itemInContainer(item.serial, item.graphic, item.amount, item.parent));
-    world.apply(propertyList(item.serial, 1072789, String(unit(item.graphic) * item.amount)));
+    world.apply(propertyList(item.serial, 1072789, String(unit(item.graphic) * item.amount), hoverName(item.graphic)));
   };
   const add = (graphic: number, amount: number, parent = 2) => {
     const old = [...items.values()].find((i) => i.graphic === graphic && i.parent === parent);
@@ -195,6 +197,9 @@ export function trainingShard(skill: string) {
     inspectProperties: async (serial: number) => {
       const i = items.get(serial);
       if (i) emit(i);
+      // A vendor's stock answers with the name of what it is.
+      const offer = stock[serial - 500];
+      if (offer) world.apply(propertyList(serial, 1072789, '1', hoverOf(offer.type, offer.graphic)));
     },
     context: async () => [
       { cliloc: Actions.buy, index: 1, flags: 0 },

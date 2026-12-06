@@ -1,38 +1,42 @@
-import {
-  alchemyTools,
-  carpentryTools,
-  cookingTools,
-  fletchingTools,
-  isDeathRobe,
-  scribesPens,
-  smithTools,
-  tinkerTools,
-  tongs
-} from '@gemwright/common/game/items';
+import { isDeathRobe } from '@gemwright/common/game/items';
 import {
   anvils,
+  baseOf,
   buys,
-  classesShowing,
+  craftResources,
   creatures,
-  doorGraphics,
   fishableWater,
   harvestOf,
   harvestTiles,
   heatSources,
   isA,
+  nameShown,
   npcTypes,
   sells,
   smithingForges,
-  titled
+  titled,
+  typesLooking
 } from '@gemwright/common/game/rules';
 
 import { baselineTraits } from './perception-reference';
 import type { Spawner } from './spawns';
 
-const doors: ReadonlySet<number> = new Set(doorGraphics.flat());
-
 // What a thing on screen could be, as a player who knows the game would recognise it: the item
 // classes that look like it, or the creatures with that body and name.
+// Whether a thing is surely of a kind: every type it may still be is (its hover leaves only the one
+// it names; before it, all that look alike).
+export const isKind = (name: string | undefined, root: string) => isAnyKind(name, [root]);
+// Whether it is surely one of these kinds.
+export const isAnyKind = (name: string | undefined, kinds: readonly string[]) =>
+  !!name && name.split('/').every((type) => kinds.some((kind) => isA(type, kind)));
+// Whether a thing may be of a kind: one of the types it may still be is (a world object found where
+// that kind stands, as a moongate at a gate's place).
+export const mayBe = (types: readonly string[], kind: string) => types.some((type) => isA(type, kind));
+// Whether a mobile is a person (its look is human or elven).
+export const isPerson = (name: string | undefined) => !!name && name.split('/').includes('Person');
+// The item types a graphic shows, for what a catalog names by its look (a craft's material).
+export const typesShowing = (graphic: number) => typesLooking(graphic).filter((type) => isA(type, 'Item'));
+
 export function identify(entity: {
   kind: 'mobile' | 'item';
   graphic: number;
@@ -54,54 +58,44 @@ export function identify(entity: {
     return [...kinds, 'Person'];
   }
   if (isDeathRobe(entity)) return ['DeathRobe'];
-  if (doors.has(entity.graphic)) return ['Door'];
-  const looks = classesShowing(entity.graphic).filter((name) => isA(name, 'Item'));
-  if (entity.properties) return described(looks, entity.properties);
-  // Before its hover, its colour already tells the metal, as a player sees a valorite ingot.
-  const metal = metalHues.get(entity.hue ?? 0);
-  return metal ? ofMetal(looks, metal) : looks;
+  // A death robe's colour shows it: a robe of any other colour is not one.
+  const looks = typesShowing(entity.graphic).filter((type) => type !== 'DeathRobe');
+  if (entity.properties) return described(named(looks, entity.graphic, entity.properties), entity.properties);
+  // Before its hover, its colour already tells what it is made of, as a player sees a valorite ingot.
+  return ofResource(looks, (resource) => resource.hue === (entity.hue ?? 0));
 }
 
-// The colour each metal gives its ore and ingots (ServUO ResourceInfo, CraftResourceInfo hues).
-const metalHues = new Map([
-  [0x000, 'Iron'],
-  [0x973, 'DullCopper'],
-  [0x966, 'ShadowIron'],
-  [0x96d, 'Copper'],
-  [0x972, 'Bronze'],
-  [0x8a5, 'Gold'],
-  [0x979, 'Agapite'],
-  [0x89f, 'Verite'],
-  [0x8ab, 'Valorite']
-]);
+// Of the kinds an item could be by its look, those its hover (0xD6, what a player sees on mouse-over)
+// says it is. Among the types that look alike, those whose name is the one its hover opens with: the label
+// itself, or the label or name after an amount (1050039 "~1_NUMBER~ ~2_ITEMNAME~"). None matching,
+// the look is all it knows.
+function named(looks: string[], graphic: number, properties: readonly { cliloc: number; arguments: string }[]) {
+  const first = properties[0];
+  if (!first) return looks;
+  const parts = first.arguments.split('\t');
+  const matches = looks.filter((type) => {
+    const shown = nameShown(type, graphic);
+    return 'cliloc' in shown
+      ? first.cliloc === shown.cliloc || parts.includes(`#${shown.cliloc}`)
+      : parts.some((part) => part.toLowerCase() === shown.text.toLowerCase());
+  });
+  return matches.length ? matches : looks;
+}
 
-// The metal a resource's hover names (ServUO CraftResources: its localized name, from Valorite
-// 1053101 to Iron 1053109). Things of the standard metal name none: iron.
-const metals = new Map([
-  [1053101, 'Valorite'],
-  [1053102, 'Verite'],
-  [1053103, 'Agapite'],
-  [1053104, 'Gold'],
-  [1053105, 'Bronze'],
-  [1053106, 'Copper'],
-  [1053107, 'ShadowIron'],
-  [1053108, 'DullCopper'],
-  [1053109, 'Iron']
-]);
-
-// Of the kinds an item could be by its look, the one its hover (0xD6, what a player sees on
-// mouse-over) says it is: an ore or ingot of the metal it names, iron when it names none.
+// What it is made of, as its hover names it (ResourceInfo.cs): the resource its line names, else the
+// standard one, which adds no line (iron, plain wood and leather).
 function described(looks: string[], properties: readonly { cliloc: number }[]) {
-  if (!looks.some((name) => isA(name, 'BaseOre') || isA(name, 'BaseIngot'))) return looks;
-  return ofMetal(looks, properties.map((p) => metals.get(p.cliloc)).find((m) => m !== undefined) ?? 'Iron');
+  const named = ofResource(looks, (resource) => properties.some((p) => p.cliloc === resource.cliloc));
+  return named !== looks ? named : ofResource(looks, (resource) => !!resource.standard);
 }
 
-// An ore or ingot of one metal, of the kinds its look allows.
-function ofMetal(looks: string[], metal: string) {
-  if (!looks.some((name) => isA(name, 'BaseOre') || isA(name, 'BaseIngot'))) return looks;
-  const kind = looks.some((name) => isA(name, 'BaseOre')) ? 'Ore' : 'Ingot';
-  const exact = looks.filter((name) => name === `${metal}${kind}`);
-  return exact.length ? exact : [`${metal}${kind}`];
+// Of the kinds its look allows, those made of the one resource that fits: its own types of the same
+// kind (an iron ore pile shows any of the ore piles' looks).
+function ofResource(looks: string[], fits: (resource: (typeof craftResources)[number]) => boolean) {
+  const bases = new Set(looks.map((type) => baseOf(type)).filter((base) => base !== 'Item'));
+  const resource = craftResources.find((r) => r.types.some((type) => bases.has(baseOf(type))) && fits(r));
+  const made = resource ? resource.types.filter((type) => bases.has(baseOf(type))) : [];
+  return made.length ? made : looks;
 }
 
 let stocks: [string, ReadonlySet<number>][] | undefined;
@@ -241,11 +235,10 @@ const harvests: Record<
 export const harvestKinds = () => Object.values(harvests).map((harvest) => harvest.tiles);
 
 // The harvest a tool works, and the tiles it works on.
+// The harvest a tool works, when everything it may be (by its hover) works the same one.
 export function harvestBy(tool: string) {
-  const system = tool
-    .split('/')
-    .map((type) => harvestOf(type))
-    .find((found) => found !== undefined);
+  const systems = new Set(tool.split('/').map((type) => harvestOf(type)));
+  const system = systems.size === 1 ? [...systems][0] : undefined;
   return system ? harvests[system] : undefined;
 }
 
@@ -311,12 +304,20 @@ const smelting: Record<string, number> = {
   VeriteOre: 95,
   ValoriteOre: 99
 };
-// The forges a target may be (Ore.cs IsForge): its static graphics.
-export const isForge = (graphic: number) => graphic === 4017 || (graphic >= 6522 && graphic <= 6569);
-// A fixed station a trade works at (the rules' stations: anvils, smithing forges and heat). What a
-// tool whose use asks for a target can be used on, whatever the trade.
-export const isStation = (graphic: number) =>
-  anvils.has(graphic) || smithingForges.has(graphic) || heatSources.has(graphic);
+// The types a forge or crafting station lying in the world may be, from their looks.
+let stationTypes: ReadonlySet<string> | undefined;
+const typesOfLooks = (graphics: Iterable<number>) => new Set([...graphics].flatMap((g) => typesShowing(g)));
+// Whether a thing lying in the world, as identified, may be a forge or a station to work at.
+const forgeTypes = new WeakMap<ReadonlySet<number>, ReadonlySet<string>>();
+export const mayBeForge = (name: string | undefined, looks: ReadonlySet<number>) => {
+  const types = forgeTypes.get(looks) ?? typesOfLooks(looks);
+  forgeTypes.set(looks, types);
+  return !!name && name.split('/').some((type) => types.has(type));
+};
+export const mayBeStation = (name: string | undefined) => {
+  stationTypes ??= typesOfLooks([...anvils, ...smithingForges, ...heatSources]);
+  return !!name && name.split('/').some((type) => stationTypes?.has(type));
+};
 export function foreseeSmelt(ore: string, amount: number, graphic: number, mining: number, total?: number) {
   const difficulty = smelting[ore];
   if (difficulty === undefined || (difficulty > 50 && difficulty > mining)) return { gained: {}, lost: {} };
@@ -422,10 +423,3 @@ export const passedBy = (properties: readonly { cliloc: number; arguments: strin
   const known = facts(properties);
   return !!known.quester || !!known.crier;
 };
-
-// The tools a craft works with (each craft's menu opener, and the smith's tongs): kept, not banked.
-export const tools: ReadonlySet<number> = new Set(
-  [alchemyTools, fletchingTools, tinkerTools, carpentryTools, cookingTools, scribesPens, smithTools, tongs].flatMap(
-    (set) => [...set]
-  )
-);

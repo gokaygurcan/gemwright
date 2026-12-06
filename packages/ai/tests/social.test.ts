@@ -54,6 +54,9 @@ async function play(resident: Resident, stopWhen: (list: Recorded[]) => boolean,
   mind.awake = true;
   mind.acting = true;
   const started = Date.now();
+  // A scenario plays one course: of plans rated nearly alike, always the best (variety.test.ts varies).
+  const chance = Math.random;
+  Math.random = () => 0;
   try {
     await live(
       shard.session as unknown as PlayerSession,
@@ -64,6 +67,7 @@ async function play(resident: Resident, stopWhen: (list: Recorded[]) => boolean,
       (kind, data) => push({ resident: 'resident', at: Date.now(), kind, data })
     );
   } finally {
+    Math.random = chance;
     stopPerception();
     shard.stop();
   }
@@ -150,3 +154,20 @@ test('meeting another player is an option like any other: weighed, taken, and le
   expect(keys.some((key) => key.startsWith(button(2)))).toBe(true);
   expect(keys.some((key) => key === GREET)).toBe(true);
 }, 180_000);
+
+// A dig that brought ore is dug again without weighing everything anew, while nothing befalls it and
+// what it is after still holds (v3.md): one decision for the seam, not one per dig.
+test('working its seam, it digs again without thinking everything over each time', async () => {
+  const dig = (entry: Recorded) =>
+    /^double-click my .+ > target land|Pickaxe/.test(String(entry.data.key ?? entry.data.doing));
+  const list = await play(
+    resident(),
+    (current) => current.filter((entry) => entry.kind === 'plan-ended' && dig(entry) && entry.data.advanced).length >= 4
+  );
+  const digs = list.filter((entry) => entry.kind === 'plan-ended' && dig(entry) && entry.data.advanced).length;
+  const decided = list.filter((entry) => entry.kind === 'considered' && dig(entry)).length;
+  const repeated = list.filter((entry) => entry.kind === 'repeated').length;
+  expect(digs).toBeGreaterThanOrEqual(4);
+  expect(repeated).toBeGreaterThanOrEqual(digs - 1);
+  expect(decided).toBeLessThan(digs);
+}, 90_000);

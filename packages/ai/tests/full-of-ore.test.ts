@@ -111,7 +111,8 @@ test('with a pickaxe again and his pack still full of ore, he smelts before he d
   });
   const terrain = {
     bestTiles: () => [{ x: 3526, y: 2538, z: 20, land: rock }],
-    findTiles: () => []
+    findTiles: () => [],
+    named: () => new Set<number>()
   } as unknown as Terrain;
   const found = choices(mind, terrain, new Set(), {
     bankers: [{ x: 3530, y: 2540 }],
@@ -165,7 +166,11 @@ test('of two rocks as near, a miner digs at the one beside a forge', () => {
   });
   const lone = { x: 3480, y: 2500, z: 20, land: rock };
   const mine = { x: 3520, y: 2500, z: 20, land: rock };
-  const terrain = { bestTiles: () => [lone, mine], findTiles: () => [] } as unknown as Terrain;
+  const terrain = {
+    bestTiles: () => [lone, mine],
+    findTiles: () => [],
+    named: () => new Set<number>()
+  } as unknown as Terrain;
   const found = choices(mind, terrain, new Set(), {
     bankers: [],
     vendors: [],

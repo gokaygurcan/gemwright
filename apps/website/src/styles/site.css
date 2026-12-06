@@ -70,10 +70,6 @@ nav a {
   text-decoration: none;
 }
 
-nav a:hover {
-  color: var(--fg);
-}
-
 section {
   padding-block: 2rem;
   /* border-top: 1px solid var(--line); */
@@ -156,6 +152,10 @@ h3 {
   background: var(--fg);
   color: var(--bg);
   border-color: var(--fg);
+}
+
+nav a:hover {
+  color: var(--fg);
 }
 
 .grid {

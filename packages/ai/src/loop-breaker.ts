@@ -59,15 +59,32 @@ export class LoopBreaker {
     return true;
   }
 
-  // What to do next of what it weighed: the best it may take; right after a loop, any other worth
-  // doing at random (what is urgent still first).
+  // What to do next of what it weighed: what is urgent first; of the best and those rated nearly as
+  // well after it (as near as its curiosity takes as alike), one by chance, the better more often;
+  // right after a loop, any other worth doing at random.
   pick<T extends { id: string; rate: number; urgent?: boolean }>(
     valued: readonly T[],
     now = Date.now(),
-    random = Math.random
+    random = Math.random,
+    curiosity = 0
   ) {
     const allowed = valued.filter((option) => this.allows(option.id, now));
-    if (!this.random || allowed[0]?.urgent) return allowed[0];
+    const best = allowed[0];
+    if (!best || best.urgent) return best;
+    if (!this.random) {
+      if (best.rate <= 0) return best;
+      const near: T[] = [];
+      for (const option of allowed) {
+        if (option.urgent || option.rate < best.rate * (1 - curiosity)) break;
+        near.push(option);
+      }
+      let left = random() * near.reduce((sum, option) => sum + option.rate, 0);
+      for (const option of near) {
+        left -= option.rate;
+        if (left < 0) return option;
+      }
+      return best;
+    }
     this.random = false;
     // Any other work worth doing, never a loss or a walk across the map; with none, the best left.
     const worthwhile = allowed.filter((option) => option.rate > 0);

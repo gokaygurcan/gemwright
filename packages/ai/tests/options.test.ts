@@ -34,6 +34,7 @@ test('a tool it carries offers working the tiles it works nearby', () => {
       score: (p: { x: number; y: number; z: number; land: number }) => number
     ) => (tiles.land.length ? [{ x: 13, y: 10, z: 0, land: rock }].filter((p) => score(p) > -Infinity) : []),
     findTiles: () => [],
+    named: () => new Set<number>(),
     findStatics: () => [],
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: x === 13 && y === 10 ? rock : 3 } })
   } as unknown as Terrain;
@@ -69,6 +70,7 @@ test('mining from a horse starts by getting off it', () => {
   const terrain = {
     bestTiles: (tiles: { land: number[] }) => (tiles.land.length ? [{ x: 11, y: 10, z: 0, land: rock }] : []),
     findTiles: () => [],
+    named: () => new Set<number>(),
     findStatics: () => [],
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: x === 11 && y === 10 ? rock : 3 } })
   } as unknown as Terrain;
@@ -95,6 +97,7 @@ test('a tool in its bank box offers nothing', () => {
   } as unknown as PlayerSession;
   const terrain = {
     findTiles: () => [],
+    named: () => new Set<number>(),
     findStatics: () => [],
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: x === 11 && y === 10 ? rock : 3 } })
   } as unknown as Terrain;

@@ -61,7 +61,9 @@ test('an interrupted plan records the better opportunity and the patience compar
   const choose = spyOn(planning, 'liveChoices').mockResolvedValueOnce([current]).mockResolvedValue([other, current]);
   const act = spyOn(Hands.prototype, 'do').mockImplementation(async (step, going) => {
     if (step.verb !== 'say') return true;
+    // Something it sees, not its own pack moving: weighed again (recipes.ts layerOf).
     mind.noticed++;
+    mind.disrupted++;
     // The step never waits for the weighing; the next check after it stops the plan.
     expect(await going()).toBe(true);
     await Bun.sleep(0);
@@ -120,7 +122,9 @@ test('a plan broken off for another is not taken back while that one lasts', asy
   );
   const act = spyOn(Hands.prototype, 'do').mockImplementation(async (step, going) => {
     if (step.verb !== 'say') return true;
+    // Something it sees, not its own pack moving: weighed again (recipes.ts layerOf).
     mind.noticed++;
+    mind.disrupted++;
     await going();
     await Bun.sleep(0);
     return going();

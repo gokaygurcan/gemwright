@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { PlayerSession } from '@gemwright/network/session';
 
+import { bankBatch, depositing } from '../src/banking';
 import { empty } from '../src/beliefs';
 import { Hands } from '../src/hands';
 import { Mind } from '../src/mind';
@@ -192,6 +193,7 @@ test('known bank equipment remains available after reconnect instead of being so
   const terrain = {
     tile: () => ({ flags: 0x00400000, layer: 1 }),
     findTiles: () => [],
+    named: () => new Set<number>(),
     bestTiles: () => []
   } as unknown as import('../src/terrain').Terrain;
   const plans = choices(r.mind, terrain, new Set(), { bankers: r.places.bankers, vendors: [] });
@@ -224,11 +226,14 @@ test('newly smelted output is sold to fund the tool instead of being banked agai
   expect(plans[0]?.funding?.shortfall).toBeGreaterThan(0);
 });
 
-test('unknown bank weights lead to inspecting the stored item instead of guessing a carrying amount', () => {
+// Callum Thorne chose to inspect a stored book over and over: nothing he meant to do needed it.
+// A stored thing's weight is learned by the withdrawal that takes it out, never inspected for itself.
+test('a stored thing of unknown weight is not inspected for itself, and can still be taken out', () => {
   const r = resident();
   r.mind.snapshot().things.described.delete(10);
   const found = options(r.mind, undefined, new Set(), r.places.bankers, r.places.vendors);
-  expect(found.find((p) => p.id === 'inspect stored 10')?.steps.map((s) => s.verb)).toEqual(['walk', 'say', 'inspect']);
+  expect(found.some((p) => p.key.startsWith('inspect stored'))).toBe(false);
+  expect(bankBatch(r.mind, [{ serial: 10, amount: 5 }])?.batch).toEqual([{ serial: 10, amount: 5 }]);
 });
 
 test('a remembered banked death robe is scheduled for disposal ahead of ordinary profitable work', () => {
@@ -279,4 +284,30 @@ test('a proficient unarmed fighter does not switch to an untrained weapon just b
   if (!stowing[0]) throw new Error('No preparation for unarmed combat');
   expect(await new Hands(r.session, undefined).do(stowing[0], () => true)).toBe(true);
   expect(r.world.entities.get(12)?.parent).toBe(2);
+});
+
+// Callum Thorne's spellbook went into his bank with his gold: a spellbook stays with its owner.
+test('a spellbook in the pack stays there when the rest goes to the bank', () => {
+  const r = resident();
+  r.world.entities.set(30, { serial: 30, kind: 'item', graphic: 0xeed, parent: 2, amount: 90 });
+  r.observe('gained', { serial: 30, parent: 2, is: ['Gold'], amount: 90 });
+  r.world.entities.set(31, { serial: 31, kind: 'item', graphic: 3834, parent: 2 });
+  r.observe('revealed', { serial: 31, parent: 2, graphic: 3834, is: ['Spellbook'] });
+  const banked = depositing(r.mind, r.places.bankers)[0]?.consumes ?? [];
+  expect(banked).toContain(30);
+  expect(banked).not.toContain(31);
+});
+
+// Callum Thorne's spellbook lay in his bank: a spellbook is carried, so one in the bank comes back.
+test('a spellbook in the bank is taken back into the pack, unless one is carried', () => {
+  const r = resident();
+  r.world.entities.set(31, { serial: 31, kind: 'item', graphic: 3834, parent: 5 });
+  r.observe('revealed', { serial: 31, parent: 5, graphic: 3834, is: ['Spellbook'] });
+  const found = options(r.mind, undefined, new Set(), r.places.bankers, r.places.vendors);
+  const fetch = found.find((p) => p.id === 'retrieve spellbook 31');
+  expect(fetch?.steps.map((s) => s.verb)).toEqual(['walk', 'say', 'withdraw']);
+  r.world.entities.set(32, { serial: 32, kind: 'item', graphic: 3834, parent: 2 });
+  r.observe('revealed', { serial: 32, parent: 2, graphic: 3834, is: ['Spellbook'] });
+  const again = options(r.mind, undefined, new Set(), r.places.bankers, r.places.vendors);
+  expect(again.some((p) => p.id === 'retrieve spellbook 31')).toBe(false);
 });

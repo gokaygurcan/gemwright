@@ -23,6 +23,7 @@ const twoHanded = new Set([HALBERD, HEATER_SHIELD]);
 const terrain = {
   tile: (graphic: number) => ({ flags: TileFlag.Wearable, height: 0, layer: twoHanded.has(graphic) ? 2 : 1 }),
   findTiles: () => [],
+  named: () => new Set<number>(),
   bestTiles: () => []
 } as unknown as Terrain;
 

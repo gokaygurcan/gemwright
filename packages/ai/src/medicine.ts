@@ -1,7 +1,7 @@
-import { bandage, curePotion, healPotion, spellbook } from '@gemwright/common/game/items';
 import { ShardMessage } from '@gemwright/network/replies';
 import type { PlayerSession } from '@gemwright/network/session';
 
+import { isKind } from './knowledge';
 import type { Mind } from './mind';
 import { screenOf } from './perceive';
 import { spellNamed } from './spell-rules';
@@ -17,14 +17,16 @@ export function treatment(mind: Mind): Treatment | undefined {
   const cure = mind.self.poison > 0;
   if (!health || (!cure && health.current >= health.max)) return undefined;
   const view = mind.has();
-  const carried = view.pack.map((item) => ({ ...item, graphic: mind.graphicOf(item.serial) }));
-  const potion = carried.find((item) => item.graphic === (cure ? curePotion : healPotion));
+  const carried = view.pack.map((item) => ({ ...item, name: mind.belongings().get(item.serial)?.name }));
+  const potion = carried.find((item) => isKind(item.name, cure ? 'BaseCurePotion' : 'BaseHealPotion'));
   const missing = health.max - health.current;
-  const potions = carried.filter((item) => item.graphic === healPotion).reduce((n, item) => n + (item.amount ?? 1), 0);
+  const potions = carried
+    .filter((item) => isKind(item.name, 'BaseHealPotion'))
+    .reduce((n, item) => n + (item.amount ?? 1), 0);
   // Preserve v1's healing-potion economy; a cure is useful whenever poisoned.
   if (potion && (cure || (missing * Math.min(missing, 20)) / Math.max(1, health.max) > 20 / (potions + 1)))
     return { kind: 'potion', serial: potion.serial, cure };
-  const cloth = carried.find((item) => item.graphic === bandage);
+  const cloth = carried.find((item) => isKind(item.name, 'Bandage'));
   if (cloth && (!cure || (mind.skill('Healing') >= 60 && mind.skill('Anatomy') >= 60)))
     return { kind: 'bandage', serial: cloth.serial, cure };
   const spell = spellNamed(cure ? 'Cure' : 'Heal');
@@ -32,10 +34,8 @@ export function treatment(mind: Mind): Treatment | undefined {
     !mind.spellMissing(spell.id) &&
     mind.skill('Magery') >= 14.3 * (spell.circle - 1) &&
     (mind.self.mana?.current ?? 0) >= spell.mana &&
-    [...carried, ...view.worn.map((item) => ({ graphic: mind.graphicOf(item.serial) }))].some(
-      (item) => item.graphic === spellbook
-    ) &&
-    spell.reagents.every((graphic) => carried.some((item) => item.graphic === graphic))
+    [...view.pack, ...view.worn].some((item) => isKind(mind.belongings().get(item.serial)?.name, 'Spellbook')) &&
+    spell.reagentTypes.every((type) => carried.some((item) => isKind(item.name, type)))
   )
     return { kind: 'spell', spell: spell.id, cure };
   return undefined;

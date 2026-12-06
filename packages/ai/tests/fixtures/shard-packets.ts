@@ -1,4 +1,5 @@
 import { HUMAN_BODIES } from '@gemwright/common/game/bodies';
+import { nameShown, npcTypes, sells, typesLooking } from '@gemwright/common/game/rules';
 import { variable } from '@gemwright/network/packets';
 
 // Server packets, as ServUO sends them, applied straight to a world view: the test shard's voice.
@@ -197,16 +198,21 @@ export function stockPrices(container: number, price: number): Buffer {
   return variable(0x74, body);
 }
 
-export function propertyList(serial: number, cliloc: number, args: string): Buffer {
-  const text = Buffer.from(`${args}\0`, 'utf16le');
-  const packet = Buffer.alloc(21 + text.length);
+// A hover's answer: the item's name line first when given (ServUO Item.AddNameProperty), then the line.
+export function propertyList(serial: number, cliloc: number, args: string, name?: [number, string]): Buffer {
+  const lines = [...(name ? [name] : []), [cliloc, args] as const].map(([id, a]) => {
+    const text = Buffer.from(`${a}\0`, 'utf16le');
+    const line = Buffer.alloc(6 + text.length);
+    line.writeUInt32BE(id, 0);
+    line.writeUInt16BE(text.length, 4);
+    text.copy(line, 6);
+    return line;
+  });
+  const packet = Buffer.concat([Buffer.alloc(15), ...lines]);
   packet[0] = 0xd6;
   packet.writeUInt16BE(packet.length, 1);
   packet.writeUInt16BE(1, 3);
   packet.writeUInt32BE(serial, 5);
-  packet.writeUInt32BE(cliloc, 15);
-  packet.writeUInt16BE(text.length, 19);
-  text.copy(packet, 21);
   return packet;
 }
 
@@ -321,4 +327,19 @@ export function animation(serial: number, action: number): Buffer {
   packet.writeUInt16BE(action, 5);
   packet.writeUInt16BE(0, 7);
   return packet;
+}
+
+let sold: Set<string> | undefined;
+// The name line ServUO's hover opens with for a thing of this look: that of the type a vendor sells
+// under it, else the one that declares it (Item.AddNameProperty: its Name, else its label).
+export function hoverName(graphic: number): [number, string] {
+  sold ??= new Set(npcTypes.flatMap((npc) => sells(npc).map((offer) => offer.type)));
+  const looks = typesLooking(graphic);
+  const type = looks.find((t) => sold?.has(t)) ?? looks[0];
+  return type ? hoverOf(type, graphic) : [1020000 + graphic, ''];
+}
+// The name line a thing of this type and look shows.
+export function hoverOf(type: string, graphic: number): [number, string] {
+  const shown = nameShown(type, graphic);
+  return 'cliloc' in shown ? [shown.cliloc, ''] : [1042971, shown.text];
 }

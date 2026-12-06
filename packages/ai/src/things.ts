@@ -333,7 +333,7 @@ export class Things {
 
   // Whether one of its things is the white robe the shard dresses a raised ghost in.
   deathRobe(serial: number) {
-    return isDeathRobe({ graphic: this.graphics.get(serial) ?? 0, hue: this.hues.get(serial) });
+    return this.names.get(serial) === 'DeathRobe';
   }
 
   // Whether it sits on a mount (the mount layer worn).
@@ -409,6 +409,7 @@ export class Things {
   }
 
   private nameOf(data: Data) {
+    // Histories written before perception named death robes: the same evidence identify weighs.
     if (typeof data.graphic === 'number' && isDeathRobe({ graphic: data.graphic, hue: data.hue as number | undefined }))
       return 'DeathRobe';
     const is = data.is as string[] | undefined;

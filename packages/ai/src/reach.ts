@@ -64,6 +64,19 @@ export class Reach {
     const end = this.stand(to);
     return start && end ? this.graph.route(start, end, undefined, seed) : undefined;
   }
+
+  // The plausible ways there (way.ts): the best of all (gates and teleporters too), and the best on
+  // foot when that one takes a gate.
+  routes(from: Spot, to: { x: number; y: number; z: number }, seed: number): Route[] {
+    const start = this.stand(from);
+    const end = this.stand(to);
+    if (!start || !end) return [];
+    const best = this.graph.route(start, end, undefined, seed);
+    const walking = best?.legs.some((leg) => leg.kind === 'gate')
+      ? this.graph.route(start, end, () => false, seed)
+      : undefined;
+    return [best, walking].filter((route): route is Route => !!route);
+  }
 }
 
 // The way the land joins up, shared by every resident (serve.ts loads it once).

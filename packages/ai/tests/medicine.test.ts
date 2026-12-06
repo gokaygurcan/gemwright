@@ -9,6 +9,7 @@ import { perceive } from '../src/perceive';
 import { spellNamed } from '../src/spell-rules';
 import { traitsOf } from '../src/traits';
 import { behaviorFixture, required } from './behavior-fixture';
+import { hoverName } from './fixtures/shard-packets';
 
 function poisoned(skills: Record<string, number> = {}) {
   const f = behaviorFixture();
@@ -28,7 +29,13 @@ function poisoned(skills: Record<string, number> = {}) {
 test('no supplies or cure skill is not mistaken for a treatment capability', () => {
   const f = poisoned();
   expect(treatment(f.mind)).toBeUndefined();
-  f.world.put({ serial: 20, kind: 'item', graphic: bandage, parent: 10 });
+  f.world.put({
+    serial: 20,
+    kind: 'item',
+    graphic: bandage,
+    parent: 10,
+    properties: [{ cliloc: hoverName(bandage)[0], arguments: '' }]
+  });
   expect(treatment(f.mind)).toBeUndefined();
 });
 
@@ -45,7 +52,13 @@ test('poison treatment requires an actual cure effect rather than merely using t
 
 test('bandages can cure only with both required skills and target the resident', async () => {
   const f = poisoned({ Healing: 60, Anatomy: 60 });
-  f.world.put({ serial: 20, kind: 'item', graphic: bandage, parent: 10 });
+  f.world.put({
+    serial: 20,
+    kind: 'item',
+    graphic: bandage,
+    parent: 10,
+    properties: [{ cliloc: hoverName(bandage)[0], arguments: '' }]
+  });
   const medicine = treatment(f.mind);
   expect(medicine).toEqual({ kind: 'bandage', serial: 20, cure: true });
   f.session.use = () => {
@@ -62,7 +75,13 @@ test('bandages can cure only with both required skills and target the resident',
 test('a confirmed missing spell is learned and survives checkpoint restoration', async () => {
   const f = poisoned({ Magery: 100 });
   const cure = spellNamed('Cure');
-  f.world.put({ serial: 20, kind: 'item', graphic: spellbook, parent: 10 });
+  f.world.put({
+    serial: 20,
+    kind: 'item',
+    graphic: spellbook,
+    parent: 10,
+    properties: [{ cliloc: 1023834, arguments: '' }]
+  });
   for (const [index, graphic] of cure.reagents.entries())
     f.world.put({ serial: 30 + index, kind: 'item', graphic, amount: 10, parent: 10 });
   const medicine = treatment(f.mind);

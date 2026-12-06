@@ -22,6 +22,8 @@ export function spellNamed(name: string) {
     circle: spell.circle,
     scroll: scrollOf(spell.id) ?? 0,
     mana: manaOf(spell.circle),
-    reagents: spell.reagents.map((r) => reagentByName[r] ?? 0)
+    reagents: spell.reagents.map((r) => reagentByName[r] ?? 0),
+    // The same by what they are (their hover), for finding them among its things.
+    reagentTypes: spell.reagents
   };
 }

@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 
-import { necroReagentByName, spellbook } from '@gemwright/common/game/items';
+import { scrollOf } from '@gemwright/common/game/rules';
 
+import { isAnyKind, isKind, typesShowing } from './knowledge';
 import type { Mind } from './mind';
 import type { Option } from './options';
 import { packageRoot } from './paths';
 import type { Places } from './planning';
+import { meditation, practiceWorth } from './practice-worth';
 import { spellNamed } from './spell-rules';
 import { prepareTraining, type Supply } from './training-supplies';
 
@@ -18,16 +20,20 @@ const exercises = ['Reveal', 'Magic Reflection', 'Arch Protection', 'Bless', 'Cu
 let scrolls: { min: number; max: number; spell?: number }[] | undefined;
 
 export function learnSpell(mind: Mind, spell: Spell, places: Places, skill: string): Option[] {
-  const needs: Supply[] = [{ graphics: [spellbook], amount: 1 }];
+  const needs: Supply[] = [{ kinds: ['Spellbook'], amount: 1 }];
   if (mind.spellMissing(spell.id))
-    needs.push({ graphics: [spell.scroll], amount: 1, scroll: { circle: spell.circle } });
+    needs.push({
+      kinds: typesShowing(spell.scroll),
+      amount: 1,
+      scroll: { circle: spell.circle, graphic: spell.scroll }
+    });
   const supply = prepareTraining(mind, skill, needs, places);
   if (!supply) return [];
   if (!supply.ready) return supply.option ? [supply.option] : [];
   return [
     {
       key: `learn spell for ${skill}`,
-      value: mind.temper.diligence,
+      value: practiceWorth(mind, skill, 3).value,
       seconds: 3,
       consumes: supply.consumes,
       steps: [{ verb: 'learn-spell', spell: spell.id, scroll: spell.scroll, probe: !mind.spellMissing(spell.id) }]
@@ -50,8 +56,7 @@ export function prepareSpell(mind: Mind, places: Places, level: number): Option[
     })
     .filter(
       (s): s is Spell =>
-        !!s &&
-        (s.circle <= 3 || [...mind.belongings()].some(([id]) => mind.carrying(id) && mind.graphicOf(id) === s.scroll))
+        !!s && (s.circle <= 3 || [...mind.belongings()].some(([id]) => mind.carrying(id) && carriesScroll(mind, id, s)))
     );
   const spell = spells.at(-1);
   return spell ? learnSpell(mind, spell, places, 'Inscribe') : [];
@@ -64,19 +69,18 @@ export function spellPractice(mind: Mind, skill: string, places: Places): Option
       mind,
       skill,
       [
-        { graphics: [necroReagentByName.NoxCrystal as number], amount: 2 },
-        { graphics: [necroReagentByName.PigIron as number], amount: 2 }
+        { kinds: ['NoxCrystal'], amount: 2 },
+        { kinds: ['PigIron'], amount: 2 }
       ],
       places
     );
     if (!supply) return [];
     if (!supply.ready) return supply.option ? [supply.option] : [];
-    if ((mind.self.mana?.current ?? 0) < 34) return manaRecovery(mind, skill);
+    if ((mind.self.mana?.current ?? 0) < 34) return [meditation(mind, skill)];
     return [
       {
         key: 'practise Necromancy',
-        value: mind.temper.diligence,
-        seconds: 7,
+        ...practiceWorth(mind, 'Necromancy', 7),
         consumes: supply.consumes,
         steps: [
           { verb: 'practice', skill, spell: 116, delay: 3500 },
@@ -91,24 +95,23 @@ export function spellPractice(mind: Mind, skill: string, places: Places): Option
       mind.skill('Magery') < 14.3 * (s.circle - 1) + 20 &&
       (!mind.spellMissing(s.id) ||
         s.circle <= 3 ||
-        [...mind.belongings()].some(([id]) => mind.carrying(id) && mind.graphicOf(id) === s.scroll))
+        [...mind.belongings()].some(([id]) => mind.carrying(id) && carriesScroll(mind, id, s)))
   );
   if (!spell) return [];
   if (!mind.care.knownSpells.has(spell.id)) return learnSpell(mind, spell, places, skill);
   const supply = prepareTraining(
     mind,
     skill,
-    [{ graphics: [spellbook], amount: 1 }, ...spell.reagents.map((g) => ({ graphics: [g], amount: 5 }))],
+    [{ kinds: ['Spellbook'], amount: 1 }, ...spell.reagentTypes.map((type) => ({ kinds: [type], amount: 5 }))],
     places
   );
   if (!supply) return [];
   if (!supply.ready) return supply.option ? [supply.option] : [];
-  if ((mind.self.mana?.current ?? 0) < spell.mana) return manaRecovery(mind, skill);
+  if ((mind.self.mana?.current ?? 0) < spell.mana) return [meditation(mind, skill)];
   return [
     {
       key: 'practise Magery',
-      value: mind.temper.diligence,
-      seconds: 4,
+      ...practiceWorth(mind, 'Magery', 4),
       consumes: supply.consumes,
       steps: [
         {
@@ -123,13 +126,30 @@ export function spellPractice(mind: Mind, skill: string, places: Places): Option
   ];
 }
 
-function manaRecovery(mind: Mind, skill: string): Option[] {
-  return [
-    {
-      key: `recover mana for ${skill}`,
-      value: mind.temper.diligence,
-      seconds: 3,
-      steps: [{ verb: 'rest', seconds: 3 }]
-    }
-  ];
+// A scroll it carries for a spell its book lacks (a looted one, say): the first thing it does is
+// drop it on the book it carries, and the spell is its own (training-hands.ts learn).
+export function learnScrolls(mind: Mind): Option[] {
+  const carried = [...mind.belongings().keys()].filter((serial) => mind.carrying(serial));
+  if (!carried.some((serial) => isKind(mind.belongings().get(serial)?.name, 'Spellbook'))) return [];
+  for (const serial of carried) {
+    const name = mind.belongings().get(serial)?.name;
+    const spell = spellCatalog.spells.find((s) => isAnyKind(name, typesShowing(scrollOf(s.id) ?? -1)));
+    const scroll = spell && scrollOf(spell.id);
+    if (!spell || scroll === undefined || mind.care.knownSpells.has(spell.id)) continue;
+    return [
+      {
+        key: `learn ${spell.name}`,
+        id: `learn scroll ${serial}`,
+        urgent: true,
+        value: 0,
+        seconds: 3,
+        steps: [{ verb: 'learn-spell', spell: spell.id, scroll, probe: false }]
+      }
+    ];
+  }
+  return [];
 }
+
+// Whether a thing it carries is the scroll of a spell, as its hover names it.
+const carriesScroll = (mind: Mind, serial: number, spell: Spell) =>
+  isAnyKind(mind.belongings().get(serial)?.name, typesShowing(spell.scroll));

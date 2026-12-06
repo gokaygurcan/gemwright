@@ -15,6 +15,7 @@ export interface Recorded {
     id?: string;
     key?: string;
     result?: string;
+    advanced?: boolean;
     doing?: string;
     serial?: number;
     graphic?: number;
@@ -73,6 +74,9 @@ export async function runResident(
   );
   mind.awake = true;
   const started = Date.now();
+  // A scenario plays one course: of plans rated nearly alike, always the best (variety.test.ts varies).
+  const chance = Math.random;
+  Math.random = () => 0;
   try {
     await live(
       shard.session as unknown as PlayerSession,
@@ -83,6 +87,7 @@ export async function runResident(
       (kind, data) => push({ resident: 'resident', at: Date.now(), kind, data })
     );
   } finally {
+    Math.random = chance;
     stopPerception();
   }
   return events;

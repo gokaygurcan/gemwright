@@ -4,6 +4,7 @@ import { isA } from '@gemwright/common/game/rules';
 
 import { mayHunt } from './banking';
 import { droppable } from './burden';
+import { byIntent } from './excursion';
 import type { Mind } from './mind';
 import { harmlessAnimal } from './monster-reference';
 import { bodyOf, movement } from './motion';
@@ -345,9 +346,10 @@ export function* deliberate(
   const crafts = [...valued.values()].some(
     (o) => o.rate > 0 && !sale(o) && ingots(o) && o.steps.some((s) => s.verb === 'gump-response')
   );
-  return [...valued.values()]
-    .filter((o) => !crafts || !sale(o) || !ingots(o))
-    .sort((a, b) => Number(b.urgent ?? false) - Number(a.urgent ?? false) || b.rate - a.rate);
+  return byIntent(
+    mind,
+    [...valued.values()].filter((o) => !crafts || !sale(o) || !ingots(o))
+  );
 }
 
 export function choices(...args: Parameters<typeof deliberate>): Valued[] {

@@ -27,6 +27,7 @@ import {
   death,
   gump,
   hits as hitsPacket,
+  hoverName,
   itemInContainer,
   loginConfirm,
   mobileIncoming,
@@ -189,7 +190,9 @@ export function startValley(options: ValleyOptions) {
     },
     async inspectProperties(serial: number) {
       const amount = serial === oreSerial ? ore : serial === ingotSerial ? ingots : serial === goldSerial ? gold : 1;
-      world.apply(propertyList(serial, 1072788, String(Math.max(1, amount) * 2)));
+      const seen = world.entities.get(serial);
+      const name = seen?.kind === 'item' ? hoverName(seen.graphic) : undefined;
+      world.apply(propertyList(serial, 1072788, String(Math.max(1, amount) * 2), name));
     },
     requestName(serial: number) {
       if (prey && serial === prey.serial) world.apply(nameReply(serial, OOZE.name ?? 'a frost ooze'));
@@ -448,6 +451,7 @@ export function startValley(options: ValleyOptions) {
         ? [{ ...MINE, land: ROCK }].filter((spot) => score(spot) > Number.NEGATIVE_INFINITY)
         : [],
     findTiles: () => [],
+    named: () => new Set<number>(),
     tile: () => ({ flags: 0, height: 0, layer: 0 }),
     sight: () => true,
     cell: (x: number, y: number) => ({ land: { x, y, z: 0, id: ROCK }, statics: [] }),

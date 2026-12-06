@@ -24,6 +24,11 @@ for (const skill of ['Tinkering', 'Carpentry', 'Inscribe', 'Magery', 'Necromancy
       events.push(e);
       mind.observe(e);
     });
+    // Training is what it is after (v3.md): practice serves a motivation to grow the skill, not a
+    // diligence weighed against gold.
+    mind.notice('motivation', {
+      motivation: { want: 'stronger', skill, start: mind.skill(skill), amount: 50, at: Date.now() }
+    });
     const hands = new Hands(
       shard.session,
       undefined,

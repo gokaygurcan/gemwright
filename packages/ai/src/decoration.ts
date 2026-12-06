@@ -1,5 +1,3 @@
-import { smeltingForges } from '@gemwright/common/game/rules';
-
 // ServUO decoration files (Data/Decoration/**/*.cfg, what `[decorate` places): blocks of a type line
 // (`Type 0xGRAPHIC`, with any `(Property=value)` after it) followed by one `x y z` line per placement.
 export interface Placement {
@@ -34,7 +32,5 @@ export function parseDecoration(text: string): Placement[] {
   return placements;
 }
 
-// A public forge ore smelts at (Ore.cs IsForge).
-export const isForge = (graphic: number) => smeltingForges.has(graphic);
 // A resurrection ankh a ghost can use (Ankhs.cs AnkhWest and AnkhNorth, plain or bloodied).
 export const isAnkh = (type: string) => /^(Bloody)?Ankh(West|North)$/i.test(type);

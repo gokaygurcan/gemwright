@@ -60,7 +60,8 @@ test('a full pack can choose processing that enables further harvesting', () => 
   } as unknown as PlayerSession;
   const terrain = {
     bestTiles: () => [{ x: 12, y: 10, z: 0, land: rock }],
-    findTiles: () => []
+    findTiles: () => [],
+    named: () => new Set<number>()
   } as unknown as Terrain;
   const plans = choices(seeing(mind, session), terrain, new Set(), {
     bankers: [],

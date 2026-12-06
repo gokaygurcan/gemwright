@@ -146,6 +146,7 @@ test('undead it has no line of sight to are neither offered as fights nor hold i
     sight: () => false,
     tile: () => ({ flags: 0 }),
     findTiles: () => [],
+    named: () => new Set<number>(),
     findStatics: () => [],
     bestTiles: () => []
   } as unknown as import('../src/terrain').Terrain;

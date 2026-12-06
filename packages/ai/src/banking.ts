@@ -96,6 +96,7 @@ export function tooling(
           {
             verb: 'buy',
             graphic: offer.graphic,
+            item: offer.type,
             price: offer.price,
             types: seller.types,
             at: { x: seller.x, y: seller.y }
@@ -173,7 +174,7 @@ export function depositing(
     value: mind.deposit(items, risk) - seconds,
     seconds,
     steps: [
-      { verb: 'walk', x: banker.x, y: banker.y, range: 3 },
+      { verb: 'walk', x: banker.x, y: banker.y, range: 3, ...(places.size > 1 ? { any: [...places.values()] } : {}) },
       { verb: 'say', text: 'bank' },
       { verb: 'deposit', items }
     ] as Step[]
@@ -194,8 +195,8 @@ export function bankBatch(mind: Mind, requested: readonly { serial: number; amou
       if (partial) continue;
       return undefined;
     }
+    // Of unknown weight, it is weighed as it is taken out (hands.ts withdraw).
     const unit = mind.unitWeight(item.name);
-    if (unit === undefined && Number.isFinite(room)) return undefined;
     if (partial && batch.length && unit !== undefined && unit > room) continue;
     // A blocked minimum batch lets planning value freeing space before withdrawing.
     const amount = Math.min(
@@ -243,7 +244,7 @@ export function bankSteps(
     batch.filter((r) => r.amount < (mind.belongings().get(r.serial)?.amount ?? 0)).map((r) => [r.serial, r.amount])
   );
   return [
-    { verb: 'walk', x: banker.x, y: banker.y, range: 3 },
+    { verb: 'walk', x: banker.x, y: banker.y, range: 3, ...(bankers.length > 1 ? { any: bankers } : {}) },
     { verb: 'say', text: 'bank' },
     { verb: 'withdraw', items: batch.map((r) => r.serial), ...(Object.keys(amounts).length ? { amounts } : {}) }
   ];
@@ -323,25 +324,27 @@ export function storedEquipment(mind: Mind, bankers: readonly { x: number; y: nu
   });
 }
 
-export function inspectStored(mind: Mind, bankers: readonly { x: number; y: number }[]): Option[] {
-  return [...mind.belongings()].flatMap(([serial, item]) => {
-    if (
-      !mind.banked(serial) ||
-      mind.unitWeight(item.name) !== undefined ||
-      item.name.split('/').some((type) => isA(type, 'BaseContainer') || type === 'BankBox')
-    )
-      return [];
-    const opening = bankSteps(mind, bankers, [{ serial, amount: 1 }]);
-    return opening
-      ? [
-          {
-            key: `inspect stored ${item.name}`,
-            id: `inspect stored ${serial}`,
-            value: mind.temper.curiosity,
-            seconds: 1,
-            steps: [...opening.slice(0, 2), { verb: 'inspect' as const, serial }]
-          }
-        ]
-      : [];
-  });
+// A spellbook goes with its owner: one lying in its bank, with none carried, is taken back out.
+export function storedSpellbook(mind: Mind, bankers: readonly { x: number; y: number }[]): Option[] {
+  const books = [...mind.belongings()].filter(([, item]) =>
+    item.name.split('/').some((type) => isA(type, 'Spellbook'))
+  );
+  if (books.some(([serial]) => mind.carrying(serial))) return [];
+  const stored = books.find(([serial]) => mind.banked(serial));
+  if (!stored) return [];
+  const [serial] = stored;
+  const batch = bankBatch(mind, [{ serial, amount: 1 }]);
+  const steps = batch && bankSteps(mind, bankers, batch.batch);
+  return steps
+    ? [
+        {
+          key: 'retrieve spellbook',
+          id: `retrieve spellbook ${serial}`,
+          value: mind.cost(mind.worthOf(serial)) + mind.temper.curiosity,
+          seconds: 2,
+          loads: batch.weight,
+          steps
+        }
+      ]
+    : [];
 }

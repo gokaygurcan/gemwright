@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 import type { PlayerSession } from '@gemwright/network/session';
 
-import { isDoor } from './doors';
+import { isDoor, mayBeDoor } from './doors';
 import { type GeometrySnapshot, geometryView } from './geometry';
 import { expandDesign, MultiAssets } from './multi-assets';
 import type { Terrain } from './terrain';
@@ -82,10 +82,10 @@ export function observedTerrain(base: Terrain, session: PlayerSession): Terrain 
           });
       } else {
         const tile = base.tile(entity.graphic, true);
-        if (!(tile.flags & (0x40 | 0x200 | 0x400)) && !isDoor(entity.graphic, base)) continue;
+        if (!(tile.flags & (0x40 | 0x200 | 0x400)) && !mayBeDoor(entity, base)) continue;
         identity.push(`${entity.serial}:${entity.graphic}:${at.x},${at.y},${at.z}`);
         // Doors remain traversable in the geometric route; the navigator opens or rejects them.
-        if (!isDoor(entity.graphic, base)) snapshot.tiles.push({ id: entity.graphic, x: at.x, y: at.y, z: at.z });
+        if (!mayBeDoor(entity, base)) snapshot.tiles.push({ id: entity.graphic, x: at.x, y: at.y, z: at.z });
       }
     }
     snapshot.revision = createHash('sha256').update(identity.sort().join('|')).digest('hex');

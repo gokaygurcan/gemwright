@@ -14,6 +14,7 @@ import type { ConnectionAdmission } from './connection-admission';
 import { creationRequest } from './creation-request';
 import { residentCredentials } from './credentials';
 import { historyAt } from './history';
+import { harvestBy, identify } from './knowledge';
 import { logger } from './log';
 import type { RuntimeOwnership } from './ownership';
 import { recordSession } from './recording';
@@ -23,7 +24,6 @@ import { act } from './shadow';
 import { recordSkills } from './skill-snapshots';
 import type { Resident, ResidentAccess } from './store';
 import { emitEvent, inSession, makeEvent } from './telemetry';
-import { miningTools } from './vendor-catalog';
 
 export { withRuntime };
 
@@ -62,7 +62,10 @@ async function exercise(session: PlayerSession) {
     'backpack contents'
   );
   const tool = [...session.world.entities.values()].find(
-    (entity) => entity.parent === backpack.serial && miningTools.has(entity.graphic)
+    (entity) =>
+      entity.parent === backpack.serial &&
+      entity.kind === 'item' &&
+      harvestBy(identify(entity).join('/'))?.skill === 'Mining'
   );
   if (!tool) throw new Error('This exercise needs a normal starting pickaxe or shovel (use a miner template)');
   session.use(tool.serial);

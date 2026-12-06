@@ -77,6 +77,7 @@ test('with every way refused it says so and keeps on, never ending its life', as
   const terrain = {
     bestTiles: () => [],
     findTiles: () => [],
+    named: () => new Set<number>(),
     pathAsync: async (_here: object, goal: { x: number; y: number }) => {
       destinations.push(`${goal.x},${goal.y}`);
       return [];
@@ -105,7 +106,7 @@ test('with every way refused it says so and keeps on, never ending its life', as
       shrines: [],
       bankers: [
         { x: 130, y: 100 },
-        { x: 130, y: 100 }
+        { x: 100, y: 130 }
       ],
       vendors: []
     },
@@ -177,7 +178,8 @@ for (const completed of [false, true]) {
     const tried: string[] = [];
     const plans = ['first', 'different'].map((key, index) => {
       const source = { key, steps: [{ verb: 'say' as const, text: key }] };
-      return { ...source, source, id: key, value: 10 - index, rate: 10 - index, seconds: 1 };
+      // Clearly the better first: what is tried is the loop breaker's doing, not a near choice's.
+      return { ...source, source, id: key, value: index ? 1 : 10, rate: index ? 1 : 10, seconds: 1 };
     });
     const choose = spyOn(planning, 'liveChoices').mockResolvedValue(plans);
     const act = spyOn(Hands.prototype, 'do').mockImplementation(async (step) => {
@@ -260,7 +262,7 @@ test('a plan broken off three times for another without progress is a loop, and 
   let calls = 0;
   const choose = spyOn(planning, 'liveChoices').mockImplementation(async () => {
     calls++;
-    return calls % 2 ? [plan('first', 10), plan('different', 5)] : [plan('different', 30), plan('first', 10)];
+    return calls % 2 ? [plan('first', 10), plan('different', 4)] : [plan('different', 30), plan('first', 10)];
   });
   const act = spyOn(Hands.prototype, 'do').mockImplementation(async (step, going) => {
     if (step.verb !== 'say') return true;

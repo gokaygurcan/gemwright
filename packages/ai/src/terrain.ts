@@ -151,6 +151,18 @@ export class Terrain {
     return this.shared;
   }
 
+  // Every item graphic whose tiledata name is this: what the client shows when one is hovered.
+  named(name: string): ReadonlySet<number> {
+    const known = this.names.get(name);
+    if (known) return known;
+    const count = Math.floor((this.tiles.length - 493568) / (4 + 32 * 41)) * 32;
+    const found = new Set<number>();
+    for (let id = 0; id < count; id++) if (this.tile(id, true).name === name) found.add(id);
+    this.names.set(name, found);
+    return found;
+  }
+  private readonly names = new Map<string, ReadonlySet<number>>();
+
   tile(id: number, item = false): Tile {
     const key = id + (item ? 0x10000 : 0);
     const cached = this.tileCache.get(key);
@@ -186,7 +198,7 @@ export class Terrain {
   }
 
   findTiles(tiles: { land: number[]; statics: number[] }, keep = true): Iterable<WorkTile> {
-    this.workIndex ??= new WorkIndex(this.map, this.index, this.statics);
+    this.workIndex ??= new WorkIndex(this.map, this.index, this.statics, (id) => this.tile(id, true).flags);
     return this.workIndex.find(tiles, keep);
   }
 
@@ -196,7 +208,7 @@ export class Terrain {
     score: (point: WorkTile) => number,
     upper: (kind: Pick<WorkTile, 'id' | 'land'>, distance: number) => number
   ): WorkTile[] {
-    this.workIndex ??= new WorkIndex(this.map, this.index, this.statics);
+    this.workIndex ??= new WorkIndex(this.map, this.index, this.statics, (id) => this.tile(id, true).flags);
     return this.workIndex.best(tiles, origin, score, upper);
   }
 

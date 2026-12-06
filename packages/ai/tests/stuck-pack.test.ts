@@ -69,15 +69,15 @@ test('overweight within a banker’s hearing, it returns the excess to its bank 
   expect(best?.key).toBe('return excess to bank');
 });
 
-test('practising a craft whose output already sits unsold is worth less than with none on hand', () => {
+// Crafting goes on until the pack will take no more (v3.md, a recipe's stop), not less and less as
+// unsold pieces pile up: what is made is sold as the follow-up once the pack is full.
+test('practising a craft stops being offered once its pack is full', () => {
   const r = miner();
   r.item(10, 2, 7154, 'IronIngot', 50, 5);
-  const practice = () =>
-    options(r.mind, undefined, new Set(), [], tinker).find((o) => o.key === 'practise Tinkering')?.value;
-  const fresh = practice();
-  expect(fresh).toBeDefined();
-  for (let serial = 60; serial < 100; serial++) r.item(serial, 2, 5372, 'Lockpick');
-  expect(practice() ?? 0).toBeLessThan(fresh ?? 0);
+  const practice = () => options(r.mind, undefined, new Set(), [], tinker).some((o) => o.key === 'practise Tinkering');
+  expect(practice()).toBe(true);
+  for (let serial = 60; serial < 60 + r.mind.packCapacity.max; serial++) r.item(serial, 2, 5372, 'Lockpick');
+  expect(practice()).toBe(false);
 });
 
 test('at a vendor’s spot it sells to the titled trader nearby, not the townsperson whose title names another trade', async () => {

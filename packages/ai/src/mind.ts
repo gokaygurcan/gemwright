@@ -8,15 +8,21 @@ import { reportedBankGold } from './bank-rules';
 import { add, Beliefs, type Context, difference, empty, type Outcome, round } from './beliefs';
 import { CareMemory } from './care-memory';
 import { goods, honestly, usual, value, worth } from './choose';
+import { type Corridor, inCorridor } from './corridor';
 import { consider, journeys } from './deliberate';
 import type { Encounter } from './encounter';
+import { Excursion } from './excursion';
 import { Fight, motion } from './fight';
+import { Hazards } from './hazard';
 import type { HistoryEvent } from './history';
 import { kindOf } from './inventory';
+import { JourneyPrices } from './journey-prices';
 import { foreseeHarvest, foreseeTrade, WEAR_REASONS } from './knowledge';
 import type { Locomotion } from './motion';
 import { bodyOf } from './motion';
+import type { Motivation } from './motivation';
 import type { Places } from './places';
+import { layerOf } from './recipes';
 import { Self, weaponSkills } from './self';
 import type { Spawner } from './spawns';
 import { Things } from './things';
@@ -42,6 +48,10 @@ const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 // what it brings is recorded against that prediction. Its beliefs are its whole history re-lived:
 // replaying every past perception through the current mind, so what it has learned since about
 // learning applies to all it has lived.
+
+// A place to go to and what it would bring (deliberate.ts journeys).
+type Journey = ReturnType<typeof journeys> extends Generator<infer T> ? T : never;
+
 export class Mind {
   private readonly beliefs = new Beliefs();
   // What it is: its skills, stats and what they make it able to do (self.ts).
@@ -106,6 +116,10 @@ export class Mind {
   private readonly traits: Traits;
   private readonly trade?: ReadonlySet<string>;
   // The skills of its trade, as given.
+  // The skills it grows on purpose: its trade's and the ones that support it. Without a trade, any.
+  private get grows(): ReadonlySet<string> | undefined {
+    return this.trade && new Set([...this.trade, ...this.supporting]);
+  }
   get tradeSkills(): readonly string[] {
     return [...(this.trade ?? [])];
   }
@@ -154,6 +168,9 @@ export class Mind {
       refusedDrops: this.refusedDrops,
       unworn: this.unworn,
       unwearable: this.unwearable,
+      motivation: this.motivation,
+      excursion: { ...this.excursion },
+      gaveUp: this.gaveUp,
       places: this.places?.snapshot(),
       menus: this.menus,
       roots: this.roots,
@@ -167,7 +184,9 @@ export class Mind {
   restore(snapshot: ReturnType<Mind['snapshot']>) {
     // Health is what it is (self.ts); a checkpoint from before kept it here.
     // Its places are restored with them (shadow.ts awaken), not here.
-    const { beliefs, fight, self, care, things, ventures, places: _places, ...rest } = snapshot;
+    const { beliefs, fight, self, care, things, ventures, places: _places, excursion, ...rest } = snapshot;
+    // The excursion under way goes on with what it had left (excursion.ts).
+    if (excursion) Object.assign(this.excursion, excursion);
     this.situated = { at: '', carried: 0, creatures: 0 };
     this.weights.clear();
     if (care) Object.assign(this.care, care);
@@ -314,6 +333,24 @@ export class Mind {
   // What the shard would not let it wear (an item of another race, too heavy for its hands): never
   // offered to be put on again.
   private readonly unworn = new Set<number>();
+  // Its world while it travels (corridor.ts): set when a plan sets out beyond its screen (intent.ts).
+  corridor?: Corridor;
+  // The detours it has taken since what it is after last moved on (excursion.ts).
+  readonly excursion = new Excursion();
+  // What it is after now, and how far (motivation.ts): taken on and given up as it lives.
+  motivation?: Motivation;
+  // Where it died, was set upon or its walk failed (hazard.ts).
+  private readonly hazards = new Hazards();
+  // How hazardous a spot has been to it, between 0 and 1; none on ground the guards keep.
+  hazard(spot: { x: number; y: number }) {
+    return this.guardedAt(spot) ? 0 : this.hazards.of(spot, this.care.deaths);
+  }
+  // Tries in a row of each plan that brought nothing where it expected something.
+  private readonly misses = new Map<string, number>();
+  // How often something has befallen it (a blow, a death, a refusal, another kind of place...).
+  disrupted = 0;
+  // What it last let go for want of any way to it, and when.
+  readonly gaveUp = new Map<string, number>();
   // Kinds the shard said it may not wear, with the reason (only females, males, elves or gargoyles).
   private readonly unwearable = new Set<string>();
   // Whom it passes by (knowledge.ts passedBy), as its hover or its name showed it.
@@ -344,6 +381,9 @@ export class Mind {
     if (this.matters(event.kind, data, health?.current)) {
       this.noticed++;
       this.changedBy = event.kind;
+      // What befalls it, not what its own work moves in and out of its pack: a plan done again
+      // undisturbed is weighed anew after one of these (intent.ts).
+      if (layerOf(event.kind) !== 'recipe') this.disrupted++;
     }
     if (
       (event.kind === 'self' &&
@@ -385,6 +425,18 @@ export class Mind {
         break;
       case 'training':
         this.supporting = data.skills as string[];
+        break;
+      case 'route-failed': {
+        // Where its walk failed: ground it weighs as hazardous (hazard()).
+        const from = data.from as { x?: number; y?: number } | undefined;
+        if (from?.x !== undefined && from.y !== undefined) this.hazards.mark(event.at, { x: from.x, y: from.y });
+        break;
+      }
+      case 'motivation':
+        this.revision++;
+        if (data.ended === 'no way' && this.motivation)
+          this.gaveUp.set(this.motivation.skill ?? this.motivation.want, event.at);
+        this.motivation = (data.motivation as Motivation | null) ?? undefined;
         break;
       case 'wear-refused':
         this.revision++;
@@ -571,6 +623,10 @@ export class Mind {
         if (Number(data.key) !== this.things.self || by === undefined || by === this.attempt?.object) break;
         const amount = (data.value as { amount: number }).amount;
         if (this.attempt) this.attempt.harm += amount;
+        // Set upon by one it was not fighting: a place to remember as hazardous (hazard()).
+        if (this.harmed?.by !== by && this.where) {
+          this.hazards.mark(event.at, this.where);
+        }
         this.harmed = { by, amount: (this.harmed?.by === by ? this.harmed.amount : 0) + amount };
         break;
       }
@@ -761,6 +817,20 @@ export class Mind {
     const attempt = this.attempt;
     if (!attempt) return;
     this.attempt = undefined;
+    // Hurt by another and alive: being struck by it is an episode of its own (v3.md), what that
+    // creature does to it learned short of death too.
+    const harmed = this.harmed;
+    if (harmed && harmed.by !== attempt.object) {
+      const name = this.things.names.get(harmed.by) ?? 'unknown';
+      this.beliefs.learn(
+        `struck by ${name}`,
+        attempt.context,
+        { ...empty(), seconds: round((at - attempt.at) / 1000), health: -harmed.amount },
+        () => 0
+      );
+      this.write('harmed', { by: harmed.by, name, amount: harmed.amount }, at);
+      this.harmed = undefined;
+    }
     // A tool — or a person — used on its own that answered with nothing: no point trying again.
     const tool = /^double-click (?:my )?(.+)$/.exec(attempt.key)?.[1];
     if (tool && !this.roots[tool]) this.probed.add(tool);
@@ -789,6 +859,13 @@ export class Mind {
       this.drift(attempt.key, 'boldness', outcome.died || observed.died ? outcome.died - observed.died : undefined);
       this.drift(attempt.key, 'greed', relative(goods(observed), goods(outcome), usually.gold));
       this.drift(attempt.key, 'diligence', relative(observed.skill, outcome.skill, usually.skill));
+      // A routine whose tries keep bringing nothing where it expected something is searched again
+      // (v3.md): three such tries in a row befall it; one is only luck.
+      const expected = goods(outcome) > 0 || outcome.skill > 0 || outcome.killed > 0;
+      const nothing = goods(observed) <= 0 && !(observed.skill > 0) && !(observed.killed > 0);
+      const misses = expected && nothing ? (this.misses.get(attempt.key) ?? 0) + 1 : 0;
+      this.misses.set(attempt.key, misses);
+      if (misses === 3) this.disrupted++;
     }
     if (attempt.choice)
       this.write('considered', {
@@ -810,7 +887,7 @@ export class Mind {
       0
     );
     this.beliefs.learn(attempt.key, attempt.context, observed, (o) =>
-      value(o, this.traits, rates, carried, this.trade, this.price)
+      value(o, this.traits, rates, carried, this.grows, this.price)
     );
     this.ventures.remember(attempt.key, attempt.where);
   }
@@ -844,7 +921,7 @@ export class Mind {
     const { carried } = this.situation();
     const rates = usual([this.beliefs.lived], this.trade);
     const worthOf = (o: Outcome) =>
-      value(honestly(key, o, this.traits), this.traits, rates, carried, this.trade, this.price);
+      value(honestly(key, o, this.traits), this.traits, rates, carried, this.grows, this.price);
     const expected = worthOf(outcome);
     // What the wiki promises beyond what its few tries have shown, hoped for as far as it is curious
     // and as little as it has tried.
@@ -1064,6 +1141,15 @@ export class Mind {
   through(key: string, button: number) {
     return this.links[`${key} ${button}`];
   }
+  // A plan its tries have shown brings nothing at all: no goods, no skill, no kill (a craft menu's
+  // button pressed with nothing to craft with).
+  fruitless(key: string) {
+    if (!this.knows(key)) return false;
+    const known = this.appraise(key);
+    if (!known || known.n < 3) return false;
+    const { gained, skill, killed } = known.outcome;
+    return !Object.values(gained).some((n) => n > 0) && !(skill > 0) && !(killed > 0);
+  }
   asksTarget(name: string) {
     return this.targetTools.has(name);
   }
@@ -1247,9 +1333,15 @@ export class Mind {
     return this.traits;
   }
 
-  journeys() {
-    return journeys(this.deliberation());
+  journeys(): Iterable<Journey> {
+    return this.journeyPrices.get(
+      this.where,
+      [this.motivation, this.corridor, this.ventures.revision, this.disrupted],
+      this.traits.patience,
+      () => [...journeys(this.deliberation())]
+    );
   }
+  private readonly journeyPrices = new JourneyPrices<Journey>();
 
   consider() {
     return consider(this.deliberation());
@@ -1269,8 +1361,11 @@ export class Mind {
       market: this.price,
       steps: this.steps,
       // Where it may go, and has not learned its hands cannot walk to from here.
-      allowed: (p: { x: number; y: number; z?: number }) => this.allowed(p) && this.reachable(p),
-      tile: tileSeconds(bodyOf(this))
+      allowed: (p: { x: number; y: number; z?: number }) =>
+        this.allowed(p) && (!this.corridor || inCorridor(this.corridor, p)) && this.reachable(p),
+      tile: tileSeconds(bodyOf(this)),
+      // Where it died within the hour: places that have been deadly to it.
+      deaths: this.care.deaths
     };
   }
 

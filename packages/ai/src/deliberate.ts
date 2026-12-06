@@ -24,11 +24,17 @@ export interface Deliberation {
   allowed?: (p: { x: number; y: number }) => boolean;
   // What a tile takes it, as it moves now (travel.ts).
   tile?: number;
+  // Where it died lately (care-memory.ts).
+  deaths?: readonly { x?: number; y?: number }[];
 }
 
-export function* journeys({ where, fight, health, ventures, things, steps, allowed, tile }: Deliberation) {
+export function* journeys({ where, fight, health, ventures, things, steps, allowed, tile, deaths }: Deliberation) {
   if (!where) return;
   const forecasts = new Map<string, ReturnType<Fight['foresee']>>();
+  const forecast = (kind: string) => {
+    if (!forecasts.has(kind)) forecasts.set(kind, fight.foresee(kind, health));
+    return forecasts.get(kind);
+  };
   for (const venture of ventures.ahead(
     where,
     new Set(),
@@ -38,9 +44,20 @@ export function* journeys({ where, fight, health, ventures, things, steps, allow
     tile
   )) {
     if (!venture.key.startsWith('attack ')) continue;
-    if (!forecasts.has(venture.key)) forecasts.set(venture.key, fight.foresee(venture.key.slice(7), health));
-    const expected = forecasts.get(venture.key);
-    if (expected) yield { ...venture, expected: scale({ ...empty(), ...expected }, venture.chance) };
+    const kind = venture.key.slice(7);
+    const expected = forecast(kind);
+    if (!expected) continue;
+    // A place is as dangerous as everything it keeps (each other kind by its share) and as deadly as
+    // it has been to it (each death there within the hour), not only as the kind it goes for.
+    let survives = 1 - (expected.died ?? 0);
+    for (const [other, share] of Object.entries('around' in venture ? (venture.around ?? {}) : {}))
+      if (other !== kind) survives *= 1 - Math.min(1, (forecast(other)?.died ?? 0) * share);
+    const here = venture.where;
+    const fallen = (deaths ?? []).filter(
+      (d) => d.x !== undefined && d.y !== undefined && Math.max(Math.abs(d.x - here.x), Math.abs(d.y - here.y)) <= 18
+    ).length;
+    survives /= 1 + fallen;
+    yield { ...venture, expected: scale({ ...empty(), ...expected, died: 1 - survives }, venture.chance) };
   }
 }
 

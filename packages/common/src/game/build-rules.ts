@@ -41,8 +41,33 @@ type ClassFacts = {
   bodies?: number[];
   sb?: string[];
   t?: string;
+  l?: number;
+  n?: string;
+  a?: 1;
 };
 const classes: Record<string, ClassFacts> = {};
+// Craft resources (ResourceInfo.cs CraftResourceInfo): each metal, wood, leather and scale with its
+// colour, the line a hover adds naming it (none for a standard one: CraftResources.IsStandard) and the
+// types made of it.
+const standardResources = new Set(['Iron', 'RegularLeather', 'RegularWood']);
+const resources = [
+  ...scripts
+    .map((file) => file.text)
+    .join('\n')
+    .matchAll(
+      /new\s+CraftResourceInfo\(\s*(0x[0-9a-f]+|\d+)\s*,\s*(\d+)\s*,\s*"[^"]*"\s*,\s*[\w.]+\s*,\s*CraftResource\.(\w+)((?:\s*,\s*typeof\(\w+\))*)\s*\)/gi
+    )
+].map(([, hue = '0', cliloc = '0', resource = '', types = '']) => ({
+  hue: Number(hue),
+  cliloc: Number(cliloc),
+  ...(standardResources.has(resource) ? { standard: 1 } : {}),
+  types: [...types.matchAll(/typeof\((\w+)\)/g)].map((m) => m[1] ?? '')
+}));
+// A potion's name is its effect's (BasePotion.LabelNumber: 1041314 + PotionEffect).
+const potionEffects = (/enum\s+PotionEffect\s*\{([^}]*)\}/.exec(scripts.map((file) => file.text).join('\n'))?.[1] ?? '')
+  .split(',')
+  .map((member) => member.trim())
+  .filter(Boolean);
 const doorArgs = new Map<string, RegExpMatchArray[]>();
 const scrollArgs = new Map<string, [number, number]>();
 const creatureBodies = new Map<string, string>();
@@ -136,6 +161,18 @@ for (const { text, engine: core } of sources) {
     // What one weighs (Pickaxe: `Weight = 11.0`, or `DefaultWeight { get { return 4.0; } }`).
     const weight = getter('DefaultWeight') ?? /[\s.]Weight\s*=\s*([\d.]+)\s*;/.exec(body)?.[1];
     if (weight && Number.isFinite(Number.parseFloat(weight))) facts.w = Number.parseFloat(weight);
+    // Abstract: no thing in the world is one of it, only of its kinds.
+    if (/\babstract\s+(?:partial\s+)?$/.test(text.slice(Math.max(0, match.index - 40), match.index))) facts.a = 1;
+    // The name its hover shows (Item.AddNameProperty): its own LabelNumber, or a Name it is given.
+    const label = /override\s+int\s+LabelNumber\s*(?:=>|\{\s*get\s*(?:=>|\{\s*return))\s*([^;]+);/
+      .exec(body)?.[1]
+      ?.trim();
+    if (label && /^\d+$/.test(label)) facts.l = Number(label);
+    const effect = /:\s*base\(\s*(?:0x[0-9a-f]+\s*,\s*)?PotionEffect\.(\w+)\s*\)/i.exec(body)?.[1];
+    if (facts.l === undefined && effect && potionEffects.includes(effect))
+      facts.l = 1041314 + potionEffects.indexOf(effect);
+    const named = /\n\s*Name\s*=\s*"([^"]+)"\s*;/.exec(body)?.[1];
+    if (named) facts.n = named;
     const skill = /SkillName\s+DefSkill[\s\S]{0,80}?SkillName\.(\w+)/.exec(body)?.[1];
     if (skill) facts.s = skill;
     if (/Race\s+RequiredRace[\s\S]{0,80}?Race\.Gargoyle/.test(body)) facts.r = 1;
@@ -191,8 +228,12 @@ const doorPairs = new Map<number, number>();
 for (const [name, matches] of doorArgs)
   if (descends(name, 'BaseDoor') || descends(name, 'BaseSliding'))
     for (const [, closed, perFacing, open] of matches)
-      for (let facing = 0; facing < (perFacing ? 8 : 1); facing++)
+      for (let facing = 0; facing < (perFacing ? 8 : 1); facing++) {
         doorPairs.set(Number(closed) + 2 * facing, Number(open) + 2 * facing);
+        // A door shows its open look as well as its closed one.
+        const facts = classes[name];
+        if (facts) facts.g = [...new Set([...(facts.g ?? []), Number(closed) + 2 * facing, Number(open) + 2 * facing])];
+      }
 for (const line of readFileSync(join(root, 'Data/Components/doors.txt'), 'utf8').split('\n').slice(3))
   for (const piece of line.split('\t').slice(1, 9).map(Number)) if (piece > 0) doorPairs.set(piece, piece + 1);
 const doors = [...doorPairs].sort((a, b) => a[0] - b[0]);
@@ -336,7 +377,7 @@ const output = new URL('./rules.json', import.meta.url).pathname;
 const source = 'ServUO Server and Scripts at the pinned revision';
 writeFileSync(
   output,
-  `${JSON.stringify({ schemaVersion: 1, source, classes, sb, reagents, races, skills, maps, smallOre, water, harvest, doors, spellScrolls, manaByCircle, stations, world, gates, shrink })}\n`
+  `${JSON.stringify({ schemaVersion: 1, source, classes, sb, reagents, races, skills, maps, smallOre, water, harvest, doors, spellScrolls, manaByCircle, stations, world, gates, shrink, resources })}\n`
 );
 writeFileSync(
   new URL('./creatures.json', import.meta.url).pathname,

@@ -21,6 +21,11 @@ interface ClassFacts {
   sb?: string[];
   // Its title as its name shows it ("the blacksmith").
   t?: string;
+  // The name its hover shows: its own LabelNumber, or a Name it is given.
+  l?: number;
+  n?: string;
+  // Abstract: nothing is one of it, only of its kinds.
+  a?: 1;
 }
 type Tiles = { land: number[]; statics: number[] };
 type BySex = { female: number[]; male: number[] };
@@ -48,6 +53,7 @@ interface Rules {
   manaByCircle: number[];
   world: { roads: number[]; houseKey: number; bodyParts: string[]; fished: string[] };
   stations: { anvils: number[]; forges: number[]; smelting: number[]; heat: number[] };
+  resources: { hue: number; cliloc: number; standard?: 1; types: string[] }[];
   harvest: { trees: Tiles; rock: Tiles; ores: { type: string; skill: number; hue: number }[] };
   shrink: Record<string, number>;
 }
@@ -62,6 +68,8 @@ export const smallOre = data.smallOre;
 export const fishableWater = data.water;
 // What lumberjacking and mining tools work on (Lumberjacking.cs, Mining.cs), and the ores mining yields.
 export const harvestTiles = data.harvest;
+// Craft resources: each metal, wood and leather, its colour, its hover line and the types made of it.
+export const craftResources = data.resources;
 // Each door's closed and open graphics (ServUO door classes and Data/Components/doors.txt).
 export const doorGraphics = data.doors;
 // The scroll of a spell, by the spell's number as clients cast it (ServUO's 0-based id plus one).
@@ -130,6 +138,28 @@ export const classesShowing = (graphic: number): readonly string[] => {
   }
   return byGraphic.get(graphic) ?? [];
 };
+// The name an item's hover shows (Item.AddNameProperty): the Name it is given, else its label, which
+// by default is its graphic's (Item.LabelNumber).
+export const nameShown = (name: string, graphic: number): { cliloc: number } | { text: string } =>
+  inherited(name, (f) => (f.n !== undefined ? { text: f.n } : f.l !== undefined ? { cliloc: f.l } : undefined)) ?? {
+    cliloc: graphic < 0x4000 ? 1020000 + graphic : 1078872 + graphic
+  };
+let byLook: Map<number, string[]> | undefined;
+// Every type that may show a graphic: those that declare it and those a vendor sells under it (a
+// blank scroll, whose graphic its constructor passes on).
+export const typesLooking = (graphic: number): readonly string[] => {
+  if (!byLook) {
+    byLook = new Map();
+    // Its own graphic or the one it inherits: a greater heal potion shows its base's bottle.
+    for (const name of Object.keys(classes))
+      if (isA(name, 'Item'))
+        for (const shown of graphicsOf(name)) byLook.set(shown, [...(byLook.get(shown) ?? []), name]);
+    for (const list of Object.values(lists))
+      for (const [type, , shown] of list.sells) byLook.set(shown, [...new Set([...(byLook.get(shown) ?? []), type])]);
+  }
+  return [...new Set([...classesShowing(graphic), ...(byLook.get(graphic) ?? [])])].filter((type) => !classes[type]?.a);
+};
+export const baseOf = (name: string) => classes[name]?.b;
 export const weightOf = (name: string) => inherited(name, (f) => f.w);
 export const hueOf = (name: string) => inherited(name, (f) => f.hue);
 export const skillOf = (name: string) => inherited(name, (f) => f.s);
@@ -138,6 +168,8 @@ export const bodiesOf = (name: string): number[] => inherited(name, (f) => f.bod
 // The harvest system a class works when used: its own, else its base's, unless it is used its own
 // Ranged weapons by graphic: the ammunition each fires, its reach and seconds per shot (ServUO
 // BaseRanged classes: AmmoType, DefMaxRange, MlSpeed).
+// A ranged weapon's ammunition, reach and seconds per shot (BaseRanged), by type.
+export const rangedOf = (name: string) => inherited(name, (f) => f.rw);
 export const rangedWeapons = () =>
   kindsOf('BaseRanged').flatMap((type) => {
     const stats = inherited(type, (f) => f.rw);

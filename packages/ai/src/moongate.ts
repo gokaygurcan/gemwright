@@ -1,9 +1,9 @@
 import { GHOST_BODIES } from '@gemwright/common/game/bodies';
-import { moongate } from '@gemwright/common/game/items';
 import { moongateList } from '@gemwright/common/game/rules';
 import { moongateDestination } from '@gemwright/network/gumps';
 import type { PlayerSession } from '@gemwright/network/session';
 
+import { identify, mayBe } from './knowledge';
 import { screenOf } from './perceive';
 
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
@@ -23,7 +23,8 @@ export async function takeMoongate(
   if (!(await walk({ ...leg, range: 1 }, going))) return false;
   const gate = [...world.entities.values()].find(
     (e) =>
-      e.graphic === moongate &&
+      e.kind === 'item' &&
+      mayBe(identify(e as Parameters<typeof identify>[0]), 'PublicMoongate') &&
       e.position &&
       away(e.position, leg) <= 1 &&
       world.position &&

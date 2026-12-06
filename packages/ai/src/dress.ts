@@ -1,4 +1,5 @@
 import { TileFlag } from '@gemwright/common/assets/tiledata';
+import { GHOST_BODIES } from '@gemwright/common/game/bodies';
 import { CommandRejected } from '@gemwright/network/errors';
 import { Layer } from '@gemwright/network/layers';
 import type { PlayerSession } from '@gemwright/network/session';
@@ -78,6 +79,10 @@ export async function shed(
   tell: (doing: string) => void
 ) {
   const screen = screenOf(session);
+  // Dead, the only thing it does is get itself resurrected (live.ts rebirth): a ghost puts nothing
+  // down, and the shard would refuse it anyway ("I am dead and cannot do that").
+  const dead = () => GHOST_BODIES.has(screen.entities.get(screen.serial ?? -1)?.graphic ?? 0);
+  if (dead()) return false;
   const robes = () => {
     const has = mind.has();
     // Its bank box's too, while the box is open on its screen.
@@ -86,7 +91,7 @@ export async function shed(
   };
   if (!robes().length) return true;
   let tries = 0;
-  for (let robe = robes()[0]; robe !== undefined && !stopping(); robe = robes()[0]) {
+  for (let robe = robes()[0]; robe !== undefined && !stopping() && !dead(); robe = robes()[0]) {
     tell(`putting down a death robe (try ${++tries})`);
     if (!screen.entities.has(robe)) {
       missing(robe);

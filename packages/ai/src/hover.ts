@@ -35,7 +35,8 @@ export async function hover(
       await Bun.sleep(pause);
       continue;
     }
-    for (const serial of unanswered)
+    // What is gone is forgotten: whatever appears under its serial again is looked at again.
+    for (const serial of asked)
       if (!screen.entities.has(serial)) {
         unanswered.delete(serial);
         asked.delete(serial);
@@ -74,5 +75,23 @@ export async function hover(
       else asked.delete(next);
     });
     await Bun.sleep(pause);
+  }
+}
+
+// Waking, it looks closer at everything it carries before deciding anything: what each thing is, not
+// only how it looks. What does not answer the loop above asks again.
+export async function lookOver(session: PlayerSession, mind: Mind, stopping: () => boolean) {
+  const screen = screenOf(session);
+  for (const serial of [...mind.belongings().keys()]) {
+    const item = screen.entities.get(serial);
+    if (
+      stopping() ||
+      item?.kind !== 'item' ||
+      item.properties ||
+      bodily.has(item.layer ?? -1) ||
+      !mind.carrying(serial)
+    )
+      continue;
+    await session.inspectProperties(serial).catch(() => undefined);
   }
 }

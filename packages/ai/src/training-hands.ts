@@ -1,4 +1,4 @@
-import { spellbook } from '@gemwright/common/game/items';
+import { craftSystemOf } from '@gemwright/common/game/rules';
 import { gumpCommands } from '@gemwright/network/gumps';
 import { Layer } from '@gemwright/network/layers';
 import { ShardCraft, ShardMessage } from '@gemwright/network/replies';
@@ -6,6 +6,7 @@ import type { PlayerSession } from '@gemwright/network/session';
 
 import { descendants } from './bank-space';
 import { buttonFor } from './gump-flow';
+import { identify, isAnyKind, isKind, typesShowing } from './knowledge';
 import type { Step } from './options';
 import { screenOf } from './perceive';
 
@@ -25,7 +26,9 @@ const stopped = [ShardCraft.toolWornOut, ShardCraft.stationMessage, 1044037, 104
 export function spellbookAtHand(world: ReturnType<typeof screenOf>) {
   const pack = [...world.entities.values()].find((i) => i.parent === world.serial && i.layer === Layer.Backpack);
   return [...world.entities.values()].some(
-    (i) => i.graphic === spellbook && (i.parent === world.serial || (pack !== undefined && i.parent === pack.serial))
+    (i) =>
+      isKind(identify(i).join('/'), 'Spellbook') &&
+      (i.parent === world.serial || (pack !== undefined && i.parent === pack.serial))
   );
 }
 
@@ -58,7 +61,7 @@ export class TrainingHands {
   async learn(step: Extract<Step, { verb: 'learn-spell' }>, going: Going) {
     const world = this.world;
     if (world.target || !(await going())) return false;
-    const book = this.carried().find((i) => i.graphic === spellbook);
+    const book = this.carried().find((i) => isKind(identify(i).join('/'), 'Spellbook'));
     if (!book) return false;
     const before = new Set(world.journal);
     if (step.probe) {
@@ -74,7 +77,7 @@ export class TrainingHands {
       }
       if (world.target) this.session.target(null);
     } else {
-      const scroll = this.carried().find((i) => i.graphic === step.scroll);
+      const scroll = this.carried().find((i) => isAnyKind(identify(i).join('/'), typesShowing(step.scroll)));
       if (!scroll) return false;
       const amount = scroll.amount ?? 1;
       // The book already holding it (500179, "That spell is already present in that spellbook"), the
@@ -104,7 +107,10 @@ export class TrainingHands {
   async craft(step: Extract<Step, { verb: 'craft' }>, going: Going) {
     const world = this.world;
     if (world.target || !(await going())) return false;
-    const tool = this.carried().find((i) => step.tools.includes(i.graphic));
+    const tool = this.carried().find((i) => {
+      const types = identify(i);
+      return types.length > 0 && types.every((type) => craftSystemOf(type) === step.system);
+    });
     if (!tool) return false;
     const seen = new Set(world.gumps.values());
     const menu = () =>

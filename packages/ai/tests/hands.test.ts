@@ -94,7 +94,8 @@ test('a closed door in the way is opened', async () => {
     pathAsync: async () => [
       { x: 10, y: 11, z: 0 },
       { x: 10, y: 12, z: 0 }
-    ]
+    ],
+    tile: () => ({ flags: 0, height: 0, layer: 0, name: '' })
   } as unknown as Terrain;
   expect(await new Hands(session, terrain).do({ verb: 'walk', x: 10, y: 12, range: 0 }, () => true)).toBe(true);
   expect(sent).toEqual(['use 7']);
@@ -354,4 +355,50 @@ test('a pet is released by name, and the shard asking if it is sure is answered 
   expect(said).toEqual(['a horse release']);
   expect(replies).toEqual([[77, 900, 2]]);
   expect(noticed).toContainEqual({ kind: 'care', action: 'released', serial: 30 });
+});
+
+// One motivation at several equivalent places (v3.md): a walk to any bank, put by a teleporter beside
+// another bank than the one it set out for, finishes at the one now nearest.
+test('after a teleporter it goes on to the equivalent place now nearest', async () => {
+  const { session, world } = client();
+  Object.assign(session, {
+    walk: async (direction: number) => {
+      if (world.position.direction !== direction) {
+        world.position.direction = direction;
+        return true;
+      }
+      const [dx, dy] = steps[direction] ?? [0, 0];
+      world.position = { ...world.position, x: world.position.x + dx, y: world.position.y + dy };
+      if (world.position.x === 12) world.position = { ...world.position, x: 500, y: 500 };
+      return true;
+    },
+    resyncPosition: async () => true
+  });
+  const terrain = {
+    pathAsync: async (start: { x: number; y: number }, goal: { x: number; y: number }) =>
+      start.x < goal.x ? [{ x: start.x + 1, y: start.y, z: 0 }] : []
+  } as unknown as Terrain;
+  const hands = new Hands(session, terrain);
+  const goals: { x: number; y: number }[] = [];
+  hands.reach = {
+    route: (from: { x: number }, to: { x: number; y: number }) => {
+      goals.push(to);
+      return from.x < 100
+        ? {
+            steps: 2,
+            legs: [
+              { kind: 'teleport', x: 12, y: 10, z: 0 },
+              { kind: 'walk', ...to, z: 0 }
+            ]
+          }
+        : { steps: 1, legs: [{ kind: 'walk', ...to, z: 0 }] };
+    }
+  } as unknown as NonNullable<Hands['reach']>;
+  const banks = [
+    { x: 900, y: 500 },
+    { x: 505, y: 500 }
+  ];
+  expect(await hands.do({ verb: 'walk', x: 900, y: 500, range: 3, any: banks }, () => true)).toBe(true);
+  expect(world.position.x).toBeLessThan(510);
+  expect(goals.at(-1)).toMatchObject({ x: 505, y: 500 });
 });

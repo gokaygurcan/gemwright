@@ -6,17 +6,19 @@ import {
   bankBatch,
   bankSteps,
   depositing,
-  inspectStored,
   mayHunt,
   overload,
   storedEquipment,
   storedRobes,
+  storedSpellbook,
   tooling
 } from './banking';
 import type { Outcome } from './beliefs';
 import { sales } from './commerce';
 import { equipmentToKeep, weaponSkill } from './inventory';
-import { foreseeHarvest, foreseeSmelt, harvestBy, isForge, isStation } from './knowledge';
+import { foreseeHarvest, foreseeSmelt, harvestBy, mayBeForge, mayBeStation } from './knowledge';
+import { looting } from './looting';
+import { markRune } from './magic-travel';
 import type { Treatment } from './medicine';
 import type { Mind } from './mind';
 import { bodyOf, movement } from './motion';
@@ -24,6 +26,7 @@ import { practice } from './practice';
 import { productionIncome } from './production';
 import { craftSkill } from './self';
 import type { Terrain, WorkTile } from './terrain';
+import { learnScrolls } from './training-spells';
 import { bankRoom, guards, insurance, mountCare, recovering, recovery, safety, scavenging } from './upkeep';
 
 // What its hands do, one client verb at a time (hands.ts).
@@ -36,10 +39,21 @@ export type Step =
   | { verb: 'clear-bank'; serial: number }
   | { verb: 'practice'; skill: string; serial?: number; ground?: boolean; delay: number; spell?: number }
   // `trying`: walked whatever its memory says of the way (a ghost, whom nothing can harm, always tries).
-  | { verb: 'walk'; x: number; y: number; range: number; running?: boolean; flying?: boolean; trying?: boolean }
+  | {
+      verb: 'walk';
+      x: number;
+      y: number;
+      range: number;
+      running?: boolean;
+      flying?: boolean;
+      trying?: boolean;
+      // Places that serve as well as this one (any bank): taken instead when one is nearer on the way.
+      any?: readonly { x: number; y: number }[];
+    }
   | { verb: 'seek'; kind: string; x: number; y: number; z?: number; range: number }
   | { verb: 'use'; serial: number; gump?: number }
   | { verb: 'equip'; serial: number; layer: number }
+  | { verb: 'loot'; serial: number }
   | { verb: 'stow'; serial: number }
   | { verb: 'inspect'; serial: number }
   | { verb: 'drop'; serial: number; amount?: number }
@@ -54,6 +68,8 @@ export type Step =
   | {
       verb: 'buy';
       graphic: number;
+      // The type it means to buy: among offers that look alike, the one whose hover names it.
+      item?: string;
       price: number;
       amount?: number;
       training?: boolean;
@@ -62,7 +78,7 @@ export type Step =
       at?: { x: number; y: number };
     }
   | { verb: 'learn-spell'; spell: number; scroll: number; probe: boolean }
-  | { verb: 'craft'; skill: string; tools: number[]; group: number; label: number; spell?: number }
+  | { verb: 'craft'; skill: string; system: string; group: number; label: number; spell?: number }
   | { verb: 'sell'; vendor: number; items: number[] }
   | { verb: 'sell-to'; x: number; y: number; range?: number; types: string[]; names: string[]; except?: number[] }
   | { verb: 'gump-response'; gump: number; button: number }
@@ -142,6 +158,7 @@ export function options(
   const reserved = new Set(training.flatMap((o) => o.consumes ?? []));
   found.push(
     ...scavenging(mind, terrain),
+    ...looting(mind),
     ...mountCare(mind, vendors),
     ...releasing(mind),
     ...insurance(mind, bankers),
@@ -177,13 +194,15 @@ export function options(
   }
   const forges = [
     ...forgesKnown.map((f) => ({ ...f, serial: undefined })),
-    ...[...(terrain?.findTiles({ land: [], statics: [...forgeGraphics] }) ?? [])].map((f) => ({
+    ...[...(terrain?.findTiles({ land: [], statics: [...terrain.named('forge')] }) ?? [])].map((f) => ({
       ...f,
       id: f.id ?? 0,
       serial: undefined
     })),
     ...[...mind.sights()]
-      .filter((e) => e.kind === 'item' && isForge(e.graphic ?? 0) && e.position)
+      .filter(
+        (e) => e.kind === 'item' && !!terrain && mayBeForge(mind.call(e.serial), terrain.named('forge')) && e.position
+      )
       .map((e) => ({ ...(e.position as Spot), id: e.graphic ?? 0, serial: e.serial }))
   ]
     .filter((forge) => mind.allowed(forge))
@@ -260,7 +279,10 @@ export function options(
         : rated(
             spot,
             away(here, spot),
-            mind.chance(`harvest ${tool} ${spot.x},${spot.y},${spot.z}`) * mind.availability(spot.x, spot.y),
+            // As likely to pay as it is to be worked in peace: where it died or was set upon lately pays less.
+            mind.chance(`harvest ${tool} ${spot.x},${spot.y},${spot.z}`) *
+              mind.availability(spot.x, spot.y) *
+              (1 - mind.hazard(spot)),
             haul(spot)
           );
     // Kept to some cities, the ground is looked for among the tiles listed inside them at start,
@@ -385,8 +407,9 @@ export function options(
   // Short of gold for something it wants: then what it keeps in its bank may be sold to pay for it.
   const short = [...found, ...tools].some((o) => (o.requiresGold ?? 0) > mind.funds());
   found.push(...sales(mind, vendors, bankers, terrain, reserved, short));
-  found.push(...inspectStored(mind, bankers));
   found.push(...storedEquipment(mind, bankers, terrain));
+  found.push(...storedSpellbook(mind, bankers));
+  found.push(...learnScrolls(mind));
   found.push(...storedRobes(mind, bankers));
   found.push(...tools);
   found.push(...interactions(mind, bankers, reserved));
@@ -411,6 +434,9 @@ export function options(
     found.filter((o) => o.id?.startsWith('smelt ')).flatMap((o) => o.consumes?.filter((id) => !mind.banked(id)) ?? [])
   );
   if (!overburdened) work.push(...depositing(mind, bankers, terrain, next?.prediction?.outcome?.died ?? 0, smeltable));
+  // At a town's bank, a rune marked to come back to by Recall (magic-travel.ts).
+  const marking = markRune(mind, bankers);
+  if (marking) work.push(marking);
   // Raised again and still weak: anything useful but a new fight (fighting back stays), or a rest.
   if (recovering(mind)) {
     const rest: Option = {
@@ -441,7 +467,7 @@ function interactions(
   const found: Option[] = [];
   if (!here) return found;
   const stations = [...mind.sights()]
-    .filter((entity) => entity.kind === 'item' && entity.position && isStation(entity.graphic ?? 0))
+    .filter((entity) => entity.kind === 'item' && entity.position && mayBeStation(mind.call(entity.serial)))
     .sort((a, b) => away(here, a.position as Spot) - away(here, b.position as Spot));
   const inputs = (key: string, also: { serial: number; amount: number }[] = []) => {
     const expected = mind.appraise(key)?.outcome;
@@ -496,6 +522,8 @@ function interactions(
       for (const button of menu.buttons) {
         const path = node.via.map((step) => ` > gump-response ${step.gump}:${step.button}`).join('');
         const key = `double-click ${address}${path} > gump-response ${menu.gump}:${button}`;
+        // A button that has brought nothing, tried and tried again, is pressed no more.
+        if (mind.fruitless(key)) continue;
         const supply = inputs(key, also);
         if (!supply) continue;
         found.push({
@@ -696,5 +724,3 @@ export function arming(mind: Mind, terrain: Terrain | undefined): Step[] {
     return layer ? [{ verb: 'equip' as const, serial, layer }] : [];
   });
 }
-
-const forgeGraphics = new Set([4017, ...Array.from({ length: 48 }, (_, i) => 6522 + i)]);

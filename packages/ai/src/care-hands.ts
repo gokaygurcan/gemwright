@@ -1,5 +1,4 @@
-import { GHOST_BODIES, HUMAN_ELF_BODIES } from '@gemwright/common/game/bodies';
-import { creatures } from '@gemwright/common/game/rules';
+import { GHOST_BODIES } from '@gemwright/common/game/bodies';
 import { skillId } from '@gemwright/common/game/skills';
 import { gumpButtons, gumpCommands } from '@gemwright/network/gumps';
 import { Layer } from '@gemwright/network/layers';
@@ -7,7 +6,7 @@ import { Notoriety, Opcode } from '@gemwright/network/opcodes';
 import { Stabling } from '@gemwright/network/replies';
 import type { PlayerSession } from '@gemwright/network/session';
 
-import { facts } from './knowledge';
+import { facts, identify, isKind, isPerson } from './knowledge';
 import type { Step } from './options';
 import { screenOf } from './perceive';
 
@@ -15,6 +14,10 @@ type Going = () => boolean | Promise<boolean>;
 type Notice = (kind: string, data: object) => void;
 const away = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+// Mark's spell id (catalogs/magery-spells.json), and a spell that fizzled (502632).
+const MARK = 45;
+const FIZZLE = 502632;
 
 export class CareHands {
   constructor(
@@ -155,7 +158,7 @@ export class CareHands {
       self.notoriety === Notoriety.murderer ||
       !offender?.position ||
       !world.position ||
-      !HUMAN_ELF_BODIES.has(offender.graphic) ||
+      !isPerson(identify(offender as Parameters<typeof identify>[0]).join('/')) ||
       ![Notoriety.criminal, Notoriety.murderer].includes(offender.notoriety ?? 0) ||
       away(world.position, offender.position) > 12
     )
@@ -178,13 +181,12 @@ export class CareHands {
       )?.cliloc;
     if (!(await this.until(() => reply() !== undefined, 4000, going))) return false;
     const answer = reply() === Stabling.claimed ? 'claimed' : reply() === Stabling.noneStabled ? 'none' : 'too-many';
-    const mounts = new Set(creatures.filter((c) => c.mount).flatMap((c) => c.bodies));
     const claimed = () =>
       [...world.entities.values()].filter(
         (e) =>
           !before.has(e.serial) &&
           e.kind === 'mobile' &&
-          mounts.has(e.graphic) &&
+          isKind(identify(e as Parameters<typeof identify>[0]).join('/'), 'BaseMount') &&
           e.position &&
           world.position &&
           away(e.position, world.position) <= 3
@@ -251,6 +253,17 @@ export class CareHands {
     const refused = [500118, 500352, 500324, 500326, 500015, 502625, 502630].includes(result()?.cliloc ?? 0);
     if (refused) return false;
     if (step.spell !== undefined) this.notice('care', { action: 'spell-known', spell: step.spell });
+    // A rune marked (Mark, not fizzled): remembered where, as the rune itself does not say.
+    const at = world.position;
+    if (step.spell === MARK && step.serial !== undefined && at && result()?.cliloc !== FIZZLE)
+      this.notice('care', {
+        action: 'rune-marked',
+        serial: step.serial,
+        x: at.x,
+        y: at.y,
+        z: at.z,
+        map: world.map ?? 1
+      });
     return this.until(() => Date.now() >= began + step.delay, step.delay + 100, going);
   }
 }

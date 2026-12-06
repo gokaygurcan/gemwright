@@ -1,9 +1,8 @@
-import { classesShowing, isA } from '@gemwright/common/game/rules';
 import { Opcode } from '@gemwright/network/opcodes';
 import type { PlayerSession } from '@gemwright/network/session';
 import type { Entity } from '@gemwright/network/world';
 
-import { facts } from './knowledge';
+import { facts, identify, isKind } from './knowledge';
 import { screenOf } from './perceive';
 
 export function descendants(items: Iterable<Entity>, root: number) {
@@ -36,7 +35,7 @@ export async function seeBank(session: PlayerSession, going: () => boolean | Pro
     const bank = [...world.entities.values()].find((e) => e.parent === world.serial && e.layer === 29);
     if (!bank || !(await going())) return false;
     const bag = descendants(world.entities.values(), bank.serial).find(
-      (i) => !opened.has(i.serial) && classesShowing(i.graphic).some((t) => isA(t, 'BaseContainer'))
+      (i) => !opened.has(i.serial) && i.kind === 'item' && isKind(identify(i).join('/'), 'BaseContainer')
     );
     if (!bag) return true;
     opened.add(bag.serial);

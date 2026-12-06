@@ -1,4 +1,3 @@
-import { bandage, healPotion } from '@gemwright/common/game/items';
 import { titled } from '@gemwright/common/game/rules';
 import { skillId } from '@gemwright/common/game/skills';
 import { Layer } from '@gemwright/network/layers';
@@ -7,7 +6,7 @@ import type { PlayerSession } from '@gemwright/network/session';
 import type { Entity } from '@gemwright/network/world';
 
 import { type Monster, monsters } from './monster-reference';
-import { familyOf, meleeWeapons, rangedWeapon, shootingWindow } from './weapons';
+import { familyOf, isAmmo, isMelee, rangedWeapon, shootingWindow } from './weapons';
 
 // ServUO creatures notice a fight within their perception range: 10 tiles for nearly every
 // monster (the BaseCreature constructor's rangePerception).
@@ -120,20 +119,19 @@ export function forecastFight(
   const world = session.world;
   const status = options.status ?? world.status ?? { hits: 0, maxHits: 0 };
   const inventory = carried(session);
-  const count = (graphic: number) =>
-    inventory.filter((item) => item.graphic === graphic).reduce((sum, item) => sum + (item.amount ?? 1), 0);
+  const count = (ammo: string) =>
+    inventory.filter((item) => isAmmo(item, ammo)).reduce((sum, item) => sum + (item.amount ?? 1), 0);
   const equipped =
     options.weapon ??
     world
       .childrenOf(world.serial ?? -1)
       .find(
         (item) =>
-          (item.layer === Layer.OneHanded || item.layer === Layer.TwoHanded) &&
-          (meleeWeapons.has(item.graphic) || rangedWeapon(item.graphic))
+          (item.layer === Layer.OneHanded || item.layer === Layer.TwoHanded) && (isMelee(item) || rangedWeapon(item))
       );
-  const bow = rangedWeapon(equipped?.graphic);
+  const bow = rangedWeapon(equipped);
   const weapon = bow && !count(bow.ammo) ? undefined : equipped;
-  const ownSkill = weapon ? skill(session, bow ? 'Archery' : familyOf(weapon.graphic)) : skill(session, 'Wrestling');
+  const ownSkill = weapon ? skill(session, bow ? 'Archery' : familyOf(weapon)) : skill(session, 'Wrestling');
   const stats = options.stats ?? statsOf(target);
   const catalogHits = average(stats?.hits, status.maxHits);
   const fraction = target.hits !== undefined && target.maxHits ? target.hits / target.maxHits : 1;
@@ -195,9 +193,9 @@ export function forecastFight(
     (world.poisonLevel ?? 0);
   const healing = skill(session, 'Healing');
   const healAmount =
-    Math.min(count(bandage), 1) * (10 + healing / 3 + skill(session, 'Anatomy') / 5) * (healing / (healing + 50));
+    Math.min(count('Bandage'), 1) * (10 + healing / 3 + skill(session, 'Anatomy') / 5) * (healing / (healing + 50));
   const potionAmount =
-    options.potionReady && count(healPotion) && !(world.poisonLevel ?? 0)
+    options.potionReady && count('BaseHealPotion') && !(world.poisonLevel ?? 0)
       ? Math.min(status.maxHits - status.hits, 20)
       : 0;
   const projection = {
@@ -269,13 +267,11 @@ export function selfState(session: PlayerSession, ghost: boolean): SelfState {
   const world = session.world;
   const me = world.serial ?? -1;
   const worn = world.childrenOf(me);
-  const held = worn.find(
-    (item) => (item.layer === Layer.OneHanded || item.layer === Layer.TwoHanded) && meleeWeapons.has(item.graphic)
-  );
+  const held = worn.find((item) => (item.layer === Layer.OneHanded || item.layer === Layer.TwoHanded) && isMelee(item));
   // The best weapon it could take out of its pack: the one of the family it is most skilled in.
   const spare = carried(session)
-    .filter((item) => meleeWeapons.has(item.graphic))
-    .sort((a, b) => skill(session, familyOf(b.graphic)) - skill(session, familyOf(a.graphic)))[0];
+    .filter((item) => isMelee(item))
+    .sort((a, b) => skill(session, familyOf(b)) - skill(session, familyOf(a)))[0];
   const here = world.position;
   // Who is fighting it. The swing packet (0x2F) reaches the attacker alone; a defender sees the
   // attacker's animation, sent to every client in view (ServUO Mobile.Animate: 0xE2 Attack or Spell,

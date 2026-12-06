@@ -22,8 +22,10 @@ function standing(people: [serial: number, x: number, call: string][] = []) {
       said.push(text);
       if (people.some(([, x, call]) => call.includes('Banker') && Math.abs(x - 10) <= 12)) world.shown.add(5);
     },
-    moveItem: async (serial: number) => {
+    moveItem: async (serial: number, to: number) => {
       moved.push(serial);
+      const item = entities.get(serial) as { parent?: number } | undefined;
+      if (item) item.parent = to;
     },
     inspectProperties: async () => {}
   } as unknown as PlayerSession;
@@ -45,4 +47,21 @@ test('nothing is put into a bank box the shard has not shown open', async () => 
   const c = standing([[20, 12, 'Banker/Person']]);
   expect(await c.hands.do({ verb: 'deposit', items: [9] }, () => true)).toBe(false);
   expect(c.moved).toEqual([]);
+});
+
+// Dunstan Miller at the Britain East bank, ~90 gold in his pack: he opened his box and walked off
+// with the gold. Whatever plan opens the box, what goes to the bank goes in at once.
+test('an opened bank box takes what goes to the bank, whatever plan opened it', async () => {
+  const c = standing([[20, 12, 'Banker/Person']]);
+  c.hands.toBank = () => [9];
+  expect(await c.hands.do({ verb: 'say', text: 'bank' }, () => true)).toBe(true);
+  expect(c.moved).toEqual([9]);
+});
+
+test('a deposit plan does not count as missing what its opened box already took', async () => {
+  const c = standing([[20, 12, 'Banker/Person']]);
+  c.hands.toBank = () => [9];
+  expect(await c.hands.do({ verb: 'say', text: 'bank' }, () => true)).toBe(true);
+  c.world.entities.delete(9);
+  expect(await c.hands.do({ verb: 'deposit', items: [9] }, () => true)).toBe(true);
 });
