@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@gemwright/idaa",
+  "description": "Intent-driven autonomous agents",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://gemwright.org/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gokaygurcan/gemwright.git",
+    "directory": "packages/idaa"
+  },
+  "engines": {
+    "bun": ">=1.4.3"
+  },
+  "scripts": {
+    "dev": "bun --env-file=../../.env --env-file=.env run src/dev.ts",
+    "generate:grounds": "bun run scripts/grounds.ts",
+    "generate:teleporters": "bun run scripts/teleporters.ts",
+    "generate:vendors": "bun src/build-vendors.ts",
+    "generate:way": "bun run scripts/way.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@gemwright/common": "workspace:*",
+    "@gemwright/network": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./ai": "./src/ai/index.ts"
+  },
+  "files": [
+    "src/"
+  ]
+}

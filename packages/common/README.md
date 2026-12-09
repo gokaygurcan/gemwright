@@ -17,6 +17,7 @@ Available imports:
 @gemwright/common/game/items
 @gemwright/common/game/layers
 @gemwright/common/game/maps
+@gemwright/common/game/properties
 @gemwright/common/game/skills
 @gemwright/common/codecs/huffman
 @gemwright/common/codecs/bwt
@@ -31,6 +32,13 @@ Available imports:
 @gemwright/common/config/types
 @gemwright/common/config/schema
 @gemwright/common/config/compatibility
+```
+
+`game/properties` (every equipment hover line and slayer) is generated from a ServUO checkout and the client's uncompressed `Cliloc.enu`:
+
+```sh
+bun src/game/build-properties.ts --servuo <ServUO> --cliloc <Cliloc.enu>
+bunx biome format --write src/game/properties.json
 ```
 
 ## License

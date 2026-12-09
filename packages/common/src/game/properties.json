@@ -1,0 +1,2921 @@
+{
+  "schemaVersion": 1,
+  "source": "ServUO equipment property lists and slayers, client Cliloc.enu",
+  "properties": {
+    "1017326": "clumsiness charges: ~1_val~",
+    "1017327": "feeblemind charges: ~1_val~",
+    "1017328": "weakness charges: ~1_val~",
+    "1017329": "healing charges: ~1_val~",
+    "1017330": "greater healing charges: ~1_val~",
+    "1017334": "harm charges: ~1_val~",
+    "1017339": "mana drain charges: ~1_val~",
+    "1017350": "identification charges: ~1_val~",
+    "1017396": "Balron Damnation",
+    "1018303": "Exceptional",
+    "1038021": "Blessed",
+    "1041645": "recovered from a shipwreck",
+    "1042886": "~1_NUMBERS_OF_SPELLS~ Spells",
+    "1049643": "cursed",
+    "1050039": "~1_NUMBER~ ~2_ITEMNAME~",
+    "1050043": "crafted by ~1_NAME~",
+    "1053099": "~1_oretype~ ~2_armortype~",
+    "1060400": "use best weapon skill",
+    "1060401": "damage increase ~1_val~%",
+    "1060403": "physical damage ~1_val~%",
+    "1060404": "cold damage ~1_val~%",
+    "1060405": "fire damage ~1_val~%",
+    "1060406": "poison damage ~1_val~%",
+    "1060407": "energy damage ~1_val~%",
+    "1060408": "defense chance increase ~1_val~%",
+    "1060409": "dexterity bonus ~1_val~",
+    "1060410": "durability ~1_val~%",
+    "1060411": "enhance potions ~1_val~%",
+    "1060412": "faster cast recovery ~1_val~",
+    "1060413": "faster casting ~1_val~",
+    "1060415": "hit chance increase ~1_val~%",
+    "1060416": "hit cold area ~1_val~%",
+    "1060417": "hit dispel ~1_val~%",
+    "1060418": "hit energy area ~1_val~%",
+    "1060419": "hit fire area ~1_val~%",
+    "1060420": "hit fireball ~1_val~%",
+    "1060421": "hit harm ~1_val~%",
+    "1060422": "hit life leech ~1_val~%",
+    "1060423": "hit lightning ~1_val~%",
+    "1060424": "hit lower attack ~1_val~%",
+    "1060425": "hit lower defense ~1_val~%",
+    "1060426": "hit magic arrow ~1_val~%",
+    "1060427": "hit mana leech ~1_val~%",
+    "1060428": "hit physical area ~1_val~%",
+    "1060429": "hit poison area ~1_val~%",
+    "1060430": "hit stamina leech ~1_val~%",
+    "1060431": "hit point increase ~1_val~",
+    "1060432": "intelligence bonus ~1_val~",
+    "1060433": "lower mana cost ~1_val~%",
+    "1060434": "lower reagent cost ~1_val~%",
+    "1060435": "lower requirements ~1_val~%",
+    "1060436": "luck ~1_val~",
+    "1060437": "mage armor",
+    "1060438": "mage weapon -~1_val~ skill",
+    "1060439": "mana increase ~1_val~",
+    "1060440": "mana regeneration ~1_val~",
+    "1060441": "night sight",
+    "1060442": "reflect physical damage ~1_val~%",
+    "1060443": "stamina regeneration ~1_val~",
+    "1060444": "hit point regeneration ~1_val~",
+    "1060445": "cold resist ~1_val~%",
+    "1060446": "energy resist ~1_val~%",
+    "1060447": "fire resist ~1_val~%",
+    "1060448": "physical resist ~1_val~%",
+    "1060449": "poison resist ~1_val~%",
+    "1060450": "self repair ~1_val~",
+    "1060451": "~1_skillname~ +~2_val~",
+    "1060452": "~1_skillname~ +~2_val~",
+    "1060453": "~1_skillname~ +~2_val~",
+    "1060454": "~1_skillname~ +~2_val~",
+    "1060455": "~1_skillname~ +~2_val~",
+    "1060457": "air elemental slayer",
+    "1060458": "arachnid slayer",
+    "1060459": "blood elemental slayer",
+    "1060460": "demon slayer",
+    "1060461": "demon slayer",
+    "1060462": "dragon slayer",
+    "1060463": "earth elemental slayer",
+    "1060464": "elemental slayer",
+    "1060465": "fire elemental slayer",
+    "1060466": "gargoyle slayer",
+    "1060467": "lizardman slayer",
+    "1060468": "ogre slayer",
+    "1060469": "ophidian slayer",
+    "1060470": "orc slayer",
+    "1060471": "poison elemental slayer",
+    "1060472": "repond slayer",
+    "1060473": "reptile slayer",
+    "1060474": "scorpion slayer",
+    "1060475": "snake slayer",
+    "1060476": "snow elemental slayer",
+    "1060477": "spider slayer",
+    "1060478": "terathan slayer",
+    "1060479": "undead slayer",
+    "1060480": "troll slayer",
+    "1060481": "water elemental slayer",
+    "1060482": "spell channeling",
+    "1060483": "spell damage increase ~1_val~%",
+    "1060484": "stamina increase ~1_val~",
+    "1060485": "strength bonus ~1_val~",
+    "1060486": "swing speed increase ~1_val~%",
+    "1060487": "fireball charges: ~1_val~",
+    "1060491": "lightning charges: ~1_val~",
+    "1060492": "magic arrow charges: ~1_val~",
+    "1060584": "uses remaining: ~1_val~",
+    "1060636": "exceptional",
+    "1060639": "durability ~1_val~ / ~2_val~",
+    "1060741": "charges: ~1_val~",
+    "1061078": "artifact rarity ~1_val~",
+    "1061167": "weapon speed ~1_val~",
+    "1061168": "weapon damage ~1_val~ - ~2_val~",
+    "1061169": "range ~1_val~",
+    "1061170": "strength requirement ~1_val~",
+    "1061171": "two-handed weapon",
+    "1061172": "skill required: swordsmanship",
+    "1061173": "skill required: mace fighting",
+    "1061174": "skill required: fencing",
+    "1061175": "skill required: archery",
+    "1061682": "<b>Insured</b>",
+    "1061824": "one-handed weapon",
+    "1061837": "arcane charges: ~1_val~ / ~2_val~",
+    "1062203": "Blessed for ~1_NAME~",
+    "1062412": "lesser poison charges: ~1_val~",
+    "1062413": "poison charges: ~1_val~",
+    "1062414": "greater poison charges: ~1_val~",
+    "1062415": "deadly poison charges: ~1_val~",
+    "1062416": "lethal poison charges: ~1_val~",
+    "1062613": "\"~1_NAME~\"",
+    "1063341": "exceptional",
+    "1070855": "fey slayer",
+    "1070928": "Replenish Charges",
+    "1072210": "Weight reduction: ~1_PERCENTAGE~%",
+    "1072241": "Contents: ~1_COUNT~/~2_MAXCOUNT~ items, ~3_WEIGHT~/~4_MAXWEIGHT~ stones",
+    "1072304": "Owned by ~1_name~",
+    "1072305": "Engraved: ~1_INSCRIPTION~",
+    "1072351": "Quest Item",
+    "1072376": "Part of an Armor Set (~1_val~ pieces)",
+    "1072377": "Full Armor Set Present",
+    "1072378": "<br>Only when full set is present:",
+    "1072382": "physical resist +~1_val~%",
+    "1072383": "fire resist +~1_val~%",
+    "1072384": "cold resist +~1_val~%",
+    "1072385": "poison resist +~1_val~%",
+    "1072386": "energy resist +~1_val~%",
+    "1072387": "~1_NAME~ Protection: +~2_val~%",
+    "1072388": "~1_NAME~ Killer: +~2_val~%",
+    "1072389": "Talisman of ~1_name~",
+    "1072394": "~1_NAME~ Bonus: ~2_val~%",
+    "1072395": "~1_NAME~ Exceptional Bonus: ~2_val~%",
+    "1072400": "Talisman of ~1_name~ Summoning",
+    "1072504": "Bear Slayer",
+    "1072505": "Vermin Slayer",
+    "1072506": "Bat Slayer",
+    "1072507": "Mage Slayer",
+    "1072508": "Beetle Slayer",
+    "1072509": "Bird Slayer",
+    "1072510": "Ice Slayer",
+    "1072511": "Flame Slayer",
+    "1072512": "Bovine Slayer",
+    "1072513": "reflect physical damage ~1_val~% (total)",
+    "1072514": "strength bonus ~1_val~ (total)",
+    "1072515": "The ~1_name~ expired...",
+    "1072516": "~1_name~ will expire in ~2_val~ seconds!",
+    "1072517": "Lifespan: ~1_val~ seconds",
+    "1072518": "Your house has gained increased secure storage.",
+    "1072519": "Increased Storage",
+    "1072520": "Runebooks for victory!",
+    "1072521": "To win this war, our fighters need runebooks to bypass the frontlines.  Bring me runebooks and I shall reward you.",
+    "1072522": "You haven't brought enough runebooks.  Come back when you have all that I need.",
+    "1072523": "You find an artifact, but your backpack and bank are too full to hold it.",
+    "1072524": "You repair the golem.",
+    "1072525": "<CENTER>Are you sure you want to teleport <BR>your party to an unknown area?</CENTER>",
+    "1072526": "If you die in a teleported place, your corpse will remain there and you may not be able to recover items. Is this ok?",
+    "1072527": "You allure the humanoid to follow and protect you.",
+    "1072528": "The humanoid becomes enraged by your charming attempt and attacks you.",
+    "1072529": "You cannot use that for another ~1_NUM~ ~2_TIMEUNITS~",
+    "1072530": "seconds",
+    "1072531": "minutes",
+    "1072532": "hours",
+    "1072533": "oak",
+    "1072534": "ash",
+    "1072788": "Weight: ~1_WEIGHT~ stone",
+    "1072789": "Weight: ~1_WEIGHT~ stones",
+    "1072792": "Balanced",
+    "1072793": "Velocity ~1_val~%",
+    "1072846": "chaos damage ~1_val~%",
+    "1073491": "Part of a Weapon/Armor Set (~1_val~ pieces)",
+    "1073492": "Full Weapon/Armor Set Present",
+    "1074762": "Damage modifier: ~1_PERCENT~%",
+    "1074883": "Fully Charged",
+    "1074884": "Charge time left: ~1_val~",
+    "1075086": "Elves Only",
+    "1075200": "Talisman of the Fey (~1_FORM~ form)",
+    "1075208": "Lower Ammo Cost ~1_Percentage~%",
+    "1075210": "Increased Karma Loss ~1val~%",
+    "1075265": "Ammo: ~1_QUANTITY~/~2_CAPACITY~ arrows",
+    "1075266": "Ammo: ~1_QUANTITY~/~2_CAPACITY~ bolts",
+    "1075462": "Wolf Slayer",
+    "1076187": "Antique",
+    "1079747": "Arachnid Slayer",
+    "1079748": "Demon Slayer",
+    "1079749": "Elemental Slayer",
+    "1079750": "Repond Slayer",
+    "1079751": "Reptile Slayer",
+    "1079978": "Direct Damage: ~1_PERCENT~%",
+    "1080240": "Part of a Jewelry Set (~1_val~ pieces)",
+    "1080241": "Full Jewelry Set Present",
+    "1080361": "physical resist ~1_val~% (total)",
+    "1080362": "fire resist ~1_val~% (total)",
+    "1080363": "cold resist ~1_val~% (total)",
+    "1080364": "poison resist ~1_val~% (total)",
+    "1080365": "energy resist ~1_val~% (total)",
+    "1080418": "(Imbued)",
+    "1095010": "Goblin Slayer",
+    "1111709": "Gargoyles Only",
+    "1111880": "Altered",
+    "1111917": "Immolated",
+    "1112075": "skill required: throwing",
+    "1112364": "reactive paralyze",
+    "1112590": "Gorgon Lens Charges: ~1_val~",
+    "1112857": "splintering weapon ~1_val~%",
+    "1113591": "Blood Drinker",
+    "1113593": "Fire Eater ~1_Val~%",
+    "1113594": "Cold Eater ~1_Val~%",
+    "1113595": "Poison Eater ~1_Val~%",
+    "1113596": "Energy Eater ~1_Val~%",
+    "1113597": "Kinetic Eater ~1_Val~%",
+    "1113598": "Damage Eater ~1_Val~%",
+    "1113630": "Soul Charge ~1_val~%",
+    "1113691": "Fire Resonance ~1_val~%",
+    "1113692": "Cold Resonance ~1_val~%",
+    "1113693": "Poison Resonance ~1_val~%",
+    "1113694": "Energy Resonance ~1_val~%",
+    "1113695": "Kinetic Resonance ~1_val~%",
+    "1113696": "Casting Focus ~1_val~%",
+    "1113699": "Hit Mana Drain ~1_val~%",
+    "1113700": "Hit Fatigue ~1_val~%",
+    "1113710": "Battle Lust",
+    "1113712": "Hit Curse ~1_val~%",
+    "1116158": "Mana Phase",
+    "1116177": "Surge HP Regeneration",
+    "1116178": "Surge Mana Regeneration",
+    "1116179": "Surge Stamina Regeneration",
+    "1116209": "Brittle",
+    "1125825": "",
+    "1150018": "Focus",
+    "1151183": "Searing Weapon",
+    "1151318": "lava infused ~1_token~",
+    "1151488": "Minor Magic Item",
+    "1151489": "Lesser Magic Item",
+    "1151490": "Greater Magic Item",
+    "1151491": "Major Magic Item",
+    "1151492": "Lesser Artifact",
+    "1151493": "Greater Artifact",
+    "1151494": "Major Artifact",
+    "1151495": "Legendary Artifact",
+    "1151541": "Berserk ~1_VAL~",
+    "1151553": "Activate: Bard Mastery Bonus x2<br>(Effect: 1 min. Cooldown: 30 min.)",
+    "1151571": "Mastery Bonus Cooldown: 15 min.",
+    "1151756": "~1_PREFIX~ ~2_ITEM~ of ~3_SUFFIX~",
+    "1151757": "~1_PREFIX~ ~2_ITEM~",
+    "1151780": "durability +~1_VAL~%",
+    "1151782": "cannot be repaired",
+    "1152206": "Assassin Honed",
+    "1152207": "Assassin's Edge",
+    "1152281": "Reforged (Minor)",
+    "1152282": "Reforged (Lesser)",
+    "1152283": "Reforged (Greater)",
+    "1152284": "Reforged (Major)",
+    "1152285": "Reforged (Legendary)",
+    "1153098": "Charges: ~1_VAL~",
+    "1153213": "Owner: ~1_NAME~",
+    "1153733": "Max Defense Chance Increase ~1_symb~~2_val~%",
+    "1153735": "physical resist ~1_val~% / ~2_symb~~3_val~% Max",
+    "1153736": "poison resist ~1_val~% / ~2_symb~~3_val~% Max",
+    "1153737": "fire resist ~1_val~% / ~2_symb~~3_val~% Max",
+    "1153738": "energy resist ~1_val~% / ~2_symb~~3_val~% Max",
+    "1153739": "cold resist ~1_val~% / ~2_symb~~3_val~% Max",
+    "1154652": "Fey Slayer",
+    "1154671": "Bane",
+    "1154910": "Prized",
+    "1154937": "VvV Item",
+    "1155881": "mystic weapon -~1_val~ skill",
+    "1156126": "Eodon Slayer",
+    "1156240": "dinosaur slayer",
+    "1156241": "myrmidex slayer",
+    "1156347": "Eodon Tribe Slayer",
+    "1157318": "Bone Breaker",
+    "1157325": "Swarm ~1_val~%",
+    "1157326": "Sparks ~1_val~%",
+    "1158662": "Caddellite Infused",
+    "1158679": "~1_VALUE~% Bandage Healing Bonus"
+  },
+  "slayers": [
+    {
+      "name": "Repond",
+      "cliloc": 1060472,
+      "text": "repond slayer",
+      "family": "humanoid",
+      "wholeFamily": true,
+      "creatures": [
+        {
+          "type": "ArcticOgreLord",
+          "name": "an arctic ogre lord",
+          "bodies": [135]
+        },
+        { "type": "Barracoon", "name": null, "bodies": [400] },
+        {
+          "type": "Chiikkaha",
+          "name": "Chiikkaha the Toothed",
+          "bodies": [143]
+        },
+        { "type": "ClanCA", "name": "Clan Chitter Assistant", "bodies": [142] },
+        { "type": "ClanCT", "name": "Clan Scratch Tinkerer", "bodies": [142] },
+        { "type": "ClanRC", "name": "Clan Ribbon Courtier", "bodies": [42] },
+        { "type": "ClanRS", "name": "Clan Ribbon Supplicant", "bodies": [42] },
+        { "type": "ClanSH", "name": "Clan Scratch Henchrat", "bodies": [42] },
+        { "type": "ClanSS", "name": "Clan Scratch Scrounger", "bodies": [142] },
+        {
+          "type": "CorgulTheSoulBinder",
+          "name": "Corgul the Soulbinder",
+          "bodies": [76]
+        },
+        { "type": "Cyclops", "name": "a cyclopean warrior", "bodies": [75] },
+        {
+          "type": "EnslavedGoblinKeeper",
+          "name": "Enslaved Goblin Keeper",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinMage",
+          "name": "Enslaved Goblin Mage",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinScout",
+          "name": "Enslaved Goblin Scout",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGrayGoblin",
+          "name": "Enslaved Gray Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblin",
+          "name": "Enslaved Green Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblinAlchemist",
+          "name": "Green Goblin Alchemist",
+          "bodies": [723]
+        },
+        { "type": "Ettin", "name": "an ettin", "bodies": [18] },
+        { "type": "EvilMage", "name": null, "bodies": [124] },
+        { "type": "EvilMageLord", "name": null, "bodies": [125, 126] },
+        { "type": "FrostTroll", "name": "a frost troll", "bodies": [55] },
+        { "type": "GrayGoblin", "name": "a gray goblin", "bodies": [723] },
+        {
+          "type": "GrayGoblinKeeper",
+          "name": "a gray goblin keeper",
+          "bodies": [723]
+        },
+        {
+          "type": "GrayGoblinMage",
+          "name": "a gray goblin mage",
+          "bodies": [723]
+        },
+        { "type": "GrayGoblinMageRenowned", "name": null, "bodies": [723] },
+        { "type": "GreenGoblin", "name": "a green goblin", "bodies": [723] },
+        {
+          "type": "GreenGoblinAlchemist",
+          "name": "a green goblin alchemist",
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinAlchemistRenowned",
+          "name": null,
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinScout",
+          "name": "a green goblin scout",
+          "bodies": [723]
+        },
+        {
+          "type": "LizardmanWitchdoctor",
+          "name": "a lizardman witchdoctor",
+          "bodies": [35, 36]
+        },
+        { "type": "Lurg", "name": "Lurg", "bodies": [267] },
+        {
+          "type": "MasterTheophilus",
+          "name": "Master Theophilus",
+          "bodies": [125, 126]
+        },
+        { "type": "Medusa", "name": "Medusa", "bodies": [728] },
+        { "type": "MeerCaptain", "name": "a meer captain", "bodies": [773] },
+        { "type": "MeerEternal", "name": "a meer eternal", "bodies": [772] },
+        { "type": "MeerMage", "name": "a meer mage", "bodies": [770] },
+        { "type": "MeerWarrior", "name": "a meer warrior", "bodies": [771] },
+        { "type": "Minotaur", "name": "a minotaur", "bodies": [263] },
+        {
+          "type": "MinotaurGeneral",
+          "name": "a minotaur general",
+          "bodies": [280]
+        },
+        { "type": "MougGuur", "name": "Moug-Guur", "bodies": [18] },
+        { "type": "Ogre", "name": "an ogre", "bodies": [1] },
+        {
+          "type": "OgreBoneCrusher",
+          "name": "an ogre bone crusher",
+          "bodies": [1]
+        },
+        { "type": "OgreLord", "name": "an ogre lord", "bodies": [83] },
+        { "type": "Orc", "name": null, "bodies": [17] },
+        { "type": "OrcBomber", "name": "an orc bomber", "bodies": [182] },
+        { "type": "OrcBrute", "name": "an orc brute", "bodies": [189] },
+        { "type": "OrcCaptain", "name": null, "bodies": [7] },
+        { "type": "OrcChopper", "name": "an orc chopper", "bodies": [7] },
+        {
+          "type": "OrcFootSoldier",
+          "name": "an orc foot soldier",
+          "bodies": [17]
+        },
+        { "type": "OrcScout", "name": "an orc scout", "bodies": [181] },
+        { "type": "OrcishLord", "name": "an orcish lord", "bodies": [138] },
+        { "type": "OrcishMage", "name": "an orcish mage", "bodies": [140] },
+        { "type": "PirateCrew", "name": "Orcish Crew", "bodies": [] },
+        { "type": "RakktaviRenowned", "name": null, "bodies": [142] },
+        { "type": "Ratman", "name": null, "bodies": [42] },
+        { "type": "RatmanArcher", "name": null, "bodies": [142] },
+        { "type": "RatmanAssassin", "name": "ratman assassin", "bodies": [42] },
+        { "type": "RatmanMage", "name": null, "bodies": [143] },
+        { "type": "Savage", "name": null, "bodies": [184] },
+        { "type": "SavageRider", "name": null, "bodies": [185] },
+        { "type": "SavageShaman", "name": null, "bodies": [186] },
+        { "type": "TikitaviRenowned", "name": null, "bodies": [42] },
+        { "type": "Titan", "name": "a titan", "bodies": [76] },
+        {
+          "type": "TitanRockHunter",
+          "name": "a titan rockhurler",
+          "bodies": [76]
+        },
+        { "type": "Troglodyte", "name": "a troglodyte", "bodies": [267] },
+        { "type": "Troll", "name": "a troll", "bodies": [53, 54] },
+        { "type": "VitaviRenowned", "name": null, "bodies": [143] }
+      ]
+    },
+    {
+      "name": "OgreTrashing",
+      "cliloc": 1060468,
+      "text": "ogre slayer",
+      "family": "humanoid",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "ArcticOgreLord",
+          "name": "an arctic ogre lord",
+          "bodies": [135]
+        },
+        { "type": "Ogre", "name": "an ogre", "bodies": [1] },
+        {
+          "type": "OgreBoneCrusher",
+          "name": "an ogre bone crusher",
+          "bodies": [1]
+        },
+        { "type": "OgreLord", "name": "an ogre lord", "bodies": [83] }
+      ]
+    },
+    {
+      "name": "OrcSlaying",
+      "cliloc": 1060470,
+      "text": "orc slayer",
+      "family": "humanoid",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Orc", "name": null, "bodies": [17] },
+        { "type": "OrcBomber", "name": "an orc bomber", "bodies": [182] },
+        { "type": "OrcBrute", "name": "an orc brute", "bodies": [189] },
+        { "type": "OrcCaptain", "name": null, "bodies": [7] },
+        { "type": "OrcChopper", "name": "an orc chopper", "bodies": [7] },
+        {
+          "type": "OrcFootSoldier",
+          "name": "an orc foot soldier",
+          "bodies": [17]
+        },
+        { "type": "OrcScout", "name": "an orc scout", "bodies": [181] },
+        { "type": "OrcishLord", "name": "an orcish lord", "bodies": [138] },
+        { "type": "OrcishMage", "name": "an orcish mage", "bodies": [140] }
+      ]
+    },
+    {
+      "name": "TrollSlaughter",
+      "cliloc": 1060480,
+      "text": "troll slayer",
+      "family": "humanoid",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "FrostTroll", "name": "a frost troll", "bodies": [55] },
+        { "type": "Troll", "name": "a troll", "bodies": [53, 54] }
+      ]
+    },
+    {
+      "name": "Silver",
+      "cliloc": 1060479,
+      "text": "undead slayer",
+      "family": "undead",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "AncientLich", "name": null, "bodies": [78] },
+        { "type": "AncientLichRenowned", "name": null, "bodies": [78] },
+        { "type": "AngeredSpirit", "name": "an angered spirit", "bodies": [3] },
+        { "type": "Bogle", "name": "a bogle", "bodies": [153] },
+        { "type": "BoneKnight", "name": "a bone knight", "bodies": [57] },
+        { "type": "BoneMagi", "name": "a bone mage", "bodies": [148] },
+        {
+          "type": "BoneSwordSlinger",
+          "name": "a bone swordslinger",
+          "bodies": [147]
+        },
+        {
+          "type": "CovetousRevenant",
+          "name": "a covetous revenant",
+          "bodies": [400]
+        },
+        { "type": "DarkGuardian", "name": "a dark guardian", "bodies": [78] },
+        { "type": "DarknightCreeper", "name": null, "bodies": [313] },
+        { "type": "DiseasedLich", "name": "a diseased lich", "bodies": [24] },
+        { "type": "DreamWraith", "name": "a Dream Wraith", "bodies": [740] },
+        {
+          "type": "EffeteUndeadGargoyle",
+          "name": "an Effete Undead Gargoyle",
+          "bodies": [722]
+        },
+        { "type": "FleshGolem", "name": "a flesh golem", "bodies": [304] },
+        { "type": "Ghoul", "name": "a ghoul", "bodies": [153] },
+        { "type": "GoreFiend", "name": "a gore fiend", "bodies": [305] },
+        { "type": "GrizzledMare", "name": "Grizzled Mare", "bodies": [793] },
+        { "type": "HellSteed", "name": "a hellsteed", "bodies": [793] },
+        { "type": "Juonar", "name": "Juo'nar", "bodies": [78] },
+        { "type": "LadyJennifyr", "name": "Lady Jennifyr", "bodies": [147] },
+        { "type": "LadyMarai", "name": "Lady Marai", "bodies": [147] },
+        {
+          "type": "LadyOfTheSnow",
+          "name": "a lady of the snow",
+          "bodies": [252]
+        },
+        { "type": "Lich", "name": "a lich", "bodies": [24] },
+        { "type": "LichLord", "name": "a lich lord", "bodies": [79] },
+        { "type": "MasterJonath", "name": "Master Jonath", "bodies": [148] },
+        { "type": "MasterMikael", "name": "Master Mikael", "bodies": [148] },
+        { "type": "Mummy", "name": "a mummy", "bodies": [154] },
+        { "type": "Niporailem", "name": "Niporailem", "bodies": [722] },
+        {
+          "type": "PestilentBandage",
+          "name": "a pestilent bandage",
+          "bodies": [154]
+        },
+        { "type": "PrimevalLich", "name": "Primeval Lich", "bodies": [830] },
+        {
+          "type": "PutridUndeadGargoyle",
+          "name": "a putrid undead gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "PutridUndeadGuardian",
+          "name": "an putrid undead guardian",
+          "bodies": [722]
+        },
+        { "type": "RedDeath", "name": "Red Death", "bodies": [793] },
+        { "type": "Revenant", "name": "a revenant", "bodies": [400] },
+        { "type": "RevenantLion", "name": "a Revenant Lion", "bodies": [251] },
+        {
+          "type": "RottingCorpse",
+          "name": "a rotting corpse",
+          "bodies": [155]
+        },
+        { "type": "Shade", "name": "a shade", "bodies": [26] },
+        { "type": "ShadowKnight", "name": null, "bodies": [311] },
+        { "type": "SirPatrick", "name": "Sir Patrick", "bodies": [147] },
+        { "type": "SkeletalCat", "name": "Skeletal Cat", "bodies": [1441] },
+        {
+          "type": "SkeletalKnight",
+          "name": "a skeletal knight",
+          "bodies": [147]
+        },
+        { "type": "SkeletalMage", "name": "a skeletal mage", "bodies": [148] },
+        {
+          "type": "SkeletalMount",
+          "name": "a skeletal steed",
+          "bodies": [793]
+        },
+        { "type": "Skeleton", "name": "a skeleton", "bodies": [50, 56] },
+        { "type": "Spectre", "name": "a spectre", "bodies": [26] },
+        {
+          "type": "Spellbinder",
+          "name": "a spectral spellbinder",
+          "bodies": [26, 50, 56]
+        },
+        {
+          "type": "UndeadGargoyle",
+          "name": "an Undead Gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "UndeadGuardian",
+          "name": "an undead guardian",
+          "bodies": [722]
+        },
+        {
+          "type": "UnfrozenMummy",
+          "name": "an unfrozen mummy",
+          "bodies": [155]
+        },
+        { "type": "VileCadaver", "name": "a vile cadaver", "bodies": [154] },
+        { "type": "Wraith", "name": "a wraith", "bodies": [26] },
+        { "type": "Zombie", "name": "a zombie", "bodies": [3] }
+      ]
+    },
+    {
+      "name": "Fey",
+      "cliloc": 1070855,
+      "text": "fey slayer",
+      "family": "fey",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "Centaur", "name": null, "bodies": [101] },
+        { "type": "Changeling", "name": null, "bodies": [264] },
+        {
+          "type": "CorporealBrume",
+          "name": "a corporeal brume",
+          "bodies": [260]
+        },
+        {
+          "type": "CrystalLatticeSeeker",
+          "name": "Crystal Lattice Seeker",
+          "bodies": [123]
+        },
+        { "type": "CuSidhe", "name": "a cu sidhe", "bodies": [277] },
+        { "type": "DarkWisp", "name": "a wisp", "bodies": [165] },
+        { "type": "DreadHorn", "name": "a Dread Horn", "bodies": [257] },
+        { "type": "EtherealWarrior", "name": null, "bodies": [123] },
+        {
+          "type": "FeralTreefellow",
+          "name": "a feral treefellow",
+          "bodies": [301]
+        },
+        { "type": "Guile", "name": null, "bodies": [264] },
+        { "type": "InsaneDryad", "name": "an insane dryad", "bodies": [266] },
+        { "type": "Irk", "name": null, "bodies": [264] },
+        { "type": "Kirin", "name": "a ki-rin", "bodies": [132] },
+        {
+          "type": "LadyMelisande",
+          "name": "a lady melisande",
+          "bodies": [258]
+        },
+        { "type": "LordOaks", "name": "Lord Oaks", "bodies": [175] },
+        { "type": "MLDryad", "name": "a dryad", "bodies": [266] },
+        { "type": "Pixie", "name": null, "bodies": [128] },
+        { "type": "PixieRenowned", "name": null, "bodies": [128] },
+        { "type": "Satyr", "name": "a satyr", "bodies": [271] },
+        {
+          "type": "ShimmeringEffusion",
+          "name": "a shimmering effusion",
+          "bodies": [261]
+        },
+        { "type": "Silvani", "name": "Silvani", "bodies": [176] },
+        { "type": "Travesty", "name": "Travesty", "bodies": [264] },
+        { "type": "Treefellow", "name": "a treefellow", "bodies": [301] },
+        { "type": "Unicorn", "name": "a unicorn", "bodies": [122] },
+        { "type": "Wisp", "name": "a wisp", "bodies": [58] }
+      ]
+    },
+    {
+      "name": "ElementalBan",
+      "cliloc": 1060464,
+      "text": "elemental slayer",
+      "family": "elemental",
+      "wholeFamily": true,
+      "creatures": [
+        {
+          "type": "AcidElemental",
+          "name": "an acid elemental",
+          "bodies": [158]
+        },
+        { "type": "AcidElementalRenowned", "name": null, "bodies": [158] },
+        {
+          "type": "AgapiteElemental",
+          "name": "an agapite elemental",
+          "bodies": [107]
+        },
+        { "type": "AirElemental", "name": "an air elemental", "bodies": [13] },
+        {
+          "type": "BloodElemental",
+          "name": "a blood elemental",
+          "bodies": [159]
+        },
+        {
+          "type": "BronzeElemental",
+          "name": "a bronze elemental",
+          "bodies": [108]
+        },
+        { "type": "ChaosVortex", "name": "a chaos vortex", "bodies": [164] },
+        {
+          "type": "CopperElemental",
+          "name": "a copper elemental",
+          "bodies": [109]
+        },
+        {
+          "type": "CovetousEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "CovetousWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        {
+          "type": "CrystalElemental",
+          "name": "a crystal elemental",
+          "bodies": [300]
+        },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        {
+          "type": "DullCopperElemental",
+          "name": "a dull copper elemental",
+          "bodies": [110]
+        },
+        {
+          "type": "EarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        { "type": "Efreet", "name": "an efreet", "bodies": [131] },
+        { "type": "FireElemental", "name": "a fire elemental", "bodies": [15] },
+        { "type": "FireElementalRenowned", "name": null, "bodies": [15] },
+        { "type": "FlameElemental", "name": null, "bodies": [15] },
+        { "type": "Flurry", "name": "Flurry", "bodies": [13] },
+        {
+          "type": "GoldenElemental",
+          "name": "a golden elemental",
+          "bodies": [166]
+        },
+        { "type": "IceElemental", "name": "an ice elemental", "bodies": [161] },
+        { "type": "KazeKemono", "name": "a kaze kemono", "bodies": [196] },
+        {
+          "type": "LavaElemental",
+          "name": "a lava elemental",
+          "bodies": [720]
+        },
+        { "type": "Mistral", "name": "Mistral", "bodies": [13] },
+        {
+          "type": "PoisonElemental",
+          "name": "a poison elemental",
+          "bodies": [162]
+        },
+        { "type": "QuartzElemental", "name": null, "bodies": [14] },
+        { "type": "RaiJu", "name": "a Rai-Ju", "bodies": [199] },
+        { "type": "SandVortex", "name": "a sand vortex", "bodies": [790] },
+        {
+          "type": "SearingElemental",
+          "name": "a searing elemental",
+          "bodies": [15]
+        },
+        {
+          "type": "ShadowIronElemental",
+          "name": "a shadow iron elemental",
+          "bodies": [111]
+        },
+        {
+          "type": "SnowElemental",
+          "name": "a snow elemental",
+          "bodies": [163]
+        },
+        {
+          "type": "SummonedAirElemental",
+          "name": "an air elemental",
+          "bodies": [13]
+        },
+        {
+          "type": "SummonedEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "SummonedFireElemental",
+          "name": "a fire elemental",
+          "bodies": [15]
+        },
+        {
+          "type": "SummonedWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        { "type": "Tempest", "name": "Tempest", "bodies": [13] },
+        {
+          "type": "ToxicElemental",
+          "name": "an acid elemental",
+          "bodies": [158]
+        },
+        {
+          "type": "UnboundEnergyVortex",
+          "name": "an unbound energy vortex",
+          "bodies": [13]
+        },
+        {
+          "type": "ValoriteElemental",
+          "name": "a valorite elemental",
+          "bodies": [112]
+        },
+        {
+          "type": "VenomElemental",
+          "name": "a venom elemental",
+          "bodies": [162]
+        },
+        {
+          "type": "VeriteElemental",
+          "name": "a verite elemental",
+          "bodies": [113]
+        },
+        {
+          "type": "VoidManifestation",
+          "name": "a void manifestation",
+          "bodies": [740]
+        },
+        {
+          "type": "VortexElemental",
+          "name": "a vortex elemental",
+          "bodies": [13]
+        },
+        {
+          "type": "WaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        { "type": "WindElemental", "name": null, "bodies": [13] }
+      ]
+    },
+    {
+      "name": "BloodDrinking",
+      "cliloc": 1060459,
+      "text": "blood elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "BloodElemental",
+          "name": "a blood elemental",
+          "bodies": [159]
+        },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] }
+      ]
+    },
+    {
+      "name": "EarthShatter",
+      "cliloc": 1060463,
+      "text": "earth elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "AgapiteElemental",
+          "name": "an agapite elemental",
+          "bodies": [107]
+        },
+        {
+          "type": "BronzeElemental",
+          "name": "a bronze elemental",
+          "bodies": [108]
+        },
+        {
+          "type": "CopperElemental",
+          "name": "a copper elemental",
+          "bodies": [109]
+        },
+        {
+          "type": "CovetousEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        {
+          "type": "DullCopperElemental",
+          "name": "a dull copper elemental",
+          "bodies": [110]
+        },
+        {
+          "type": "EarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "GoldenElemental",
+          "name": "a golden elemental",
+          "bodies": [166]
+        },
+        { "type": "QuartzElemental", "name": null, "bodies": [14] },
+        {
+          "type": "ShadowIronElemental",
+          "name": "a shadow iron elemental",
+          "bodies": [111]
+        },
+        {
+          "type": "SummonedEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "ValoriteElemental",
+          "name": "a valorite elemental",
+          "bodies": [112]
+        },
+        {
+          "type": "VeriteElemental",
+          "name": "a verite elemental",
+          "bodies": [113]
+        }
+      ]
+    },
+    {
+      "name": "ElementalHealth",
+      "cliloc": 1060471,
+      "text": "poison elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        {
+          "type": "PoisonElemental",
+          "name": "a poison elemental",
+          "bodies": [162]
+        },
+        {
+          "type": "VenomElemental",
+          "name": "a venom elemental",
+          "bodies": [162]
+        }
+      ]
+    },
+    {
+      "name": "FlameDousing",
+      "cliloc": 1060465,
+      "text": "fire elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "FireElemental", "name": "a fire elemental", "bodies": [15] },
+        { "type": "FireElementalRenowned", "name": null, "bodies": [15] },
+        { "type": "FlameElemental", "name": null, "bodies": [15] },
+        {
+          "type": "SearingElemental",
+          "name": "a searing elemental",
+          "bodies": [15]
+        },
+        {
+          "type": "SummonedFireElemental",
+          "name": "a fire elemental",
+          "bodies": [15]
+        }
+      ]
+    },
+    {
+      "name": "SummerWind",
+      "cliloc": 1060476,
+      "text": "snow elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "IceElemental", "name": "an ice elemental", "bodies": [161] },
+        { "type": "SnowElemental", "name": "a snow elemental", "bodies": [163] }
+      ]
+    },
+    {
+      "name": "Vacuum",
+      "cliloc": 1060457,
+      "text": "air elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "AirElemental", "name": "an air elemental", "bodies": [13] },
+        { "type": "ChaosVortex", "name": "a chaos vortex", "bodies": [164] },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "Flurry", "name": "Flurry", "bodies": [13] },
+        { "type": "Mistral", "name": "Mistral", "bodies": [13] },
+        {
+          "type": "SummonedAirElemental",
+          "name": "an air elemental",
+          "bodies": [13]
+        },
+        { "type": "Tempest", "name": "Tempest", "bodies": [13] },
+        {
+          "type": "UnboundEnergyVortex",
+          "name": "an unbound energy vortex",
+          "bodies": [13]
+        },
+        {
+          "type": "VortexElemental",
+          "name": "a vortex elemental",
+          "bodies": [13]
+        },
+        { "type": "WindElemental", "name": null, "bodies": [13] }
+      ]
+    },
+    {
+      "name": "WaterDissipation",
+      "cliloc": 1060481,
+      "text": "water elemental slayer",
+      "family": "elemental",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "CovetousWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        {
+          "type": "SummonedWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        {
+          "type": "WaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        }
+      ]
+    },
+    {
+      "name": "Exorcism",
+      "cliloc": 1060461,
+      "text": "demon slayer",
+      "family": "abyss",
+      "wholeFamily": true,
+      "creatures": [
+        {
+          "type": "AbysmalHorror",
+          "name": "an abyssmal horror",
+          "bodies": [312]
+        },
+        {
+          "type": "AbyssalAbomination",
+          "name": "an Abyssal Abomination",
+          "bodies": [312]
+        },
+        { "type": "AbyssalInfernal", "name": null, "bodies": [713] },
+        { "type": "Anzuanord", "name": "an Anzuanord", "bodies": [74] },
+        { "type": "ArcaneDaemon", "name": "an arcane daemon", "bodies": [784] },
+        { "type": "ArchDaemon", "name": "an Arch Deamon", "bodies": [40] },
+        { "type": "Ballem", "name": "a Ballem", "bodies": [304] },
+        { "type": "Balron", "name": null, "bodies": [40] },
+        { "type": "Betballem", "name": "a betballem", "bodies": [776] },
+        { "type": "BoneDemon", "name": "a bone demon", "bodies": [308] },
+        { "type": "ChaosDaemon", "name": "a chaos daemon", "bodies": [792] },
+        {
+          "type": "ChiefParoxysmus",
+          "name": "a chief paroxysmus",
+          "bodies": [256]
+        },
+        {
+          "type": "CrystalDaemon",
+          "name": "a crystal daemon",
+          "bodies": [784]
+        },
+        { "type": "Daemon", "name": null, "bodies": [9] },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "Devourer", "name": "a devourer of souls", "bodies": [303] },
+        { "type": "DevourerRenowned", "name": null, "bodies": [303] },
+        {
+          "type": "EffetePutridGargoyle",
+          "name": "an Effete putrid gargoyle",
+          "bodies": [4]
+        },
+        {
+          "type": "EffeteUndeadGargoyle",
+          "name": "an Effete Undead Gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "EnslavedGargoyle",
+          "name": "an enslaved gargoyle",
+          "bodies": [753]
+        },
+        { "type": "FanDancer", "name": "a fan dancer", "bodies": [247] },
+        { "type": "FireDaemon", "name": "a fire daemon", "bodies": [9] },
+        { "type": "FireDaemonRenowned", "name": null, "bodies": [40] },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "Gargoyle", "name": "a gargoyle", "bodies": [4] },
+        {
+          "type": "GargoyleDestroyer",
+          "name": "Gargoyle Destroyer",
+          "bodies": [755]
+        },
+        {
+          "type": "GargoyleEnforcer",
+          "name": "Gargoyle Enforcer",
+          "bodies": [754]
+        },
+        { "type": "GargoyleShade", "name": "a gargoyle shade", "bodies": [4] },
+        { "type": "Gibberling", "name": "a gibberling", "bodies": [307] },
+        { "type": "HordeMinion", "name": "a horde minion", "bodies": [776] },
+        { "type": "IceFiend", "name": "an ice fiend", "bodies": [43] },
+        { "type": "Imp", "name": "an imp", "bodies": [74] },
+        { "type": "Impaler", "name": null, "bodies": [306] },
+        { "type": "LesserOni", "name": "a lesser oni", "bodies": [241] },
+        { "type": "Lifestealer", "name": "a lifestealer", "bodies": [303] },
+        { "type": "Moloch", "name": "a moloch", "bodies": [785] },
+        { "type": "Oni", "name": "an oni", "bodies": [241] },
+        {
+          "type": "PatchworkSkeleton",
+          "name": "a patchwork skeleton",
+          "bodies": [309]
+        },
+        { "type": "PitFiend", "name": "a Pit fiend", "bodies": [43] },
+        { "type": "Putrefier", "name": "Putrefier", "bodies": [40] },
+        { "type": "Ravager", "name": "a ravager", "bodies": [314] },
+        { "type": "Semidar", "name": null, "bodies": [174] },
+        { "type": "SkeletalLich", "name": "a skeletal lich", "bodies": [309] },
+        {
+          "type": "SlasherOfVeils",
+          "name": "The Slasher of Veils",
+          "bodies": [741]
+        },
+        { "type": "StoneGargoyle", "name": "a stone gargoyle", "bodies": [67] },
+        { "type": "Succubus", "name": "a succubus", "bodies": [149] },
+        { "type": "SummonedDaemon", "name": null, "bodies": [] },
+        { "type": "Szavetra", "name": "Szavetra", "bodies": [149] },
+        { "type": "TsukiWolf", "name": "a tsuki wolf", "bodies": [250] },
+        {
+          "type": "UsagralemBallem",
+          "name": "an Usagrallem Ballem",
+          "bodies": [318]
+        },
+        { "type": "Virtuebane", "name": "Virtuebane", "bodies": [1071] }
+      ]
+    },
+    {
+      "name": "GargoylesFoe",
+      "cliloc": 1060466,
+      "text": "gargoyle slayer",
+      "family": "abyss",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "CovetousDoppleganger",
+          "name": "a doppleganger",
+          "bodies": [777]
+        },
+        {
+          "type": "CovetousFireDaemon",
+          "name": "a fire daemon",
+          "bodies": [9]
+        },
+        { "type": "DaemonMongbat", "name": "a dameon mongbat", "bodies": [39] },
+        {
+          "type": "EffetePutridGargoyle",
+          "name": "an Effete putrid gargoyle",
+          "bodies": [4]
+        },
+        {
+          "type": "EffeteUndeadGargoyle",
+          "name": "an Effete Undead Gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "EnslavedGargoyle",
+          "name": "an enslaved gargoyle",
+          "bodies": [753]
+        },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "Gargoyle", "name": "a gargoyle", "bodies": [4] },
+        {
+          "type": "GargoyleAssassin",
+          "name": "a gargoyle assassin",
+          "bodies": [4]
+        },
+        {
+          "type": "GargoyleDestroyer",
+          "name": "Gargoyle Destroyer",
+          "bodies": [755]
+        },
+        {
+          "type": "GargoyleEnforcer",
+          "name": "Gargoyle Enforcer",
+          "bodies": [754]
+        },
+        { "type": "GargoyleShade", "name": "a gargoyle shade", "bodies": [4] },
+        { "type": "LesserOni", "name": "a lesser oni", "bodies": [241] },
+        { "type": "StoneGargoyle", "name": "a stone gargoyle", "bodies": [67] }
+      ]
+    },
+    {
+      "name": "Exorcism",
+      "cliloc": 1060461,
+      "text": "demon slayer",
+      "family": "abyss",
+      "wholeFamily": true,
+      "creatures": [
+        {
+          "type": "AbysmalHorror",
+          "name": "an abyssmal horror",
+          "bodies": [312]
+        },
+        { "type": "ArcaneDaemon", "name": "an arcane daemon", "bodies": [784] },
+        { "type": "Balron", "name": null, "bodies": [40] },
+        { "type": "BoneDemon", "name": "a bone demon", "bodies": [308] },
+        { "type": "ChaosDaemon", "name": "a chaos daemon", "bodies": [792] },
+        { "type": "Daemon", "name": null, "bodies": [9] },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "Devourer", "name": "a devourer of souls", "bodies": [303] },
+        {
+          "type": "EnslavedGargoyle",
+          "name": "an enslaved gargoyle",
+          "bodies": [753]
+        },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "Gargoyle", "name": "a gargoyle", "bodies": [4] },
+        {
+          "type": "GargoyleDestroyer",
+          "name": "Gargoyle Destroyer",
+          "bodies": [755]
+        },
+        {
+          "type": "GargoyleEnforcer",
+          "name": "Gargoyle Enforcer",
+          "bodies": [754]
+        },
+        { "type": "Gibberling", "name": "a gibberling", "bodies": [307] },
+        { "type": "HordeMinion", "name": "a horde minion", "bodies": [776] },
+        { "type": "IceFiend", "name": "an ice fiend", "bodies": [43] },
+        { "type": "Imp", "name": "an imp", "bodies": [74] },
+        { "type": "Impaler", "name": null, "bodies": [306] },
+        { "type": "Moloch", "name": "a moloch", "bodies": [785] },
+        { "type": "Ravager", "name": "a ravager", "bodies": [314] },
+        { "type": "StoneGargoyle", "name": "a stone gargoyle", "bodies": [67] },
+        { "type": "SummonedDaemon", "name": null, "bodies": [] }
+      ]
+    },
+    {
+      "name": "DaemonDismissal",
+      "cliloc": 1060460,
+      "text": "demon slayer",
+      "family": "abyss",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "AbysmalHorror",
+          "name": "an abyssmal horror",
+          "bodies": [312]
+        },
+        { "type": "AbyssalInfernal", "name": null, "bodies": [713] },
+        { "type": "ArcaneDaemon", "name": "an arcane daemon", "bodies": [784] },
+        { "type": "Balron", "name": null, "bodies": [40] },
+        { "type": "BoneDemon", "name": "a bone demon", "bodies": [308] },
+        { "type": "ChaosDaemon", "name": "a chaos daemon", "bodies": [792] },
+        { "type": "Daemon", "name": null, "bodies": [9] },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "Devourer", "name": "a devourer of souls", "bodies": [303] },
+        { "type": "Gibberling", "name": "a gibberling", "bodies": [307] },
+        { "type": "HordeMinion", "name": "a horde minion", "bodies": [776] },
+        { "type": "IceFiend", "name": "an ice fiend", "bodies": [43] },
+        { "type": "Imp", "name": "an imp", "bodies": [74] },
+        { "type": "Impaler", "name": null, "bodies": [306] },
+        { "type": "Moloch", "name": "a moloch", "bodies": [785] },
+        { "type": "Ravager", "name": "a ravager", "bodies": [314] },
+        { "type": "Semidar", "name": null, "bodies": [174] },
+        { "type": "SummonedDaemon", "name": null, "bodies": [] }
+      ]
+    },
+    {
+      "name": "GargoylesFoe",
+      "cliloc": 1060466,
+      "text": "gargoyle slayer",
+      "family": "abyss",
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "EnslavedGargoyle",
+          "name": "an enslaved gargoyle",
+          "bodies": [753]
+        },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "Gargoyle", "name": "a gargoyle", "bodies": [4] },
+        {
+          "type": "GargoyleDestroyer",
+          "name": "Gargoyle Destroyer",
+          "bodies": [755]
+        },
+        {
+          "type": "GargoyleEnforcer",
+          "name": "Gargoyle Enforcer",
+          "bodies": [754]
+        },
+        { "type": "StoneGargoyle", "name": "a stone gargoyle", "bodies": [67] }
+      ]
+    },
+    {
+      "name": "BalronDamnation",
+      "cliloc": 1017396,
+      "text": "Balron Damnation",
+      "family": "abyss",
+      "wholeFamily": false,
+      "creatures": [{ "type": "Balron", "name": null, "bodies": [40] }]
+    },
+    {
+      "name": "ArachnidDoom",
+      "cliloc": 1060458,
+      "text": "arachnid slayer",
+      "family": "arachnid",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "Anlorlem", "name": "an Anlorlem", "bodies": [72] },
+        { "type": "Anlorzen", "name": "an anlorzen", "bodies": [11] },
+        { "type": "DreadSpider", "name": "a dread spider", "bodies": [11] },
+        { "type": "FrostSpider", "name": "a frost spider", "bodies": [20] },
+        {
+          "type": "GiantBlackWidow",
+          "name": "a giant black widow",
+          "bodies": [157]
+        },
+        { "type": "GiantSpider", "name": "a giant spider", "bodies": [28] },
+        { "type": "LadyLissith", "name": "Lady Lissith", "bodies": [157] },
+        { "type": "LadySabrix", "name": "Lady Sabrix", "bodies": [157] },
+        { "type": "Malefic", "name": "Malefic", "bodies": [11] },
+        { "type": "Mephitis", "name": null, "bodies": [173] },
+        { "type": "Miasma", "name": "Miasma", "bodies": [48] },
+        { "type": "Navrey", "name": "Navrey Night-Eyes", "bodies": [735] },
+        { "type": "Scorpion", "name": "a scorpion", "bodies": [48] },
+        {
+          "type": "SentinelSpider",
+          "name": "a Sentinel spider",
+          "bodies": [157]
+        },
+        { "type": "Silk", "name": "Silk", "bodies": [157] },
+        {
+          "type": "SpeckledScorpion",
+          "name": "a speckled scorpion",
+          "bodies": [48]
+        },
+        {
+          "type": "TerathanAvenger",
+          "name": "a terathan avenger",
+          "bodies": [152]
+        },
+        { "type": "TerathanDrone", "name": "a terathan drone", "bodies": [71] },
+        {
+          "type": "TerathanMatriarch",
+          "name": "a terathan matriarch",
+          "bodies": [72]
+        },
+        {
+          "type": "TerathanWarrior",
+          "name": "a terathan warrior",
+          "bodies": [70]
+        },
+        {
+          "type": "TrapdoorSpider",
+          "name": "a trapdoor spider",
+          "bodies": [737]
+        },
+        { "type": "Virulent", "name": "Virulent", "bodies": [11] },
+        { "type": "WolfSpider", "name": "a Wolf spider", "bodies": [736] }
+      ]
+    },
+    {
+      "name": "ScorpionsBane",
+      "cliloc": 1060474,
+      "text": "scorpion slayer",
+      "family": "arachnid",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Miasma", "name": "Miasma", "bodies": [48] },
+        { "type": "Scorpion", "name": "a scorpion", "bodies": [48] },
+        {
+          "type": "SpeckledScorpion",
+          "name": "a speckled scorpion",
+          "bodies": [48]
+        }
+      ]
+    },
+    {
+      "name": "SpidersDeath",
+      "cliloc": 1060477,
+      "text": "spider slayer",
+      "family": "arachnid",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Anlorzen", "name": "an anlorzen", "bodies": [11] },
+        { "type": "DreadSpider", "name": "a dread spider", "bodies": [11] },
+        { "type": "FrostSpider", "name": "a frost spider", "bodies": [20] },
+        {
+          "type": "GiantBlackWidow",
+          "name": "a giant black widow",
+          "bodies": [157]
+        },
+        { "type": "GiantSpider", "name": "a giant spider", "bodies": [28] },
+        { "type": "LadyLissith", "name": "Lady Lissith", "bodies": [157] },
+        { "type": "LadySabrix", "name": "Lady Sabrix", "bodies": [157] },
+        { "type": "Malefic", "name": "Malefic", "bodies": [11] },
+        { "type": "Mephitis", "name": null, "bodies": [173] },
+        { "type": "Navrey", "name": "Navrey Night-Eyes", "bodies": [735] },
+        {
+          "type": "SentinelSpider",
+          "name": "a Sentinel spider",
+          "bodies": [157]
+        },
+        { "type": "Silk", "name": "Silk", "bodies": [157] },
+        {
+          "type": "TrapdoorSpider",
+          "name": "a trapdoor spider",
+          "bodies": [737]
+        },
+        { "type": "Virulent", "name": "Virulent", "bodies": [11] },
+        { "type": "WolfSpider", "name": "a Wolf spider", "bodies": [736] }
+      ]
+    },
+    {
+      "name": "Terathan",
+      "cliloc": 1060478,
+      "text": "terathan slayer",
+      "family": "arachnid",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Anlorlem", "name": "an Anlorlem", "bodies": [72] },
+        {
+          "type": "TerathanAvenger",
+          "name": "a terathan avenger",
+          "bodies": [152]
+        },
+        { "type": "TerathanDrone", "name": "a terathan drone", "bodies": [71] },
+        {
+          "type": "TerathanMatriarch",
+          "name": "a terathan matriarch",
+          "bodies": [72]
+        },
+        {
+          "type": "TerathanWarrior",
+          "name": "a terathan warrior",
+          "bodies": [70]
+        }
+      ]
+    },
+    {
+      "name": "ReptilianDeath",
+      "cliloc": 1060473,
+      "text": "reptile slayer",
+      "family": "reptilian",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "Abscess", "name": "Abscess", "bodies": [265] },
+        { "type": "AncientWyrm", "name": "an ancient wyrm", "bodies": [46] },
+        {
+          "type": "ChickenLizard",
+          "name": "a chicken lizard",
+          "bodies": [716]
+        },
+        { "type": "Coil", "name": "Coil", "bodies": [92] },
+        { "type": "ColdDrake", "name": "a cold drake", "bodies": [60, 61] },
+        { "type": "CoralSnake", "name": "a coral snake", "bodies": [52] },
+        { "type": "CrystalHydra", "name": "a crystal hydra", "bodies": [265] },
+        {
+          "type": "CrystalSeaSerpent",
+          "name": "a crystal sea serpent",
+          "bodies": [150]
+        },
+        {
+          "type": "DeepSeaSerpent",
+          "name": "a deep sea serpent",
+          "bodies": [150]
+        },
+        { "type": "Dragon", "name": "a dragon", "bodies": [12, 59] },
+        { "type": "Drake", "name": "a drake", "bodies": [60, 61] },
+        { "type": "FairyDragon", "name": "Fairy Dragon", "bodies": [718] },
+        { "type": "FrostDragon", "name": "a frost dragon", "bodies": [12, 59] },
+        { "type": "FrostDrake", "name": "a cold drake", "bodies": [60, 61] },
+        { "type": "GiantIceWorm", "name": "a giant ice worm", "bodies": [89] },
+        { "type": "GiantSerpent", "name": "a giant serpent", "bodies": [21] },
+        {
+          "type": "GreaterDragon",
+          "name": "a greater dragon",
+          "bodies": [12, 59]
+        },
+        { "type": "Grim", "name": "Grim", "bodies": [60, 61] },
+        { "type": "Hiryu", "name": "a hiryu", "bodies": [243] },
+        { "type": "Hydra", "name": "a hydra", "bodies": [265] },
+        { "type": "IceSerpent", "name": "a giant ice serpent", "bodies": [89] },
+        { "type": "IceSnake", "name": "an ice snake", "bodies": [52] },
+        { "type": "JukaLord", "name": "a juka lord", "bodies": [766] },
+        { "type": "JukaMage", "name": "a juka mage", "bodies": [765] },
+        { "type": "JukaWarrior", "name": "a juka warrior", "bodies": [764] },
+        { "type": "Kepetch", "name": "a kepetch", "bodies": [726] },
+        {
+          "type": "KepetchAmbusher",
+          "name": "a kepetch ambusher",
+          "bodies": [726]
+        },
+        { "type": "LavaSerpent", "name": "a lava serpent", "bodies": [90] },
+        { "type": "LavaSnake", "name": "a lava snake", "bodies": [52] },
+        { "type": "LesserHiryu", "name": "a lesser hiryu", "bodies": [243] },
+        { "type": "Lizardman", "name": null, "bodies": [35, 36] },
+        { "type": "OphidianArchmage", "name": null, "bodies": [85] },
+        { "type": "OphidianKnight", "name": null, "bodies": [86] },
+        { "type": "OphidianMage", "name": null, "bodies": [85] },
+        {
+          "type": "OphidianMatriarch",
+          "name": "an ophidian matriarch",
+          "bodies": [87]
+        },
+        { "type": "OphidianWarrior", "name": null, "bodies": [86] },
+        { "type": "Raptor", "name": "a raptor", "bodies": [730] },
+        { "type": "Rend", "name": "Rend", "bodies": [276] },
+        { "type": "Reptalon", "name": "a reptalon", "bodies": [276] },
+        { "type": "Rikktor", "name": null, "bodies": [172] },
+        { "type": "SeaSerpent", "name": "a sea serpent", "bodies": [150] },
+        { "type": "Serado", "name": null, "bodies": [249] },
+        {
+          "type": "SerpentineDragon",
+          "name": "a serpentine dragon",
+          "bodies": [103]
+        },
+        { "type": "ShadowWyrm", "name": "a shadow wyrm", "bodies": [106] },
+        { "type": "SilverSerpent", "name": "a silver serpent", "bodies": [92] },
+        {
+          "type": "SkeletalDragon",
+          "name": "a skeletal dragon",
+          "bodies": [104]
+        },
+        { "type": "SkeletalDragonRenowned", "name": null, "bodies": [104] },
+        {
+          "type": "SkeletalDrake",
+          "name": "a skeletal drake",
+          "bodies": [104]
+        },
+        { "type": "Skree", "name": "a skree", "bodies": [733] },
+        { "type": "Slith", "name": "a slith", "bodies": [734] },
+        { "type": "Snake", "name": "a snake", "bodies": [52] },
+        { "type": "StoneSlith", "name": "a stone slith", "bodies": [734] },
+        { "type": "StygianDragon", "name": "Stygian Dragon", "bodies": [826] },
+        { "type": "SwampDragon", "name": "a swamp dragon", "bodies": [799] },
+        { "type": "Thrasher", "name": "Thrasher", "bodies": [206] },
+        { "type": "ToxicSlith", "name": "a toxic slith", "bodies": [734] },
+        { "type": "WhiteWyrm", "name": "a white wyrm", "bodies": [] },
+        { "type": "Wyvern", "name": "a wyvern", "bodies": [62] },
+        { "type": "WyvernRenowned", "name": null, "bodies": [62] },
+        { "type": "Yamandon", "name": "a yamandon", "bodies": [249] }
+      ]
+    },
+    {
+      "name": "DragonSlaying",
+      "cliloc": 1060462,
+      "text": "dragon slayer",
+      "family": "reptilian",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Abscess", "name": "Abscess", "bodies": [265] },
+        { "type": "AncientWyrm", "name": "an ancient wyrm", "bodies": [46] },
+        { "type": "ColdDrake", "name": "a cold drake", "bodies": [60, 61] },
+        { "type": "CrystalHydra", "name": "a crystal hydra", "bodies": [265] },
+        { "type": "Dragon", "name": "a dragon", "bodies": [12, 59] },
+        { "type": "Drake", "name": "a drake", "bodies": [60, 61] },
+        { "type": "FairyDragon", "name": "Fairy Dragon", "bodies": [718] },
+        {
+          "type": "GreaterDragon",
+          "name": "a greater dragon",
+          "bodies": [12, 59]
+        },
+        { "type": "Grim", "name": "Grim", "bodies": [60, 61] },
+        { "type": "Hiryu", "name": "a hiryu", "bodies": [243] },
+        { "type": "Hydra", "name": "a hydra", "bodies": [265] },
+        { "type": "LesserHiryu", "name": "a lesser hiryu", "bodies": [243] },
+        { "type": "Rend", "name": "Rend", "bodies": [276] },
+        { "type": "Reptalon", "name": "a reptalon", "bodies": [276] },
+        { "type": "Rikktor", "name": null, "bodies": [172] },
+        {
+          "type": "SerpentineDragon",
+          "name": "a serpentine dragon",
+          "bodies": [103]
+        },
+        { "type": "ShadowWyrm", "name": "a shadow wyrm", "bodies": [106] },
+        {
+          "type": "SkeletalDragon",
+          "name": "a skeletal dragon",
+          "bodies": [104]
+        },
+        { "type": "SkeletalDragonRenowned", "name": null, "bodies": [104] },
+        {
+          "type": "SkeletalDrake",
+          "name": "a skeletal drake",
+          "bodies": [104]
+        },
+        { "type": "StygianDragon", "name": "Stygian Dragon", "bodies": [826] },
+        { "type": "SwampDragon", "name": "a swamp dragon", "bodies": [799] },
+        { "type": "WhiteWyrm", "name": "a white wyrm", "bodies": [] },
+        { "type": "Wyvern", "name": "a wyvern", "bodies": [62] },
+        { "type": "WyvernRenowned", "name": null, "bodies": [62] }
+      ]
+    },
+    {
+      "name": "LizardmanSlaughter",
+      "cliloc": 1060467,
+      "text": "lizardman slayer",
+      "family": "reptilian",
+      "wholeFamily": false,
+      "creatures": [{ "type": "Lizardman", "name": null, "bodies": [35, 36] }]
+    },
+    {
+      "name": "Ophidian",
+      "cliloc": 1060469,
+      "text": "ophidian slayer",
+      "family": "reptilian",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "OphidianArchmage", "name": null, "bodies": [85] },
+        { "type": "OphidianKnight", "name": null, "bodies": [86] },
+        { "type": "OphidianMage", "name": null, "bodies": [85] },
+        {
+          "type": "OphidianMatriarch",
+          "name": "an ophidian matriarch",
+          "bodies": [87]
+        },
+        { "type": "OphidianWarrior", "name": null, "bodies": [86] }
+      ]
+    },
+    {
+      "name": "SnakesBane",
+      "cliloc": 1060475,
+      "text": "snake slayer",
+      "family": "reptilian",
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Coil", "name": "Coil", "bodies": [92] },
+        { "type": "CoralSnake", "name": "a coral snake", "bodies": [52] },
+        {
+          "type": "CrystalSeaSerpent",
+          "name": "a crystal sea serpent",
+          "bodies": [150]
+        },
+        {
+          "type": "DeepSeaSerpent",
+          "name": "a deep sea serpent",
+          "bodies": [150]
+        },
+        { "type": "GiantIceWorm", "name": "a giant ice worm", "bodies": [89] },
+        { "type": "GiantSerpent", "name": "a giant serpent", "bodies": [21] },
+        { "type": "IceSerpent", "name": "a giant ice serpent", "bodies": [89] },
+        { "type": "IceSnake", "name": "an ice snake", "bodies": [52] },
+        { "type": "LavaSerpent", "name": "a lava serpent", "bodies": [90] },
+        { "type": "LavaSnake", "name": "a lava snake", "bodies": [52] },
+        { "type": "SeaSerpent", "name": "a sea serpent", "bodies": [150] },
+        { "type": "Serado", "name": null, "bodies": [249] },
+        { "type": "SilverSerpent", "name": "a silver serpent", "bodies": [92] },
+        { "type": "Snake", "name": "a snake", "bodies": [52] },
+        { "type": "Yamandon", "name": "a yamandon", "bodies": [249] }
+      ]
+    },
+    {
+      "name": "Eodon",
+      "cliloc": 1156126,
+      "text": "Eodon Slayer",
+      "family": "eodon",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "Allosaurus", "name": "an allosaurus", "bodies": [1290] },
+        {
+          "type": "Archaeosaurus",
+          "name": "an Archaeosaurus",
+          "bodies": [1287]
+        },
+        {
+          "type": "DesertScorpion",
+          "name": "a desert scorpion",
+          "bodies": [717]
+        },
+        { "type": "Dimetrosaur", "name": "a dimetrosaur", "bodies": [1285] },
+        { "type": "DragonTurtle", "name": null, "bodies": [1288] },
+        {
+          "type": "DragonTurtleHatchling",
+          "name": "a dragon turtle hatchling",
+          "bodies": [1294]
+        },
+        { "type": "Gallusaurus", "name": "a gallusaurus", "bodies": [1286] },
+        {
+          "type": "MyrmidexDrone",
+          "name": "a myrmidex drone",
+          "bodies": [1402]
+        },
+        {
+          "type": "MyrmidexLarvae",
+          "name": "a myrmidex larvae",
+          "bodies": [1293]
+        },
+        {
+          "type": "MyrmidexWarrior",
+          "name": "a myrmidex warrior",
+          "bodies": [1403]
+        },
+        { "type": "Najasaurus", "name": "a najasaurus", "bodies": [1289] },
+        { "type": "Saurosaurus", "name": "a saurosaurus", "bodies": [1291] },
+        {
+          "type": "SilverbackGorilla",
+          "name": "a silverback gorilla",
+          "bodies": [29]
+        },
+        { "type": "TRex", "name": "Tyrannosaurus Rex", "bodies": [1400] },
+        { "type": "TribeChieftan", "name": null, "bodies": [401] },
+        { "type": "TribeShaman", "name": null, "bodies": [401] },
+        { "type": "TribeWarrior", "name": null, "bodies": [400] },
+        { "type": "WildBlackTiger", "name": null, "bodies": [] },
+        { "type": "WildTiger", "name": "a wild tiger", "bodies": [] },
+        { "type": "WildWhiteTiger", "name": null, "bodies": [] }
+      ]
+    },
+    {
+      "name": "EodonTribe",
+      "cliloc": 1156347,
+      "text": "Eodon Tribe Slayer",
+      "family": "eodonTribe",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "TribeChieftan", "name": null, "bodies": [401] },
+        { "type": "TribeShaman", "name": null, "bodies": [401] },
+        { "type": "TribeWarrior", "name": null, "bodies": [400] }
+      ]
+    },
+    {
+      "name": "Dinosaur",
+      "cliloc": 1156240,
+      "text": "dinosaur slayer",
+      "family": "dino",
+      "wholeFamily": true,
+      "creatures": [
+        { "type": "Allosaurus", "name": "an allosaurus", "bodies": [1290] },
+        {
+          "type": "Archaeosaurus",
+          "name": "an Archaeosaurus",
+          "bodies": [1287]
+        },
+        { "type": "Dimetrosaur", "name": "a dimetrosaur", "bodies": [1285] },
+        { "type": "Gallusaurus", "name": "a gallusaurus", "bodies": [1286] },
+        {
+          "type": "MyrmidexDrone",
+          "name": "a myrmidex drone",
+          "bodies": [1402]
+        },
+        {
+          "type": "MyrmidexLarvae",
+          "name": "a myrmidex larvae",
+          "bodies": [1293]
+        },
+        {
+          "type": "MyrmidexWarrior",
+          "name": "a myrmidex warrior",
+          "bodies": [1403]
+        },
+        { "type": "Najasaurus", "name": "a najasaurus", "bodies": [1289] },
+        { "type": "Saurosaurus", "name": "a saurosaurus", "bodies": [1291] },
+        { "type": "TRex", "name": "Tyrannosaurus Rex", "bodies": [1400] }
+      ]
+    },
+    {
+      "name": "Myrmidex",
+      "cliloc": 1156241,
+      "text": "myrmidex slayer",
+      "family": "myrmidex",
+      "wholeFamily": true,
+      "creatures": [
+        {
+          "type": "MyrmidexDrone",
+          "name": "a myrmidex drone",
+          "bodies": [1402]
+        },
+        {
+          "type": "MyrmidexLarvae",
+          "name": "a myrmidex larvae",
+          "bodies": [1293]
+        },
+        {
+          "type": "MyrmidexWarrior",
+          "name": "a myrmidex warrior",
+          "bodies": [1403]
+        }
+      ]
+    },
+    {
+      "name": "TalismanBear",
+      "cliloc": 1072504,
+      "text": "Bear Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "BlackBear", "name": "a black bear", "bodies": [211] },
+        { "type": "BrownBear", "name": "a brown bear", "bodies": [167] },
+        { "type": "GrizzlyBear", "name": "a grizzly bear", "bodies": [212] },
+        { "type": "Grobu", "name": "Grobu", "bodies": [211] },
+        { "type": "PolarBear", "name": "a polar bear", "bodies": [213] },
+        {
+          "type": "RagingGrizzlyBear",
+          "name": "a raging grizzly bear",
+          "bodies": [212]
+        }
+      ]
+    },
+    {
+      "name": "TalismanVermin",
+      "cliloc": 1072505,
+      "text": "Vermin Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Barracoon", "name": null, "bodies": [400] },
+        {
+          "type": "Chiikkaha",
+          "name": "Chiikkaha the Toothed",
+          "bodies": [143]
+        },
+        { "type": "ClanCA", "name": "Clan Chitter Assistant", "bodies": [142] },
+        { "type": "ClanCT", "name": "Clan Scratch Tinkerer", "bodies": [142] },
+        { "type": "ClanRC", "name": "Clan Ribbon Courtier", "bodies": [42] },
+        { "type": "ClanRS", "name": "Clan Ribbon Supplicant", "bodies": [42] },
+        {
+          "type": "ClanRibbonPlagueRat",
+          "name": "Clan Ribbon Plague Rat",
+          "bodies": [238]
+        },
+        { "type": "ClanSH", "name": "Clan Scratch Henchrat", "bodies": [42] },
+        { "type": "ClanSS", "name": "Clan Scratch Scrounger", "bodies": [142] },
+        { "type": "GiantRat", "name": "a giant rat", "bodies": [215] },
+        { "type": "RakktaviRenowned", "name": null, "bodies": [142] },
+        { "type": "Rat", "name": "a rat", "bodies": [238] },
+        { "type": "Ratman", "name": null, "bodies": [42] },
+        { "type": "RatmanArcher", "name": null, "bodies": [142] },
+        { "type": "RatmanMage", "name": null, "bodies": [143] },
+        { "type": "Sewerrat", "name": "a sewer rat", "bodies": [238] },
+        { "type": "TikitaviRenowned", "name": null, "bodies": [42] },
+        { "type": "VitaviRenowned", "name": null, "bodies": [143] }
+      ]
+    },
+    {
+      "name": "TalismanBat",
+      "cliloc": 1072506,
+      "text": "Bat Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Mongbat", "name": "a mongbat", "bodies": [39] },
+        { "type": "StrongMongbat", "name": "a mongbat", "bodies": [39] },
+        { "type": "VampireBat", "name": "a vampire bat", "bodies": [317] }
+      ]
+    },
+    {
+      "name": "TalismanMage",
+      "cliloc": 1072507,
+      "text": "Mage Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "AncientLich", "name": null, "bodies": [78] },
+        { "type": "BoneMagi", "name": "a bone mage", "bodies": [148] },
+        { "type": "EvilMage", "name": null, "bodies": [124] },
+        { "type": "EvilMageLord", "name": null, "bodies": [125, 126] },
+        {
+          "type": "GrayGoblinMage",
+          "name": "a gray goblin mage",
+          "bodies": [723]
+        },
+        { "type": "JukaMage", "name": "a juka mage", "bodies": [765] },
+        {
+          "type": "KhaldunSummoner",
+          "name": "Zealot of Khaldun",
+          "bodies": [400]
+        },
+        {
+          "type": "KhaldunZealot",
+          "name": "Zealot of Khaldun",
+          "bodies": [400]
+        },
+        { "type": "Lich", "name": "a lich", "bodies": [24] },
+        { "type": "LichLord", "name": "a lich lord", "bodies": [79] },
+        {
+          "type": "MasterTheophilus",
+          "name": "Master Theophilus",
+          "bodies": [125, 126]
+        },
+        { "type": "MeerMage", "name": "a meer mage", "bodies": [770] },
+        { "type": "OrcishMage", "name": "an orcish mage", "bodies": [140] },
+        { "type": "SkeletalMage", "name": "a skeletal mage", "bodies": [148] }
+      ]
+    },
+    {
+      "name": "TalismanBeetle",
+      "cliloc": 1072508,
+      "text": "Beetle Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Beetle", "name": "a giant beetle", "bodies": [791] },
+        {
+          "type": "DeathwatchBeetle",
+          "name": "a deathwatch beetle",
+          "bodies": [242]
+        },
+        {
+          "type": "DeathwatchBeetleHatchling",
+          "name": "a deathwatch beetle hatchling",
+          "bodies": [242]
+        },
+        { "type": "FireBeetle", "name": "a fire beetle", "bodies": [169] },
+        { "type": "IronBeetle", "name": "an iron beetle", "bodies": [714] },
+        { "type": "RuneBeetle", "name": "a rune beetle", "bodies": [244] }
+      ]
+    },
+    {
+      "name": "TalismanBird",
+      "cliloc": 1072509,
+      "text": "Bird Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Bird", "name": "a crow", "bodies": [6] },
+        { "type": "Chicken", "name": "a chicken", "bodies": [208] },
+        { "type": "Crane", "name": "a crane", "bodies": [254] },
+        { "type": "DesertOstard", "name": "a desert ostard", "bodies": [210] },
+        { "type": "Eagle", "name": "an eagle", "bodies": [5] },
+        { "type": "ForestOstard", "name": "a forest ostard", "bodies": [219] },
+        {
+          "type": "FrenziedOstard",
+          "name": "a frenzied ostard",
+          "bodies": [218]
+        },
+        { "type": "Phoenix", "name": "a phoenix", "bodies": [832] },
+        { "type": "Pyre", "name": "Pyre", "bodies": [832] },
+        { "type": "Saliva", "name": "a saliva", "bodies": [30] },
+        { "type": "Swoop", "name": "Swoop", "bodies": [5] },
+        { "type": "TropicalBird", "name": "a tropical bird", "bodies": [6] }
+      ]
+    },
+    {
+      "name": "TalismanIce",
+      "cliloc": 1072510,
+      "text": "Ice Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "ArcticOgreLord",
+          "name": "an arctic ogre lord",
+          "bodies": [135]
+        },
+        { "type": "FrostOoze", "name": "a frost ooze", "bodies": [94] },
+        { "type": "FrostSpider", "name": "a frost spider", "bodies": [20] },
+        { "type": "FrostTroll", "name": "a frost troll", "bodies": [55] },
+        { "type": "GiantIceWorm", "name": "a giant ice worm", "bodies": [89] },
+        { "type": "IceElemental", "name": "an ice elemental", "bodies": [161] },
+        { "type": "IceFiend", "name": "an ice fiend", "bodies": [43] },
+        { "type": "IceHound", "name": "an ice hound", "bodies": [98] },
+        { "type": "IceSerpent", "name": "a giant ice serpent", "bodies": [89] },
+        { "type": "IceSnake", "name": "an ice snake", "bodies": [52] },
+        {
+          "type": "LadyOfTheSnow",
+          "name": "a lady of the snow",
+          "bodies": [252]
+        },
+        { "type": "PolarBear", "name": "a polar bear", "bodies": [213] },
+        {
+          "type": "SnowElemental",
+          "name": "a snow elemental",
+          "bodies": [163]
+        },
+        { "type": "SnowLeopard", "name": "a snow leopard", "bodies": [64, 65] },
+        {
+          "type": "UnfrozenMummy",
+          "name": "an unfrozen mummy",
+          "bodies": [155]
+        },
+        { "type": "Wight", "name": "a Wight", "bodies": [252] }
+      ]
+    },
+    {
+      "name": "TalismanFlame",
+      "cliloc": 1072511,
+      "text": "Flame Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "FireBeetle", "name": "a fire beetle", "bodies": [169] },
+        { "type": "FireElemental", "name": "a fire elemental", "bodies": [15] },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "FireRabbit", "name": "a fire rabbit", "bodies": [205] },
+        { "type": "FireSteed", "name": "a fire steed", "bodies": [190] },
+        { "type": "HellCat", "name": "a hell cat", "bodies": [201] },
+        { "type": "HellHound", "name": "a hell hound", "bodies": [98] },
+        { "type": "LavaLizard", "name": "a lava lizard", "bodies": [206] },
+        { "type": "LavaSerpent", "name": "a lava serpent", "bodies": [90] },
+        { "type": "LavaSnake", "name": "a lava snake", "bodies": [52] },
+        { "type": "Phoenix", "name": "a phoenix", "bodies": [832] },
+        {
+          "type": "PredatorHellCat",
+          "name": "a predator hellcat",
+          "bodies": [127]
+        },
+        { "type": "Pyre", "name": "Pyre", "bodies": [832] }
+      ]
+    },
+    {
+      "name": "TalismanBovine",
+      "cliloc": 1072512,
+      "text": "Bovine Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Bull", "name": "a bull", "bodies": [232, 233] },
+        { "type": "Cow", "name": "a cow", "bodies": [216, 231] },
+        { "type": "Gaman", "name": "a gaman", "bodies": [248] },
+        {
+          "type": "HighPlainsBoura",
+          "name": "a high plains boura",
+          "bodies": [715]
+        },
+        { "type": "LowlandBoura", "name": "a lowland boura", "bodies": [715] },
+        { "type": "Meraktus", "name": null, "bodies": [263] },
+        { "type": "Minotaur", "name": "a minotaur", "bodies": [263] },
+        {
+          "type": "MinotaurCaptain",
+          "name": "a minotaur captain",
+          "bodies": [280]
+        },
+        {
+          "type": "MinotaurScout",
+          "name": "a minotaur scout",
+          "bodies": [281]
+        },
+        { "type": "RuddyBoura", "name": "a ruddy boura", "bodies": [715] },
+        {
+          "type": "TormentedMinotaur",
+          "name": "Tormented Minotaur",
+          "bodies": [262]
+        }
+      ]
+    },
+    {
+      "name": "TalismanWolf",
+      "cliloc": 1072513,
+      "text": "reflect physical damage ~1_val~% (total)",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "BakeKitsune", "name": "a bake kitsune", "bodies": [246] },
+        {
+          "type": "ClanSSW",
+          "name": "Clan Scratch Savage Wolf",
+          "bodies": [98]
+        },
+        { "type": "CuSidhe", "name": "a cu sidhe", "bodies": [277] },
+        { "type": "DireWolf", "name": "a dire wolf", "bodies": [23] },
+        { "type": "Dog", "name": "a dog", "bodies": [217] },
+        { "type": "Gnaw", "name": "Gnaw", "bodies": [23] },
+        { "type": "GreyWolf", "name": "a grey wolf", "bodies": [25, 27] },
+        { "type": "HellHound", "name": "a hell hound", "bodies": [98] },
+        { "type": "IceHound", "name": "an ice hound", "bodies": [98] },
+        { "type": "TimberWolf", "name": "a timber wolf", "bodies": [225] },
+        { "type": "TsukiWolf", "name": "a tsuki wolf", "bodies": [250] },
+        { "type": "WhiteWolf", "name": "a white wolf", "bodies": [34, 37] }
+      ]
+    },
+    {
+      "name": "TalismanGoblin",
+      "cliloc": 1095010,
+      "text": "Goblin Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "EnslavedGoblinKeeper",
+          "name": "Enslaved Goblin Keeper",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinMage",
+          "name": "Enslaved Goblin Mage",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinScout",
+          "name": "Enslaved Goblin Scout",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGrayGoblin",
+          "name": "Enslaved Gray Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblin",
+          "name": "Enslaved Green Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblinAlchemist",
+          "name": "Green Goblin Alchemist",
+          "bodies": [723]
+        },
+        { "type": "GrayGoblin", "name": "a gray goblin", "bodies": [723] },
+        {
+          "type": "GrayGoblinKeeper",
+          "name": "a gray goblin keeper",
+          "bodies": [723]
+        },
+        {
+          "type": "GrayGoblinMage",
+          "name": "a gray goblin mage",
+          "bodies": [723]
+        },
+        { "type": "GrayGoblinMageRenowned", "name": null, "bodies": [723] },
+        { "type": "GreenGoblin", "name": "a green goblin", "bodies": [723] },
+        {
+          "type": "GreenGoblinAlchemist",
+          "name": "a green goblin alchemist",
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinAlchemistRenowned",
+          "name": null,
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinScout",
+          "name": "a green goblin scout",
+          "bodies": [723]
+        }
+      ]
+    },
+    {
+      "name": "TalismanRepond",
+      "cliloc": 1079750,
+      "text": "Repond Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "ArcticOgreLord",
+          "name": "an arctic ogre lord",
+          "bodies": [135]
+        },
+        { "type": "Barracoon", "name": null, "bodies": [400] },
+        {
+          "type": "Chiikkaha",
+          "name": "Chiikkaha the Toothed",
+          "bodies": [143]
+        },
+        { "type": "ClanCA", "name": "Clan Chitter Assistant", "bodies": [142] },
+        { "type": "ClanCT", "name": "Clan Scratch Tinkerer", "bodies": [142] },
+        { "type": "ClanRC", "name": "Clan Ribbon Courtier", "bodies": [42] },
+        { "type": "ClanRS", "name": "Clan Ribbon Supplicant", "bodies": [42] },
+        { "type": "ClanSH", "name": "Clan Scratch Henchrat", "bodies": [42] },
+        { "type": "ClanSS", "name": "Clan Scratch Scrounger", "bodies": [142] },
+        {
+          "type": "CorgulTheSoulBinder",
+          "name": "Corgul the Soulbinder",
+          "bodies": [76]
+        },
+        { "type": "Cyclops", "name": "a cyclopean warrior", "bodies": [75] },
+        {
+          "type": "EnslavedGoblinKeeper",
+          "name": "Enslaved Goblin Keeper",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinMage",
+          "name": "Enslaved Goblin Mage",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGoblinScout",
+          "name": "Enslaved Goblin Scout",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGrayGoblin",
+          "name": "Enslaved Gray Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblin",
+          "name": "Enslaved Green Goblin",
+          "bodies": [334]
+        },
+        {
+          "type": "EnslavedGreenGoblinAlchemist",
+          "name": "Green Goblin Alchemist",
+          "bodies": [723]
+        },
+        { "type": "Ettin", "name": "an ettin", "bodies": [18] },
+        { "type": "EvilMage", "name": null, "bodies": [124] },
+        { "type": "EvilMageLord", "name": null, "bodies": [125, 126] },
+        { "type": "FrostTroll", "name": "a frost troll", "bodies": [55] },
+        { "type": "GrayGoblin", "name": "a gray goblin", "bodies": [723] },
+        {
+          "type": "GrayGoblinKeeper",
+          "name": "a gray goblin keeper",
+          "bodies": [723]
+        },
+        {
+          "type": "GrayGoblinMage",
+          "name": "a gray goblin mage",
+          "bodies": [723]
+        },
+        { "type": "GrayGoblinMageRenowned", "name": null, "bodies": [723] },
+        { "type": "GreenGoblin", "name": "a green goblin", "bodies": [723] },
+        {
+          "type": "GreenGoblinAlchemist",
+          "name": "a green goblin alchemist",
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinAlchemistRenowned",
+          "name": null,
+          "bodies": [723]
+        },
+        {
+          "type": "GreenGoblinScout",
+          "name": "a green goblin scout",
+          "bodies": [723]
+        },
+        {
+          "type": "LizardmanWitchdoctor",
+          "name": "a lizardman witchdoctor",
+          "bodies": [35, 36]
+        },
+        { "type": "Lurg", "name": "Lurg", "bodies": [267] },
+        {
+          "type": "MasterTheophilus",
+          "name": "Master Theophilus",
+          "bodies": [125, 126]
+        },
+        { "type": "Medusa", "name": "Medusa", "bodies": [728] },
+        { "type": "MeerCaptain", "name": "a meer captain", "bodies": [773] },
+        { "type": "MeerEternal", "name": "a meer eternal", "bodies": [772] },
+        { "type": "MeerMage", "name": "a meer mage", "bodies": [770] },
+        { "type": "MeerWarrior", "name": "a meer warrior", "bodies": [771] },
+        { "type": "Minotaur", "name": "a minotaur", "bodies": [263] },
+        {
+          "type": "MinotaurGeneral",
+          "name": "a minotaur general",
+          "bodies": [280]
+        },
+        { "type": "MougGuur", "name": "Moug-Guur", "bodies": [18] },
+        { "type": "Ogre", "name": "an ogre", "bodies": [1] },
+        {
+          "type": "OgreBoneCrusher",
+          "name": "an ogre bone crusher",
+          "bodies": [1]
+        },
+        { "type": "OgreLord", "name": "an ogre lord", "bodies": [83] },
+        { "type": "Orc", "name": null, "bodies": [17] },
+        { "type": "OrcBomber", "name": "an orc bomber", "bodies": [182] },
+        { "type": "OrcBrute", "name": "an orc brute", "bodies": [189] },
+        { "type": "OrcCaptain", "name": null, "bodies": [7] },
+        { "type": "OrcChopper", "name": "an orc chopper", "bodies": [7] },
+        {
+          "type": "OrcFootSoldier",
+          "name": "an orc foot soldier",
+          "bodies": [17]
+        },
+        { "type": "OrcScout", "name": "an orc scout", "bodies": [181] },
+        { "type": "OrcishLord", "name": "an orcish lord", "bodies": [138] },
+        { "type": "OrcishMage", "name": "an orcish mage", "bodies": [140] },
+        { "type": "PirateCrew", "name": "Orcish Crew", "bodies": [] },
+        { "type": "RakktaviRenowned", "name": null, "bodies": [142] },
+        { "type": "Ratman", "name": null, "bodies": [42] },
+        { "type": "RatmanArcher", "name": null, "bodies": [142] },
+        { "type": "RatmanAssassin", "name": "ratman assassin", "bodies": [42] },
+        { "type": "RatmanMage", "name": null, "bodies": [143] },
+        { "type": "Savage", "name": null, "bodies": [184] },
+        { "type": "SavageRider", "name": null, "bodies": [185] },
+        { "type": "SavageShaman", "name": null, "bodies": [186] },
+        { "type": "TikitaviRenowned", "name": null, "bodies": [42] },
+        { "type": "Titan", "name": "a titan", "bodies": [76] },
+        {
+          "type": "TitanRockHunter",
+          "name": "a titan rockhurler",
+          "bodies": [76]
+        },
+        { "type": "Troglodyte", "name": "a troglodyte", "bodies": [267] },
+        { "type": "Troll", "name": "a troll", "bodies": [53, 54] },
+        { "type": "VitaviRenowned", "name": null, "bodies": [143] }
+      ]
+    },
+    {
+      "name": "TalismanUndead",
+      "cliloc": 1060479,
+      "text": "undead slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "AncientLich", "name": null, "bodies": [78] },
+        { "type": "AncientLichRenowned", "name": null, "bodies": [78] },
+        { "type": "AngeredSpirit", "name": "an angered spirit", "bodies": [3] },
+        { "type": "Bogle", "name": "a bogle", "bodies": [153] },
+        { "type": "BoneKnight", "name": "a bone knight", "bodies": [57] },
+        { "type": "BoneMagi", "name": "a bone mage", "bodies": [148] },
+        {
+          "type": "BoneSwordSlinger",
+          "name": "a bone swordslinger",
+          "bodies": [147]
+        },
+        {
+          "type": "CovetousRevenant",
+          "name": "a covetous revenant",
+          "bodies": [400]
+        },
+        { "type": "DarkGuardian", "name": "a dark guardian", "bodies": [78] },
+        { "type": "DarknightCreeper", "name": null, "bodies": [313] },
+        { "type": "DiseasedLich", "name": "a diseased lich", "bodies": [24] },
+        { "type": "DreamWraith", "name": "a Dream Wraith", "bodies": [740] },
+        {
+          "type": "EffeteUndeadGargoyle",
+          "name": "an Effete Undead Gargoyle",
+          "bodies": [722]
+        },
+        { "type": "FleshGolem", "name": "a flesh golem", "bodies": [304] },
+        { "type": "Ghoul", "name": "a ghoul", "bodies": [153] },
+        { "type": "GoreFiend", "name": "a gore fiend", "bodies": [305] },
+        { "type": "GrizzledMare", "name": "Grizzled Mare", "bodies": [793] },
+        { "type": "HellSteed", "name": "a hellsteed", "bodies": [793] },
+        { "type": "Juonar", "name": "Juo'nar", "bodies": [78] },
+        { "type": "LadyJennifyr", "name": "Lady Jennifyr", "bodies": [147] },
+        { "type": "LadyMarai", "name": "Lady Marai", "bodies": [147] },
+        {
+          "type": "LadyOfTheSnow",
+          "name": "a lady of the snow",
+          "bodies": [252]
+        },
+        { "type": "Lich", "name": "a lich", "bodies": [24] },
+        { "type": "LichLord", "name": "a lich lord", "bodies": [79] },
+        { "type": "MasterJonath", "name": "Master Jonath", "bodies": [148] },
+        { "type": "MasterMikael", "name": "Master Mikael", "bodies": [148] },
+        { "type": "Mummy", "name": "a mummy", "bodies": [154] },
+        { "type": "Niporailem", "name": "Niporailem", "bodies": [722] },
+        {
+          "type": "PestilentBandage",
+          "name": "a pestilent bandage",
+          "bodies": [154]
+        },
+        { "type": "PrimevalLich", "name": "Primeval Lich", "bodies": [830] },
+        {
+          "type": "PutridUndeadGargoyle",
+          "name": "a putrid undead gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "PutridUndeadGuardian",
+          "name": "an putrid undead guardian",
+          "bodies": [722]
+        },
+        { "type": "RedDeath", "name": "Red Death", "bodies": [793] },
+        { "type": "Revenant", "name": "a revenant", "bodies": [400] },
+        { "type": "RevenantLion", "name": "a Revenant Lion", "bodies": [251] },
+        {
+          "type": "RottingCorpse",
+          "name": "a rotting corpse",
+          "bodies": [155]
+        },
+        { "type": "Shade", "name": "a shade", "bodies": [26] },
+        { "type": "ShadowKnight", "name": null, "bodies": [311] },
+        { "type": "SirPatrick", "name": "Sir Patrick", "bodies": [147] },
+        { "type": "SkeletalCat", "name": "Skeletal Cat", "bodies": [1441] },
+        {
+          "type": "SkeletalKnight",
+          "name": "a skeletal knight",
+          "bodies": [147]
+        },
+        { "type": "SkeletalMage", "name": "a skeletal mage", "bodies": [148] },
+        {
+          "type": "SkeletalMount",
+          "name": "a skeletal steed",
+          "bodies": [793]
+        },
+        { "type": "Skeleton", "name": "a skeleton", "bodies": [50, 56] },
+        { "type": "Spectre", "name": "a spectre", "bodies": [26] },
+        {
+          "type": "Spellbinder",
+          "name": "a spectral spellbinder",
+          "bodies": [26, 50, 56]
+        },
+        {
+          "type": "UndeadGargoyle",
+          "name": "an Undead Gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "UndeadGuardian",
+          "name": "an undead guardian",
+          "bodies": [722]
+        },
+        {
+          "type": "UnfrozenMummy",
+          "name": "an unfrozen mummy",
+          "bodies": [155]
+        },
+        { "type": "VileCadaver", "name": "a vile cadaver", "bodies": [154] },
+        { "type": "Wraith", "name": "a wraith", "bodies": [26] },
+        { "type": "Zombie", "name": "a zombie", "bodies": [3] }
+      ]
+    },
+    {
+      "name": "TalismanElemental",
+      "cliloc": 1079749,
+      "text": "Elemental Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "AcidElemental",
+          "name": "an acid elemental",
+          "bodies": [158]
+        },
+        { "type": "AcidElementalRenowned", "name": null, "bodies": [158] },
+        {
+          "type": "AgapiteElemental",
+          "name": "an agapite elemental",
+          "bodies": [107]
+        },
+        { "type": "AirElemental", "name": "an air elemental", "bodies": [13] },
+        {
+          "type": "BloodElemental",
+          "name": "a blood elemental",
+          "bodies": [159]
+        },
+        {
+          "type": "BronzeElemental",
+          "name": "a bronze elemental",
+          "bodies": [108]
+        },
+        { "type": "ChaosVortex", "name": "a chaos vortex", "bodies": [164] },
+        {
+          "type": "CopperElemental",
+          "name": "a copper elemental",
+          "bodies": [109]
+        },
+        {
+          "type": "CovetousEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "CovetousWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        {
+          "type": "CrystalElemental",
+          "name": "a crystal elemental",
+          "bodies": [300]
+        },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        {
+          "type": "DullCopperElemental",
+          "name": "a dull copper elemental",
+          "bodies": [110]
+        },
+        {
+          "type": "EarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        { "type": "Efreet", "name": "an efreet", "bodies": [131] },
+        { "type": "FireElemental", "name": "a fire elemental", "bodies": [15] },
+        { "type": "FireElementalRenowned", "name": null, "bodies": [15] },
+        { "type": "FlameElemental", "name": null, "bodies": [15] },
+        { "type": "Flurry", "name": "Flurry", "bodies": [13] },
+        {
+          "type": "GoldenElemental",
+          "name": "a golden elemental",
+          "bodies": [166]
+        },
+        { "type": "IceElemental", "name": "an ice elemental", "bodies": [161] },
+        { "type": "KazeKemono", "name": "a kaze kemono", "bodies": [196] },
+        {
+          "type": "LavaElemental",
+          "name": "a lava elemental",
+          "bodies": [720]
+        },
+        { "type": "Mistral", "name": "Mistral", "bodies": [13] },
+        {
+          "type": "PoisonElemental",
+          "name": "a poison elemental",
+          "bodies": [162]
+        },
+        { "type": "QuartzElemental", "name": null, "bodies": [14] },
+        { "type": "RaiJu", "name": "a Rai-Ju", "bodies": [199] },
+        { "type": "SandVortex", "name": "a sand vortex", "bodies": [790] },
+        {
+          "type": "SearingElemental",
+          "name": "a searing elemental",
+          "bodies": [15]
+        },
+        {
+          "type": "ShadowIronElemental",
+          "name": "a shadow iron elemental",
+          "bodies": [111]
+        },
+        {
+          "type": "SnowElemental",
+          "name": "a snow elemental",
+          "bodies": [163]
+        },
+        {
+          "type": "SummonedAirElemental",
+          "name": "an air elemental",
+          "bodies": [13]
+        },
+        {
+          "type": "SummonedEarthElemental",
+          "name": "an earth elemental",
+          "bodies": [14]
+        },
+        {
+          "type": "SummonedFireElemental",
+          "name": "a fire elemental",
+          "bodies": [15]
+        },
+        {
+          "type": "SummonedWaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        { "type": "Tempest", "name": "Tempest", "bodies": [13] },
+        {
+          "type": "ToxicElemental",
+          "name": "an acid elemental",
+          "bodies": [158]
+        },
+        {
+          "type": "UnboundEnergyVortex",
+          "name": "an unbound energy vortex",
+          "bodies": [13]
+        },
+        {
+          "type": "ValoriteElemental",
+          "name": "a valorite elemental",
+          "bodies": [112]
+        },
+        {
+          "type": "VenomElemental",
+          "name": "a venom elemental",
+          "bodies": [162]
+        },
+        {
+          "type": "VeriteElemental",
+          "name": "a verite elemental",
+          "bodies": [113]
+        },
+        {
+          "type": "VoidManifestation",
+          "name": "a void manifestation",
+          "bodies": [740]
+        },
+        {
+          "type": "VortexElemental",
+          "name": "a vortex elemental",
+          "bodies": [13]
+        },
+        {
+          "type": "WaterElemental",
+          "name": "a water elemental",
+          "bodies": [16]
+        },
+        { "type": "WindElemental", "name": null, "bodies": [13] }
+      ]
+    },
+    {
+      "name": "TalismanDemon",
+      "cliloc": 1079748,
+      "text": "Demon Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        {
+          "type": "AbysmalHorror",
+          "name": "an abyssmal horror",
+          "bodies": [312]
+        },
+        {
+          "type": "AbyssalAbomination",
+          "name": "an Abyssal Abomination",
+          "bodies": [312]
+        },
+        { "type": "AbyssalInfernal", "name": null, "bodies": [713] },
+        { "type": "Anzuanord", "name": "an Anzuanord", "bodies": [74] },
+        { "type": "ArcaneDaemon", "name": "an arcane daemon", "bodies": [784] },
+        { "type": "ArchDaemon", "name": "an Arch Deamon", "bodies": [40] },
+        { "type": "Ballem", "name": "a Ballem", "bodies": [304] },
+        { "type": "Balron", "name": null, "bodies": [40] },
+        { "type": "Betballem", "name": "a betballem", "bodies": [776] },
+        { "type": "BoneDemon", "name": "a bone demon", "bodies": [308] },
+        { "type": "ChaosDaemon", "name": "a chaos daemon", "bodies": [792] },
+        {
+          "type": "ChiefParoxysmus",
+          "name": "a chief paroxysmus",
+          "bodies": [256]
+        },
+        {
+          "type": "CrystalDaemon",
+          "name": "a crystal daemon",
+          "bodies": [784]
+        },
+        { "type": "Daemon", "name": null, "bodies": [9] },
+        { "type": "DemonKnight", "name": "unholy bones", "bodies": [318] },
+        { "type": "Devourer", "name": "a devourer of souls", "bodies": [303] },
+        { "type": "DevourerRenowned", "name": null, "bodies": [303] },
+        {
+          "type": "EffetePutridGargoyle",
+          "name": "an Effete putrid gargoyle",
+          "bodies": [4]
+        },
+        {
+          "type": "EffeteUndeadGargoyle",
+          "name": "an Effete Undead Gargoyle",
+          "bodies": [722]
+        },
+        {
+          "type": "EnslavedGargoyle",
+          "name": "an enslaved gargoyle",
+          "bodies": [753]
+        },
+        { "type": "FanDancer", "name": "a fan dancer", "bodies": [247] },
+        { "type": "FireDaemon", "name": "a fire daemon", "bodies": [9] },
+        { "type": "FireDaemonRenowned", "name": null, "bodies": [40] },
+        { "type": "FireGargoyle", "name": null, "bodies": [130] },
+        { "type": "Gargoyle", "name": "a gargoyle", "bodies": [4] },
+        {
+          "type": "GargoyleDestroyer",
+          "name": "Gargoyle Destroyer",
+          "bodies": [755]
+        },
+        {
+          "type": "GargoyleEnforcer",
+          "name": "Gargoyle Enforcer",
+          "bodies": [754]
+        },
+        { "type": "GargoyleShade", "name": "a gargoyle shade", "bodies": [4] },
+        { "type": "Gibberling", "name": "a gibberling", "bodies": [307] },
+        { "type": "HordeMinion", "name": "a horde minion", "bodies": [776] },
+        { "type": "IceFiend", "name": "an ice fiend", "bodies": [43] },
+        { "type": "Imp", "name": "an imp", "bodies": [74] },
+        { "type": "Impaler", "name": null, "bodies": [306] },
+        { "type": "LesserOni", "name": "a lesser oni", "bodies": [241] },
+        { "type": "Lifestealer", "name": "a lifestealer", "bodies": [303] },
+        { "type": "Moloch", "name": "a moloch", "bodies": [785] },
+        { "type": "Oni", "name": "an oni", "bodies": [241] },
+        {
+          "type": "PatchworkSkeleton",
+          "name": "a patchwork skeleton",
+          "bodies": [309]
+        },
+        { "type": "PitFiend", "name": "a Pit fiend", "bodies": [43] },
+        { "type": "Putrefier", "name": "Putrefier", "bodies": [40] },
+        { "type": "Ravager", "name": "a ravager", "bodies": [314] },
+        { "type": "Semidar", "name": null, "bodies": [174] },
+        { "type": "SkeletalLich", "name": "a skeletal lich", "bodies": [309] },
+        {
+          "type": "SlasherOfVeils",
+          "name": "The Slasher of Veils",
+          "bodies": [741]
+        },
+        { "type": "StoneGargoyle", "name": "a stone gargoyle", "bodies": [67] },
+        { "type": "Succubus", "name": "a succubus", "bodies": [149] },
+        { "type": "SummonedDaemon", "name": null, "bodies": [] },
+        { "type": "Szavetra", "name": "Szavetra", "bodies": [149] },
+        { "type": "TsukiWolf", "name": "a tsuki wolf", "bodies": [250] },
+        {
+          "type": "UsagralemBallem",
+          "name": "an Usagrallem Ballem",
+          "bodies": [318]
+        },
+        { "type": "Virtuebane", "name": "Virtuebane", "bodies": [1071] }
+      ]
+    },
+    {
+      "name": "TalismanArachnid",
+      "cliloc": 1079747,
+      "text": "Arachnid Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Anlorlem", "name": "an Anlorlem", "bodies": [72] },
+        { "type": "Anlorzen", "name": "an anlorzen", "bodies": [11] },
+        { "type": "DreadSpider", "name": "a dread spider", "bodies": [11] },
+        { "type": "FrostSpider", "name": "a frost spider", "bodies": [20] },
+        {
+          "type": "GiantBlackWidow",
+          "name": "a giant black widow",
+          "bodies": [157]
+        },
+        { "type": "GiantSpider", "name": "a giant spider", "bodies": [28] },
+        { "type": "LadyLissith", "name": "Lady Lissith", "bodies": [157] },
+        { "type": "LadySabrix", "name": "Lady Sabrix", "bodies": [157] },
+        { "type": "Malefic", "name": "Malefic", "bodies": [11] },
+        { "type": "Mephitis", "name": null, "bodies": [173] },
+        { "type": "Miasma", "name": "Miasma", "bodies": [48] },
+        { "type": "Navrey", "name": "Navrey Night-Eyes", "bodies": [735] },
+        { "type": "Scorpion", "name": "a scorpion", "bodies": [48] },
+        {
+          "type": "SentinelSpider",
+          "name": "a Sentinel spider",
+          "bodies": [157]
+        },
+        { "type": "Silk", "name": "Silk", "bodies": [157] },
+        {
+          "type": "SpeckledScorpion",
+          "name": "a speckled scorpion",
+          "bodies": [48]
+        },
+        {
+          "type": "TerathanAvenger",
+          "name": "a terathan avenger",
+          "bodies": [152]
+        },
+        { "type": "TerathanDrone", "name": "a terathan drone", "bodies": [71] },
+        {
+          "type": "TerathanMatriarch",
+          "name": "a terathan matriarch",
+          "bodies": [72]
+        },
+        {
+          "type": "TerathanWarrior",
+          "name": "a terathan warrior",
+          "bodies": [70]
+        },
+        {
+          "type": "TrapdoorSpider",
+          "name": "a trapdoor spider",
+          "bodies": [737]
+        },
+        { "type": "Virulent", "name": "Virulent", "bodies": [11] },
+        { "type": "WolfSpider", "name": "a Wolf spider", "bodies": [736] }
+      ]
+    },
+    {
+      "name": "TalismanReptile",
+      "cliloc": 1079751,
+      "text": "Reptile Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Abscess", "name": "Abscess", "bodies": [265] },
+        { "type": "AncientWyrm", "name": "an ancient wyrm", "bodies": [46] },
+        {
+          "type": "ChickenLizard",
+          "name": "a chicken lizard",
+          "bodies": [716]
+        },
+        { "type": "Coil", "name": "Coil", "bodies": [92] },
+        { "type": "ColdDrake", "name": "a cold drake", "bodies": [60, 61] },
+        { "type": "CoralSnake", "name": "a coral snake", "bodies": [52] },
+        { "type": "CrystalHydra", "name": "a crystal hydra", "bodies": [265] },
+        {
+          "type": "CrystalSeaSerpent",
+          "name": "a crystal sea serpent",
+          "bodies": [150]
+        },
+        {
+          "type": "DeepSeaSerpent",
+          "name": "a deep sea serpent",
+          "bodies": [150]
+        },
+        { "type": "Dragon", "name": "a dragon", "bodies": [12, 59] },
+        { "type": "Drake", "name": "a drake", "bodies": [60, 61] },
+        { "type": "FairyDragon", "name": "Fairy Dragon", "bodies": [718] },
+        { "type": "FrostDragon", "name": "a frost dragon", "bodies": [12, 59] },
+        { "type": "FrostDrake", "name": "a cold drake", "bodies": [60, 61] },
+        { "type": "GiantIceWorm", "name": "a giant ice worm", "bodies": [89] },
+        { "type": "GiantSerpent", "name": "a giant serpent", "bodies": [21] },
+        {
+          "type": "GreaterDragon",
+          "name": "a greater dragon",
+          "bodies": [12, 59]
+        },
+        { "type": "Grim", "name": "Grim", "bodies": [60, 61] },
+        { "type": "Hiryu", "name": "a hiryu", "bodies": [243] },
+        { "type": "Hydra", "name": "a hydra", "bodies": [265] },
+        { "type": "IceSerpent", "name": "a giant ice serpent", "bodies": [89] },
+        { "type": "IceSnake", "name": "an ice snake", "bodies": [52] },
+        { "type": "JukaLord", "name": "a juka lord", "bodies": [766] },
+        { "type": "JukaMage", "name": "a juka mage", "bodies": [765] },
+        { "type": "JukaWarrior", "name": "a juka warrior", "bodies": [764] },
+        { "type": "Kepetch", "name": "a kepetch", "bodies": [726] },
+        {
+          "type": "KepetchAmbusher",
+          "name": "a kepetch ambusher",
+          "bodies": [726]
+        },
+        { "type": "LavaSerpent", "name": "a lava serpent", "bodies": [90] },
+        { "type": "LavaSnake", "name": "a lava snake", "bodies": [52] },
+        { "type": "LesserHiryu", "name": "a lesser hiryu", "bodies": [243] },
+        { "type": "Lizardman", "name": null, "bodies": [35, 36] },
+        { "type": "OphidianArchmage", "name": null, "bodies": [85] },
+        { "type": "OphidianKnight", "name": null, "bodies": [86] },
+        { "type": "OphidianMage", "name": null, "bodies": [85] },
+        {
+          "type": "OphidianMatriarch",
+          "name": "an ophidian matriarch",
+          "bodies": [87]
+        },
+        { "type": "OphidianWarrior", "name": null, "bodies": [86] },
+        { "type": "Raptor", "name": "a raptor", "bodies": [730] },
+        { "type": "Rend", "name": "Rend", "bodies": [276] },
+        { "type": "Reptalon", "name": "a reptalon", "bodies": [276] },
+        { "type": "Rikktor", "name": null, "bodies": [172] },
+        { "type": "SeaSerpent", "name": "a sea serpent", "bodies": [150] },
+        { "type": "Serado", "name": null, "bodies": [249] },
+        {
+          "type": "SerpentineDragon",
+          "name": "a serpentine dragon",
+          "bodies": [103]
+        },
+        { "type": "ShadowWyrm", "name": "a shadow wyrm", "bodies": [106] },
+        { "type": "SilverSerpent", "name": "a silver serpent", "bodies": [92] },
+        {
+          "type": "SkeletalDragon",
+          "name": "a skeletal dragon",
+          "bodies": [104]
+        },
+        { "type": "SkeletalDragonRenowned", "name": null, "bodies": [104] },
+        {
+          "type": "SkeletalDrake",
+          "name": "a skeletal drake",
+          "bodies": [104]
+        },
+        { "type": "Skree", "name": "a skree", "bodies": [733] },
+        { "type": "Slith", "name": "a slith", "bodies": [734] },
+        { "type": "Snake", "name": "a snake", "bodies": [52] },
+        { "type": "StoneSlith", "name": "a stone slith", "bodies": [734] },
+        { "type": "StygianDragon", "name": "Stygian Dragon", "bodies": [826] },
+        { "type": "SwampDragon", "name": "a swamp dragon", "bodies": [799] },
+        { "type": "Thrasher", "name": "Thrasher", "bodies": [206] },
+        { "type": "ToxicSlith", "name": "a toxic slith", "bodies": [734] },
+        { "type": "WhiteWyrm", "name": "a white wyrm", "bodies": [] },
+        { "type": "Wyvern", "name": "a wyvern", "bodies": [62] },
+        { "type": "WyvernRenowned", "name": null, "bodies": [62] },
+        { "type": "Yamandon", "name": "a yamandon", "bodies": [249] }
+      ]
+    },
+    {
+      "name": "TalismanFey",
+      "cliloc": 1154652,
+      "text": "Fey Slayer",
+      "family": null,
+      "wholeFamily": false,
+      "creatures": [
+        { "type": "Centaur", "name": null, "bodies": [101] },
+        { "type": "Changeling", "name": null, "bodies": [264] },
+        {
+          "type": "CorporealBrume",
+          "name": "a corporeal brume",
+          "bodies": [260]
+        },
+        {
+          "type": "CrystalLatticeSeeker",
+          "name": "Crystal Lattice Seeker",
+          "bodies": [123]
+        },
+        { "type": "CuSidhe", "name": "a cu sidhe", "bodies": [277] },
+        { "type": "DarkWisp", "name": "a wisp", "bodies": [165] },
+        { "type": "DreadHorn", "name": "a Dread Horn", "bodies": [257] },
+        { "type": "EtherealWarrior", "name": null, "bodies": [123] },
+        {
+          "type": "FeralTreefellow",
+          "name": "a feral treefellow",
+          "bodies": [301]
+        },
+        { "type": "Guile", "name": null, "bodies": [264] },
+        { "type": "InsaneDryad", "name": "an insane dryad", "bodies": [266] },
+        { "type": "Irk", "name": null, "bodies": [264] },
+        { "type": "Kirin", "name": "a ki-rin", "bodies": [132] },
+        {
+          "type": "LadyMelisande",
+          "name": "a lady melisande",
+          "bodies": [258]
+        },
+        { "type": "LordOaks", "name": "Lord Oaks", "bodies": [175] },
+        { "type": "MLDryad", "name": "a dryad", "bodies": [266] },
+        { "type": "Pixie", "name": null, "bodies": [128] },
+        { "type": "PixieRenowned", "name": null, "bodies": [128] },
+        { "type": "Satyr", "name": "a satyr", "bodies": [271] },
+        {
+          "type": "ShimmeringEffusion",
+          "name": "a shimmering effusion",
+          "bodies": [261]
+        },
+        { "type": "Silvani", "name": "Silvani", "bodies": [176] },
+        { "type": "Travesty", "name": "Travesty", "bodies": [264] },
+        { "type": "Treefellow", "name": "a treefellow", "bodies": [301] },
+        { "type": "Unicorn", "name": "a unicorn", "bodies": [122] },
+        { "type": "Wisp", "name": "a wisp", "bodies": [58] }
+      ]
+    }
+  ],
+  "opposition": {
+    "humanoid": ["undead"],
+    "undead": ["humanoid"],
+    "fey": ["abyss"],
+    "elemental": ["abyss"],
+    "abyss": ["elemental", "fey"],
+    "arachnid": ["reptilian"],
+    "reptilian": ["arachnid"],
+    "eodon": [],
+    "eodonTribe": [],
+    "dino": ["fey"],
+    "myrmidex": ["fey"]
+  }
+}

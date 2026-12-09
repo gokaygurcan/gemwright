@@ -24,6 +24,7 @@
     "typecheck": "bun check",
     "lint": "biome check",
     "dev:website": "bun run --cwd apps/website dev",
+    "dev:idaa": "bun run --cwd packages/idaa dev 2>&1 | tee runs/$(date +%Y-%m-%d-%H-%M).txt",
     "postinstall": "lefthook install",
     "changeset": "changeset",
     "version-packages": "changeset version && bun install --lockfile-only"

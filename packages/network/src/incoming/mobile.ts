@@ -81,6 +81,30 @@ export const mobilePackets: [number, Decoder][] = [
     }
   ],
   /*
+  Graphical Effect (0x70), Hued Effect (0xC0) and Particle Effect (0xC7)
+  Server shows an effect, such as a spell bolt travelling from its caster to its target; all three
+  begin alike.
+
+  Packet Build
+  BYTE[1] Packet identifier
+  BYTE[1] Type (0 moving, 1 lightning, 2 fixed at location, 3 fixed on source)
+  BYTE[4] Source serial
+  BYTE[4] Target serial
+  BYTE[2] Graphic
+  ...
+  */
+  ...([0x70, 0xc0, 0xc7] as const).map((opcode): [number, Decoder] => [
+    opcode,
+    (world, packet) => {
+      if (packet.length < 12) throw new Error('Invalid effect length');
+      const source = packet.readUInt32BE(2);
+      const target = packet.readUInt32BE(6);
+      if (target === 0 || source === 0 || source === target) return;
+      if (world.effects.size > 1000) world.effects.clear();
+      world.effects.set(target, { source, graphic: packet.readUInt16BE(10), at: Date.now() });
+    }
+  ]),
+  /*
   Damage
   Server shows damage dealt to a mobile.
 

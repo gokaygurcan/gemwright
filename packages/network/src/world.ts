@@ -82,6 +82,10 @@ export class WorldView {
   // type (0 attack, 11 spell) of 0xE2, null for an old-style 0x6E action.
   readonly animations = new Map<number, { type: number | null; action: number; at: number }>();
   readonly damage = new Map<number, { at: number; amount: number }>();
+  // The latest effect sent toward each mobile (a spell bolt, a breath): who sent it, its graphic.
+  // Names of mobiles once known: one drawn again after leaving view comes without its name.
+  private readonly mobileNames = new Map<number, string>();
+  readonly effects = new Map<number, { source: number; graphic: number; at: number }>();
   readonly deaths = new Map<number, { corpse: number; position?: Position }>();
   lastContainerContents: number[] = [];
   // Containers whose contents were shown since its last step: a step closes a bank box (ServUO
@@ -128,6 +132,15 @@ export class WorldView {
       throw new Error('Observed entity limit exceeded');
     const previous = this.entities.get(entity.serial);
     const next = { ...previous, ...entity };
+    if (next.kind === 'mobile') {
+      if (next.name) {
+        if (!this.mobileNames.has(next.serial) && this.mobileNames.size >= 20000) this.mobileNames.clear();
+        this.mobileNames.set(next.serial, next.name);
+      } else {
+        const known = this.mobileNames.get(next.serial);
+        if (known) next.name = known;
+      }
+    }
     if (entity.parent !== undefined) delete next.position;
     else if (entity.kind === 'item' && entity.position) {
       delete next.parent;

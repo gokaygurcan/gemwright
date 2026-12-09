@@ -12,6 +12,12 @@ const world = (horses: number[]) => ({
   serial: 1,
   position: { x: 10, y: 10, z: 0, direction: 0 },
   journal: [] as { cliloc?: number }[],
+  get heard() {
+    return this.journal.length;
+  },
+  journalSince(mark: number) {
+    return this.journal.slice(mark);
+  },
   entities: new Map<number, object>(
     horses.map((serial, i) => [serial, { serial, kind: 'mobile', graphic: 0xe4, position: { x: 11 + i, y: 10, z: 0 } }])
   )

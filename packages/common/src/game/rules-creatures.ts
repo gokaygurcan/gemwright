@@ -18,6 +18,14 @@ export interface CreatureFacts {
   wrestling: number;
   armor: number;
   gold: number;
+  melee?: {
+    stamina: number[];
+    wrestling: number[];
+    anatomy: number[];
+    evalInt: number[];
+    damageShares: number[];
+    resistances: (number[] | null)[];
+  };
   // Seconds a step while it fights or chases (BaseCreature activeSpeed): a running player on foot
   // takes 0.2 a step, mounted 0.1.
   speed?: number;
@@ -34,10 +42,12 @@ const packGold: Record<string, number> = {
   UltraRich: 900,
   SuperBoss: 1500
 };
-const range = (body: string, call: string) => {
-  const match = new RegExp(`${call}\\(\\s*(\\d+)(?:\\s*,\\s*(\\d+))?\\s*\\)`).exec(body);
+const numbersAfter = (body: string, prefix: string) => {
+  const match = new RegExp(`${prefix}\\s*([\\d.]+)(?:\\s*,\\s*([\\d.]+))?\\s*\\)`).exec(body);
   return match ? [Number(match[1]), Number(match[2] ?? match[1])] : null;
 };
+const range = (body: string, call: string) => numbersAfter(body, `${call}\\(`);
+const damageTypes = ['Physical', 'Fire', 'Cold', 'Poison', 'Energy'];
 
 // Its active speed: the fifth argument of its base constructor (AIType, FightMode, perception range,
 // fight range, active speed, passive speed), else its base's.
@@ -52,6 +62,16 @@ export function creatureFacts(body: string, base?: CreatureFacts): CreatureFacts
   const mode = /FightMode\.(\w+)/.exec(body)?.[1] ?? base?.fightMode;
   if (!mode) return undefined;
   const strength = range(body, 'SetStr');
+  const stamina = range(body, 'SetStam') ?? range(body, 'SetDex') ?? base?.melee?.stamina;
+  const combatSkill = (name: string, inherited?: number[]) =>
+    numbersAfter(body, `SetSkill\\(SkillName\\.${name},`) ?? inherited ?? [0, 0];
+  const wrestling = combatSkill('Wrestling', base?.melee?.wrestling);
+  const shares = damageTypes.map((type) => numbersAfter(body, `SetDamageType\\(ResistanceType\\.${type},`)?.[0] ?? 0);
+  const damageShares = shares.some(Boolean) ? shares : (base?.melee?.damageShares ?? [100, 0, 0, 0, 0]);
+  const resistances = damageTypes.map(
+    (type, index) =>
+      numbersAfter(body, `SetResistance\\(ResistanceType\\.${type},`) ?? base?.melee?.resistances[index] ?? null
+  );
   const tamable = /\bTamable\s*=\s*true/.test(body);
   const minTame = Number(/\bMinTameSkill\s*=\s*(-?[\d.]+)/.exec(body)?.[1]);
   // A number the script sets, else the one its base constructor set.
@@ -88,6 +108,18 @@ export function creatureFacts(body: string, base?: CreatureFacts): CreatureFacts
     gold: loot.length
       ? loot.reduce((sum, [, pack, times]) => sum + (packGold[pack ?? ''] ?? 0) * Number(times ?? 1), 0)
       : (base?.gold ?? 0),
+    ...(stamina && wrestling[1] && resistances[0]
+      ? {
+          melee: {
+            stamina,
+            wrestling,
+            anatomy: combatSkill('Anatomy', base?.melee?.anatomy),
+            evalInt: combatSkill('EvalInt', base?.melee?.evalInt),
+            damageShares,
+            resistances
+          }
+        }
+      : {}),
     ...(speedOf(body, base) !== undefined && { speed: speedOf(body, base) }),
     ...(tamable && Number.isFinite(minTame) && { minTame })
   };

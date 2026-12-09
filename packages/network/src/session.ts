@@ -1,11 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 
+import { ActionClock } from './action-clock';
 import { characterList, serverList } from './characters';
 import { purchaseItem, requestAnimalPurchase } from './commerce';
 import type { ConnectionConfig } from './connection';
 import { clientVersion } from './connection';
 import { timed } from './diagnostics';
+import { LoginRejected } from './errors';
 import { ExecutionBoundary } from './execution-boundary';
 import { offersReply } from './gumps';
 import { dropAtFeet, equipItem, giveToMobile, moveItem } from './items';
@@ -16,6 +18,7 @@ import { refreshCharacterStatus, requestContext, resynchronize, SessionTiming } 
 
 // MessageType.Emote (ServUO PacketHandlers): an overhead emote, not speech.
 const EMOTE = 0x02;
+const YELL = 0x09;
 const SPEECH_THROTTLE_MS = 5;
 
 import { requestSkills } from './skill-query';
@@ -24,11 +27,13 @@ import { Transport } from './transport';
 import { UncertainOperation, type WaitContext, type WaitOptions } from './wait-options';
 import { type Position, WorldView } from './world';
 
-export type { CharacterRequest, Credentials, SessionPhase } from './session-types';
+export type { CharacterRequest, CharacterRoster, Credentials, ServerEntry, SessionPhase } from './session-types';
 
-import type { CharacterRequest, Credentials, SessionPhase } from './session-types';
+import type { CharacterRequest, CharacterRoster, Credentials, ServerEntry, SessionPhase } from './session-types';
 
 export class PlayerSession {
+  // The shard's action clock, kept the same here: double-clicks, lifts and war mode changes (action-clock.ts).
+  private readonly actions = new ActionClock();
   readonly movementTrail = new MovementTrail();
   readonly movementCounts = { running: 0, walking: 0, turns: 0, rejected: 0 };
   readonly world = new WorldView();
@@ -129,11 +134,12 @@ export class PlayerSession {
     this.lastPacketAt = Date.now();
     const opcode = packet.readUInt8(0);
     this.timing.received(opcode, opcode === 0x21 || opcode === 0x22 ? packet[1] : undefined);
-    if (opcode === 0x82) throw new Error(`Shard rejected login (reason ${packet.readUInt8(1)})`);
+    if (opcode === 0x82) throw new LoginRejected(packet.readUInt8(1));
     if (opcode === 0x53 && this.phase !== 'ready')
       throw new Error(`Shard rejected character entry (reason ${packet.readUInt8(1)})`);
     if (opcode === 0xa8) {
       this.servers = serverList(packet);
+      this.phase = 'servers';
     } else if (opcode === 0x8c) {
       // Railway's advertised internal route is not trusted; keep the configured one.
       this.auth = packet.readUInt32BE(7);
@@ -207,7 +213,7 @@ export class PlayerSession {
     timed('wake', () => this.events.emit('update'));
   }
 
-  async connect(credentials: Credentials, request: CharacterRequest): Promise<void> {
+  async login(credentials: Credentials): Promise<ServerEntry[]> {
     if (this.phase !== 'offline') throw new Error('Use a fresh session when reconnecting');
     this.phase = 'login';
     try {
@@ -225,11 +231,22 @@ export class PlayerSession {
         ])
       );
       await this.waitFor(() => this.servers !== null, 'server list');
-      if (!this.servers?.some((server) => server.index === this.config.serverIndex))
+      if (!this.servers) throw new Error('Missing server list');
+      return this.servers.map((server) => ({ ...server }));
+    } catch (error) {
+      this.fail(error instanceof Error ? error : new Error('Session login failed'));
+      throw this.failure;
+    }
+  }
+
+  async selectServer(serverIndex: number, credentials: Credentials): Promise<CharacterRoster> {
+    if (this.phase !== 'servers' || !this.servers) throw new Error('Server list has not been received');
+    try {
+      if (!this.servers.some((server) => server.index === serverIndex))
         throw new Error('Requested server index was not offered');
-      this.send(packets.selectServer(this.config.serverIndex));
+      this.send(packets.selectServer(serverIndex));
       await this.waitFor(() => this.auth !== null, 'game relay');
-      this.transport.close();
+      this.transport?.close();
       this.transport = new Transport(
         true,
         (packet) => this.receive(packet),
@@ -240,9 +257,22 @@ export class PlayerSession {
       if (this.auth === null) throw new Error('Missing game authentication token');
       this.send(packets.gameLogin(this.auth, credentials.username, credentials.password));
       await this.waitFor(() => this.roster !== null, 'character list');
+      if (!this.roster) throw new Error('Missing character list');
+      return {
+        characters: [...this.roster.characters],
+        cities: this.roster.cities.map((city) => ({ ...city }))
+      };
+    } catch (error) {
+      this.fail(error instanceof Error ? error : new Error('Server selection failed'));
+      throw this.failure;
+    }
+  }
+
+  async enterWorld(request: CharacterRequest): Promise<void> {
+    if (this.phase !== 'characters' || !this.roster) throw new Error('Character list has not been received');
+    try {
       const roster = this.roster;
-      if (!roster || request.slot < 0 || request.slot >= roster.characters.length)
-        throw new Error('Invalid character slot');
+      if (request.slot < 0 || request.slot >= roster.characters.length) throw new Error('Invalid character slot');
       const existing = roster.characters[request.slot];
       this.phase = 'entering';
       if (existing) {
@@ -267,9 +297,15 @@ export class PlayerSession {
         }
       }, 10000);
     } catch (error) {
-      this.fail(error instanceof Error ? error : new Error('Session connection failed'));
+      this.fail(error instanceof Error ? error : new Error('World entry failed'));
       throw this.failure;
     }
+  }
+
+  async connect(credentials: Credentials, request: CharacterRequest): Promise<void> {
+    await this.login(credentials);
+    await this.selectServer(this.config.serverIndex, credentials);
+    await this.enterWorld(request);
   }
 
   private requireReady(check = true): void {
@@ -372,6 +408,12 @@ export class PlayerSession {
     this.speak(packets.speech(message.slice(0, 200), EMOTE));
   }
 
+  // Yell (MessageType.Yell, 0x09): heard across the screen, so it can be followed from afar.
+  yell(message: string): void {
+    this.requireReady();
+    this.speak(packets.speech(message.slice(0, 200), YELL));
+  }
+
   // ServUO PacketThrottles drops a line said within 5 ms of the last it took (0xAD), unanswered: so
   // a "bank" right behind another line never reaches the banker. Each line goes in turn, once the
   // shard has echoed the one before and that much time has passed.
@@ -454,7 +496,7 @@ export class PlayerSession {
 
   async moveItem(serial: number, container: number, amount?: number): Promise<void> {
     this.requireReady();
-    await moveItem(this, (packet) => this.send(packet), serial, container, amount);
+    await this.actions.act(() => moveItem(this, (packet) => this.send(packet), serial, container, amount));
   }
 
   async purchaseItem(vendor: number, serial: number, backpack: number, amount: number, budget: number): Promise<void> {
@@ -487,35 +529,44 @@ export class PlayerSession {
     if (entity.properties && !refresh) return;
     if (refresh) this.world.entities.set(serial, { ...entity, properties: undefined });
     this.send(packets.properties(serial));
-    await this.waitFor(() => this.world.entities.get(serial)?.properties !== undefined, 'object properties', 2500);
+    // ServUO answers nothing for what has left view: its going ends the wait.
+    await this.waitFor(
+      () => {
+        const e = this.world.entities.get(serial);
+        return !e || e.properties !== undefined;
+      },
+      'object properties',
+      2500
+    );
   }
 
   setWarMode(enabled: boolean): void {
     this.requireReady();
-    this.send(packets.warMode(enabled));
+    void this.actions.act(() => this.send(packets.warMode(enabled))).catch(() => undefined);
   }
 
   async attack(serial: number): Promise<void> {
     this.requireReady();
     if (this.world.entities.get(serial)?.kind !== 'mobile') throw new Error('Attack target is not observed');
-    this.send(packets.attack(serial));
+    // After any war mode change still queued: ServUO's war mode off clears the combatant.
+    await this.actions.after(() => this.send(packets.attack(serial)));
     await this.waitFor(() => this.world.combatant === serial, 'server combat target', 1800);
   }
 
   async giveToMobile(serial: number, mobile: number, amount: number): Promise<void> {
     this.requireReady();
-    await giveToMobile(this, (packet) => this.send(packet), serial, mobile, amount);
+    await this.actions.act(() => giveToMobile(this, (packet) => this.send(packet), serial, mobile, amount));
   }
 
   // Drops an item at the character's feet (an unwanted death robe), or part of a stack.
   async dropAtFeet(serial: number, offset?: { x: number; y: number }, amount?: number): Promise<void> {
     this.requireReady();
-    await dropAtFeet(this, (packet) => this.send(packet), serial, offset, amount);
+    await this.actions.act(() => dropAtFeet(this, (packet) => this.send(packet), serial, offset, amount));
   }
 
   async equipItem(serial: number, layer: number): Promise<void> {
     this.requireReady();
-    await equipItem(this, (packet) => this.send(packet), serial, layer);
+    await this.actions.act(() => equipItem(this, (packet) => this.send(packet), serial, layer));
   }
 
   // Accepts (or withdraws acceptance of) the open trade, or cancels it; trade.ts has the rules.
@@ -572,7 +623,7 @@ export class PlayerSession {
     this.requireReady();
     if (!this.world.entities.has(serial)) throw new Error('Item is outside current observations');
     if (!this.releaseStaleCursor()) throw new Error('Finish the current targeting first');
-    this.send(packets.useItem(serial));
+    void this.actions.act(() => this.send(packets.useItem(serial))).catch(() => undefined);
   }
 
   // Party add (cursor), accept, decline, leave, or say to all.

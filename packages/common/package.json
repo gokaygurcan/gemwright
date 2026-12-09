@@ -36,6 +36,8 @@
     "./game/land": "./src/game/land.ts",
     "./game/layers": "./src/game/layers.ts",
     "./game/maps": "./src/game/maps.ts",
+    "./game/properties": "./src/game/properties.ts",
+    "./game/properties.json": "./src/game/properties.json",
     "./game/regions": "./src/game/regions.ts",
     "./game/rules": "./src/game/rules.ts",
     "./game/rules.json": "./src/game/rules.json",

@@ -1,0 +1,3403 @@
+{
+  "schemaVersion": 1,
+  "facet": "Trammel",
+  "vendors": [
+    {
+      "type": "Alchemist",
+      "x": 602,
+      "y": 2180,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 659,
+      "y": 2141,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1425,
+      "y": 3981,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1485,
+      "y": 1550,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1489,
+      "y": 1550,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1498,
+      "y": 1659,
+      "z": 27,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1571,
+      "y": 1705,
+      "z": 35,
+      "range": 7
+    },
+    {
+      "type": "Alchemist",
+      "x": 1590,
+      "y": 1654,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 1846,
+      "y": 2715,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 2890,
+      "y": 651,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 2918,
+      "y": 672,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 2992,
+      "y": 844,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 3003,
+      "y": 3355,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 3013,
+      "y": 3353,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 3463,
+      "y": 2567,
+      "z": 35,
+      "range": 4
+    },
+    {
+      "type": "Alchemist",
+      "x": 3495,
+      "y": 2529,
+      "z": 27,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 4409,
+      "y": 1111,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 4416,
+      "y": 1133,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 4454,
+      "y": 1084,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 4622,
+      "y": 1203,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5148,
+      "y": 60,
+      "z": 25,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5215,
+      "y": 117,
+      "z": 1,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5296,
+      "y": 3978,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5300,
+      "y": 90,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5714,
+      "y": 3202,
+      "z": 12,
+      "range": 5
+    },
+    {
+      "type": "Alchemist",
+      "x": 5731,
+      "y": 3192,
+      "z": 9,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 564,
+      "y": 1011,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 627,
+      "y": 2163,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 1430,
+      "y": 1597,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 1435,
+      "y": 3820,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 2513,
+      "y": 477,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 2627,
+      "y": 2100,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 2917,
+      "y": 798,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 4415,
+      "y": 1085,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Architect",
+      "x": 5691,
+      "y": 3209,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 586,
+      "y": 2170,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 650,
+      "y": 2161,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1353,
+      "y": 3755,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1362,
+      "y": 1574,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1441,
+      "y": 3719,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1447,
+      "y": 1647,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1456,
+      "y": 3850,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1475,
+      "y": 3865,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1481,
+      "y": 1584,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1637,
+      "y": 1693,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 1895,
+      "y": 2653,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 2215,
+      "y": 1167,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 2533,
+      "y": 572,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 2835,
+      "y": 805,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 2865,
+      "y": 852,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 3018,
+      "y": 3426,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 3474,
+      "y": 2539,
+      "z": 31,
+      "range": 2
+    },
+    {
+      "type": "Armorer",
+      "x": 4392,
+      "y": 1116,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 4439,
+      "y": 1162,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Armorer",
+      "x": 5805,
+      "y": 3300,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 553,
+      "y": 985,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 1364,
+      "y": 3732,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 1450,
+      "y": 1617,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 1880,
+      "y": 2802,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 2975,
+      "y": 3353,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 2998,
+      "y": 760,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 3463,
+      "y": 2576,
+      "z": 35,
+      "range": 4
+    },
+    {
+      "type": "Baker",
+      "x": 4391,
+      "y": 1068,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 5351,
+      "y": 56,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Baker",
+      "x": 5746,
+      "y": 3200,
+      "z": 16,
+      "range": 5
+    },
+    {
+      "type": "Bard",
+      "x": 1455,
+      "y": 1557,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Bard",
+      "x": 2424,
+      "y": 555,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Bard",
+      "x": 3414,
+      "y": 2602,
+      "z": 55,
+      "range": 3
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1427,
+      "y": 1716,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1443,
+      "y": 3779,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1489,
+      "y": 1688,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1546,
+      "y": 1763,
+      "z": 10,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1620,
+      "y": 1585,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 1926,
+      "y": 2795,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 2475,
+      "y": 397,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 2680,
+      "y": 2238,
+      "z": 2,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 2895,
+      "y": 915,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Barkeeper",
+      "x": 2972,
+      "y": 3425,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 3009,
+      "y": 3455,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 3434,
+      "y": 2568,
+      "z": 53,
+      "range": 1
+    },
+    {
+      "type": "Barkeeper",
+      "x": 3729,
+      "y": 1258,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Barkeeper",
+      "x": 3769,
+      "y": 1218,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Beekeeper",
+      "x": 1218,
+      "y": 1741,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Beekeeper",
+      "x": 2954,
+      "y": 705,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 630,
+      "y": 2194,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 1349,
+      "y": 1778,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 1395,
+      "y": 3705,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 1418,
+      "y": 1547,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 1419,
+      "y": 3859,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 1935,
+      "y": 2766,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 2471,
+      "y": 564,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 2634,
+      "y": 2083,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3007,
+      "y": 3408,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3469,
+      "y": 2539,
+      "z": 36,
+      "range": 2
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3470,
+      "y": 2539,
+      "z": 36,
+      "range": 2
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3525,
+      "y": 2537,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3546,
+      "y": 1185,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3554,
+      "y": 1202,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Blacksmith",
+      "x": 3705,
+      "y": 2246,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "Blacksmith",
+      "x": 5225,
+      "y": 4004,
+      "z": 38,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 630,
+      "y": 2194,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 1349,
+      "y": 1778,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 1395,
+      "y": 3705,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 1418,
+      "y": 1547,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 1419,
+      "y": 3859,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 1935,
+      "y": 2766,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 2471,
+      "y": 564,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 2634,
+      "y": 2083,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3007,
+      "y": 3408,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3469,
+      "y": 2536,
+      "z": 41,
+      "range": 2
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3526,
+      "y": 2536,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3546,
+      "y": 1185,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3554,
+      "y": 1202,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 3705,
+      "y": 2246,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "BlacksmithGuildmaster",
+      "x": 5225,
+      "y": 4004,
+      "z": 38,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 570,
+      "y": 969,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 590,
+      "y": 2205,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 624,
+      "y": 1145,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 1470,
+      "y": 1578,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 2861,
+      "y": 812,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 3051,
+      "y": 3367,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Bowyer",
+      "x": 3546,
+      "y": 1194,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 529,
+      "y": 1008,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 582,
+      "y": 2186,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 611,
+      "y": 2157,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 1386,
+      "y": 3825,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 1449,
+      "y": 1723,
+      "z": 6,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 1450,
+      "y": 4026,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 1990,
+      "y": 2889,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 2438,
+      "y": 410,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 2906,
+      "y": 3485,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 2987,
+      "y": 777,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 3012,
+      "y": 780,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 3017,
+      "y": 761,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 3555,
+      "y": 1171,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 4395,
+      "y": 1136,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 4480,
+      "y": 1085,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Butcher",
+      "x": 5698,
+      "y": 3282,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 564,
+      "y": 1011,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 627,
+      "y": 2163,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 1430,
+      "y": 1597,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 1435,
+      "y": 3820,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 2513,
+      "y": 477,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 2627,
+      "y": 2100,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 2917,
+      "y": 798,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 3444,
+      "y": 2637,
+      "z": 28,
+      "range": 3
+    },
+    {
+      "type": "Carpenter",
+      "x": 4415,
+      "y": 1085,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Carpenter",
+      "x": 5691,
+      "y": 3209,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 578,
+      "y": 2227,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 1442,
+      "y": 3802,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 1472,
+      "y": 1666,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 1602,
+      "y": 1712,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 1850,
+      "y": 2796,
+      "z": -8,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 1852,
+      "y": 2831,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 2215,
+      "y": 1192,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 2450,
+      "y": 428,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 2526,
+      "y": 546,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 2737,
+      "y": 2250,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 2986,
+      "y": 637,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 3008,
+      "y": 3389,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 4417,
+      "y": 1064,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 5154,
+      "y": 97,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 5219,
+      "y": 4012,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Cobbler",
+      "x": 5736,
+      "y": 3263,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 1427,
+      "y": 1716,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 1443,
+      "y": 3779,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 1489,
+      "y": 1688,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 1546,
+      "y": 1763,
+      "z": 10,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 1620,
+      "y": 1585,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 1926,
+      "y": 2795,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 2475,
+      "y": 397,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 2680,
+      "y": 2238,
+      "z": 2,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 2895,
+      "y": 915,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "Cook",
+      "x": 2972,
+      "y": 3425,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 3009,
+      "y": 3455,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 3497,
+      "y": 2518,
+      "z": 27,
+      "range": 4
+    },
+    {
+      "type": "Cook",
+      "x": 3692,
+      "y": 2252,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 3729,
+      "y": 1258,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Cook",
+      "x": 3769,
+      "y": 1218,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 611,
+      "y": 2157,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 1149,
+      "y": 1547,
+      "z": 0,
+      "range": 10
+    },
+    {
+      "type": "Farmer",
+      "x": 1150,
+      "y": 1619,
+      "z": 0,
+      "range": 10
+    },
+    {
+      "type": "Farmer",
+      "x": 1190,
+      "y": 1707,
+      "z": 0,
+      "range": 8
+    },
+    {
+      "type": "Farmer",
+      "x": 1228,
+      "y": 1572,
+      "z": 0,
+      "range": 10
+    },
+    {
+      "type": "Farmer",
+      "x": 1243,
+      "y": 1699,
+      "z": 0,
+      "range": 4
+    },
+    {
+      "type": "Farmer",
+      "x": 1386,
+      "y": 3825,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 3012,
+      "y": 780,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 3017,
+      "y": 761,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 3749,
+      "y": 2704,
+      "z": 40,
+      "range": 5
+    },
+    {
+      "type": "Farmer",
+      "x": 4480,
+      "y": 1085,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 656,
+      "y": 2235,
+      "z": -3,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1125,
+      "y": 3687,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1372,
+      "y": 3908,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1372,
+      "y": 3908,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1436,
+      "y": 1760,
+      "z": -2,
+      "range": 20
+    },
+    {
+      "type": "Fisherman",
+      "x": 1438,
+      "y": 1761,
+      "z": -2,
+      "range": 10
+    },
+    {
+      "type": "Fisherman",
+      "x": 1470,
+      "y": 1765,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1472,
+      "y": 1666,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1504,
+      "y": 3693,
+      "z": -3,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1504,
+      "y": 3693,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 1512,
+      "y": 3989,
+      "z": -3,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2072,
+      "y": 2856,
+      "z": -3,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2256,
+      "y": 1181,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2752,
+      "y": 2155,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2752,
+      "y": 2156,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2940,
+      "y": 3410,
+      "z": 1,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 2992,
+      "y": 3451,
+      "z": 16,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 3034,
+      "y": 827,
+      "z": -3,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 3501,
+      "y": 2608,
+      "z": 1,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 3504,
+      "y": 2612,
+      "z": 0,
+      "range": 4
+    },
+    {
+      "type": "Fisherman",
+      "x": 3520,
+      "y": 2598,
+      "z": 0,
+      "range": 4
+    },
+    {
+      "type": "Fisherman",
+      "x": 3649,
+      "y": 2297,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 3678,
+      "y": 2297,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 4406,
+      "y": 1038,
+      "z": -2,
+      "range": 5
+    },
+    {
+      "type": "Fisherman",
+      "x": 5839,
+      "y": 3256,
+      "z": 2,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 517,
+      "y": 986,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 1429,
+      "y": 1611,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 1431,
+      "y": 1612,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 1991,
+      "y": 2867,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 2522,
+      "y": 524,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 2707,
+      "y": 2178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 2860,
+      "y": 999,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 3446,
+      "y": 2606,
+      "z": 31,
+      "range": 4
+    },
+    {
+      "type": "Furtrader",
+      "x": 3446,
+      "y": 2607,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Furtrader",
+      "x": 3545,
+      "y": 1178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "HairStylist",
+      "x": 3459,
+      "y": 2565,
+      "z": 35,
+      "range": 4
+    },
+    {
+      "type": "HairStylist",
+      "x": 3470,
+      "y": 2519,
+      "z": 49,
+      "range": 3
+    },
+    {
+      "type": "Healer",
+      "x": 540,
+      "y": 966,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 620,
+      "y": 2218,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 643,
+      "y": 1083,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 670,
+      "y": 770,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 1416,
+      "y": 3779,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 1471,
+      "y": 1611,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 1911,
+      "y": 2805,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2000,
+      "y": 92,
+      "z": 4,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2245,
+      "y": 1230,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2577,
+      "y": 599,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2709,
+      "y": 2130,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2920,
+      "y": 856,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 2997,
+      "y": 3428,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 3462,
+      "y": 2559,
+      "z": 35,
+      "range": 4
+    },
+    {
+      "type": "Healer",
+      "x": 4394,
+      "y": 1083,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 5171,
+      "y": 2936,
+      "z": 14,
+      "range": 2
+    },
+    {
+      "type": "Healer",
+      "x": 5191,
+      "y": 3989,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 5263,
+      "y": 129,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 5516,
+      "y": 174,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 5737,
+      "y": 3222,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Healer",
+      "x": 6264,
+      "y": 128,
+      "z": 5,
+      "range": 0
+    },
+    {
+      "type": "Herbalist",
+      "x": 1498,
+      "y": 1659,
+      "z": 27,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 1685,
+      "y": 2985,
+      "z": 0,
+      "range": 20
+    },
+    {
+      "type": "Herbalist",
+      "x": 2992,
+      "y": 844,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 3013,
+      "y": 3353,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 3462,
+      "y": 2568,
+      "z": 35,
+      "range": 3
+    },
+    {
+      "type": "Herbalist",
+      "x": 3470,
+      "y": 2519,
+      "z": 48,
+      "range": 3
+    },
+    {
+      "type": "Herbalist",
+      "x": 3484,
+      "y": 2500,
+      "z": 52,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 4409,
+      "y": 1111,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 4416,
+      "y": 1133,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 4622,
+      "y": 1203,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 5215,
+      "y": 117,
+      "z": 1,
+      "range": 5
+    },
+    {
+      "type": "Herbalist",
+      "x": 5714,
+      "y": 3202,
+      "z": 12,
+      "range": 5
+    },
+    {
+      "type": "HolyMage",
+      "x": 3502,
+      "y": 2414,
+      "z": 55,
+      "range": 6
+    },
+    {
+      "type": "InnKeeper",
+      "x": 554,
+      "y": 2172,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "InnKeeper",
+      "x": 601,
+      "y": 2235,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 611,
+      "y": 810,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 1360,
+      "y": 3815,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 1458,
+      "y": 1525,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 1493,
+      "y": 1616,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 1584,
+      "y": 1591,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 1844,
+      "y": 2735,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 2033,
+      "y": 2801,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 2715,
+      "y": 2098,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 2782,
+      "y": 969,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 2962,
+      "y": 885,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 2967,
+      "y": 3408,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 3497,
+      "y": 2518,
+      "z": 27,
+      "range": 4
+    },
+    {
+      "type": "InnKeeper",
+      "x": 3731,
+      "y": 1320,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 4401,
+      "y": 1165,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 4484,
+      "y": 1064,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 5161,
+      "y": 32,
+      "z": 17,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 5197,
+      "y": 4060,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 5218,
+      "y": 175,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 5306,
+      "y": 37,
+      "z": 40,
+      "range": 5
+    },
+    {
+      "type": "InnKeeper",
+      "x": 5775,
+      "y": 3161,
+      "z": 14,
+      "range": 5
+    },
+    {
+      "type": "IronWorker",
+      "x": 3526,
+      "y": 2536,
+      "z": 21,
+      "range": 4
+    },
+    {
+      "type": "Jeweler",
+      "x": 1447,
+      "y": 3981,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 1451,
+      "y": 1679,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 1650,
+      "y": 1642,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 1897,
+      "y": 2805,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 2882,
+      "y": 723,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 3508,
+      "y": 2553,
+      "z": 20,
+      "range": 4
+    },
+    {
+      "type": "Jeweler",
+      "x": 3778,
+      "y": 1172,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Jeweler",
+      "x": 5662,
+      "y": 3150,
+      "z": 13,
+      "range": 5
+    },
+    {
+      "type": "LeatherWorker",
+      "x": 3446,
+      "y": 2606,
+      "z": 32,
+      "range": 4
+    },
+    {
+      "type": "Mage",
+      "x": 602,
+      "y": 2180,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 659,
+      "y": 2141,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 1405,
+      "y": 1810,
+      "z": 0,
+      "range": 25
+    },
+    {
+      "type": "Mage",
+      "x": 1425,
+      "y": 3981,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 1485,
+      "y": 1550,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 1489,
+      "y": 1550,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 1590,
+      "y": 1654,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 1685,
+      "y": 2985,
+      "z": 0,
+      "range": 20
+    },
+    {
+      "type": "Mage",
+      "x": 1846,
+      "y": 2715,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 2890,
+      "y": 651,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 2918,
+      "y": 672,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 3003,
+      "y": 3355,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 3484,
+      "y": 2500,
+      "z": 52,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 3495,
+      "y": 2530,
+      "z": 27,
+      "range": 3
+    },
+    {
+      "type": "Mage",
+      "x": 3495,
+      "y": 2532,
+      "z": 27,
+      "range": 3
+    },
+    {
+      "type": "Mage",
+      "x": 4454,
+      "y": 1084,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 4622,
+      "y": 1203,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 5148,
+      "y": 60,
+      "z": 25,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 5296,
+      "y": 3978,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 5300,
+      "y": 90,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 5731,
+      "y": 3192,
+      "z": 9,
+      "range": 5
+    },
+    {
+      "type": "Mage",
+      "x": 6579,
+      "y": 184,
+      "z": 32,
+      "range": 2
+    },
+    {
+      "type": "Mapmaker",
+      "x": 592,
+      "y": 2277,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 631,
+      "y": 1034,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 1417,
+      "y": 1753,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 1452,
+      "y": 3747,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 2026,
+      "y": 2845,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 2995,
+      "y": 815,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 3669,
+      "y": 2259,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 3700,
+      "y": 1214,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 4410,
+      "y": 1062,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Mapmaker",
+      "x": 5805,
+      "y": 3270,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Miller",
+      "x": 550,
+      "y": 826,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Miner",
+      "x": 3506,
+      "y": 2746,
+      "z": 0,
+      "range": 4
+    },
+    {
+      "type": "Miner",
+      "x": 3526,
+      "y": 2536,
+      "z": 22,
+      "range": 4
+    },
+    {
+      "type": "Provisioner",
+      "x": 578,
+      "y": 2227,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 1442,
+      "y": 3802,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 1472,
+      "y": 1666,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 1602,
+      "y": 1712,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 1850,
+      "y": 2796,
+      "z": -8,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 1852,
+      "y": 2831,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 2215,
+      "y": 1192,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 2450,
+      "y": 428,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 2526,
+      "y": 546,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 2737,
+      "y": 2250,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 2986,
+      "y": 637,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 3008,
+      "y": 3389,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 3507,
+      "y": 2553,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 4417,
+      "y": 1064,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 5154,
+      "y": 97,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 5219,
+      "y": 4012,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Provisioner",
+      "x": 5736,
+      "y": 3263,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 564,
+      "y": 1011,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 627,
+      "y": 2163,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 1430,
+      "y": 1597,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 1435,
+      "y": 3820,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 2513,
+      "y": 477,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 2627,
+      "y": 2100,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 2917,
+      "y": 798,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 4415,
+      "y": 1085,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "RealEstateBroker",
+      "x": 5691,
+      "y": 3209,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 1387,
+      "y": 3771,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 1409,
+      "y": 1589,
+      "z": 42,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 1495,
+      "y": 1715,
+      "z": 6,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 1571,
+      "y": 1705,
+      "z": 35,
+      "range": 7
+    },
+    {
+      "type": "Scribe",
+      "x": 2002,
+      "y": 2721,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 3471,
+      "y": 2528,
+      "z": 48,
+      "range": 3
+    },
+    {
+      "type": "Scribe",
+      "x": 3481,
+      "y": 2534,
+      "z": 38,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 5236,
+      "y": 142,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Scribe",
+      "x": 5242,
+      "y": 180,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 592,
+      "y": 2277,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 631,
+      "y": 1034,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 1417,
+      "y": 1753,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 1452,
+      "y": 3747,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 2026,
+      "y": 2845,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 2995,
+      "y": 815,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 3495,
+      "y": 2590,
+      "z": 35,
+      "range": 4
+    },
+    {
+      "type": "Shipwright",
+      "x": 3669,
+      "y": 2259,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 3700,
+      "y": 1214,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 4410,
+      "y": 1062,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Shipwright",
+      "x": 5805,
+      "y": 3270,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 650,
+      "y": 2178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1356,
+      "y": 3780,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1388,
+      "y": 1588,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1454,
+      "y": 4003,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1467,
+      "y": 1686,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1547,
+      "y": 1659,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 1981,
+      "y": 2838,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 2840,
+      "y": 885,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 2883,
+      "y": 3502,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 2961,
+      "y": 621,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 3496,
+      "y": 2552,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 3497,
+      "y": 2552,
+      "z": 20,
+      "range": 4
+    },
+    {
+      "type": "Tailor",
+      "x": 3705,
+      "y": 2250,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "Tailor",
+      "x": 3774,
+      "y": 1265,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 4458,
+      "y": 1060,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 5203,
+      "y": 86,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 5234,
+      "y": 4025,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Tailor",
+      "x": 5752,
+      "y": 3272,
+      "z": 16,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 517,
+      "y": 986,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 1429,
+      "y": 1611,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 1431,
+      "y": 1612,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 1991,
+      "y": 2867,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 2522,
+      "y": 524,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 2707,
+      "y": 2178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 2860,
+      "y": 999,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 3446,
+      "y": 2606,
+      "z": 30,
+      "range": 4
+    },
+    {
+      "type": "Tanner",
+      "x": 3446,
+      "y": 2607,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Tanner",
+      "x": 3545,
+      "y": 1178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1427,
+      "y": 1716,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1443,
+      "y": 3779,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1489,
+      "y": 1688,
+      "z": 20,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1546,
+      "y": 1763,
+      "z": 10,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1620,
+      "y": 1585,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 1926,
+      "y": 2795,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 2475,
+      "y": 397,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 2680,
+      "y": 2238,
+      "z": 2,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 2895,
+      "y": 915,
+      "z": 0,
+      "range": 15
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 2972,
+      "y": 3425,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 3009,
+      "y": 3455,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 3437,
+      "y": 2566,
+      "z": 53,
+      "range": 2
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 3692,
+      "y": 2252,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 3729,
+      "y": 1258,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "TavernKeeper",
+      "x": 3769,
+      "y": 1218,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Thief",
+      "x": 3450,
+      "y": 2569,
+      "z": 30,
+      "range": 6
+    },
+    {
+      "type": "Tinker",
+      "x": 1404,
+      "y": 3802,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tinker",
+      "x": 1425,
+      "y": 1655,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Tinker",
+      "x": 2461,
+      "y": 457,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Tinker",
+      "x": 2899,
+      "y": 790,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Tinker",
+      "x": 2940,
+      "y": 3500,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Tinker",
+      "x": 3458,
+      "y": 2528,
+      "z": 53,
+      "range": 4
+    },
+    {
+      "type": "Tinker",
+      "x": 5726,
+      "y": 3243,
+      "z": 16,
+      "range": 5
+    },
+    {
+      "type": "Vagabond",
+      "x": 3432,
+      "y": 2554,
+      "z": 44,
+      "range": 5
+    },
+    {
+      "type": "Veterinarian",
+      "x": 1388,
+      "y": 1655,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 586,
+      "y": 2170,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 650,
+      "y": 2161,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1353,
+      "y": 3755,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1362,
+      "y": 1574,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1441,
+      "y": 3719,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1447,
+      "y": 1647,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1456,
+      "y": 3850,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1475,
+      "y": 3865,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1481,
+      "y": 1584,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1637,
+      "y": 1693,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 1895,
+      "y": 2653,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 2215,
+      "y": 1167,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 2533,
+      "y": 572,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 2835,
+      "y": 805,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 2865,
+      "y": 852,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 3018,
+      "y": 3426,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 3471,
+      "y": 2539,
+      "z": 36,
+      "range": 2
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 4392,
+      "y": 1116,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 4439,
+      "y": 1162,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaponsmith",
+      "x": 5805,
+      "y": 3300,
+      "z": 11,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 650,
+      "y": 2178,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1356,
+      "y": 3780,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1388,
+      "y": 1588,
+      "z": 30,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1454,
+      "y": 4003,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1467,
+      "y": 1686,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1547,
+      "y": 1659,
+      "z": 26,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 1981,
+      "y": 2838,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 2840,
+      "y": 885,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 2883,
+      "y": 3502,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 2961,
+      "y": 621,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 3496,
+      "y": 2547,
+      "z": 20,
+      "range": 4
+    },
+    {
+      "type": "Weaver",
+      "x": 3496,
+      "y": 2552,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 3774,
+      "y": 1265,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 4458,
+      "y": 1060,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 5203,
+      "y": 86,
+      "z": 5,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 5234,
+      "y": 4025,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Weaver",
+      "x": 5752,
+      "y": 3272,
+      "z": 16,
+      "range": 5
+    }
+  ],
+  "bankers": [
+    {
+      "type": "Banker",
+      "x": 587,
+      "y": 2146,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 652,
+      "y": 820,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 1317,
+      "y": 3773,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 1432,
+      "y": 1688,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 1650,
+      "y": 1608,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 1813,
+      "y": 2825,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 1897,
+      "y": 2684,
+      "z": 10,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 2227,
+      "y": 1199,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 2503,
+      "y": 552,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 2731,
+      "y": 2192,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 2880,
+      "y": 3472,
+      "z": 15,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 2881,
+      "y": 684,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 3484,
+      "y": 2570,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "Banker",
+      "x": 3484,
+      "y": 2572,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 3484,
+      "y": 2576,
+      "z": 20,
+      "range": 2
+    },
+    {
+      "type": "Banker",
+      "x": 3764,
+      "y": 1317,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 3785,
+      "y": 2243,
+      "z": 20,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 4471,
+      "y": 1157,
+      "z": 0,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 5275,
+      "y": 3977,
+      "z": 37,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 5347,
+      "y": 76,
+      "z": 25,
+      "range": 5
+    },
+    {
+      "type": "Banker",
+      "x": 5669,
+      "y": 3131,
+      "z": 14,
+      "range": 5
+    }
+  ]
+}

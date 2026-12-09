@@ -69,6 +69,13 @@ const vendorTypes: ReadonlySet<string> = new Set(npcTypes);
 const notYours = 501264;
 const wildMount = 501263;
 
+/** Whether one of these lines was heard since the mark (`world.heard`, which outlasts the journal dropping old lines). */
+export const heardSince = (
+  world: { journalSince: (mark: number) => { cliloc?: number }[] },
+  mark: number,
+  clilocs: readonly number[]
+) => world.journalSince(mark).some((e) => e.cliloc !== undefined && clilocs.includes(e.cliloc));
+
 export class Hands {
   // Mounts it tried that would not take it.
   private readonly notMine = new Set<number>();
@@ -569,9 +576,9 @@ export class Hands {
         if (!(await going()) || !now || !(await this.session.walk(directionTo(now, next), next.z))) return;
       }
     }
-    const heard = this.world.journal.length;
+    const heard = this.world.heard;
     this.session.use(mount);
-    const refused = () => this.world.journal.slice(heard).some((e) => e.cliloc === notYours || e.cliloc === wildMount);
+    const refused = () => heardSince(this.world, heard, [notYours, wildMount]);
     await this.until(() => this.riding() || refused(), 3000);
     // Not its own (or not tame): left be from now on.
     if (!this.riding() && known === undefined) this.notMine.add(mount);

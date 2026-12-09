@@ -63,12 +63,18 @@ export class Transport {
   async open(config: ConnectionConfig): Promise<void> {
     const failure = (error: Error & { code?: string }) =>
       new Error(`Shard TCP connection failed (${error.code ?? 'unknown'})`);
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      this.socket = await Bun.connect({
+      const connectPromise = Bun.connect({
         hostname: config.host,
         port: config.port,
         socket: {
           open: (socket) => {
+            if (timedOut || this.closing) {
+              socket.terminate();
+              return;
+            }
             this.connected = true;
             socket.setNoDelay(true);
             socket.setKeepAlive(true, 10000);
@@ -97,8 +103,29 @@ export class Transport {
           }
         }
       });
+
+      const timeoutPromise = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          this.closing = true;
+          reject(new Error('Shard connection timed out'));
+        }, config.timeoutMs);
+      });
+
+      // Prevent unhandled rejection if connect settles after timeout.
+      connectPromise.then(
+        (socket) => {
+          if (timedOut || this.closing) socket.terminate();
+        },
+        () => {}
+      );
+
+      this.socket = await Promise.race([connectPromise, timeoutPromise]);
     } catch (error) {
+      if (timedOut) throw error;
       throw failure(error as Error);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 

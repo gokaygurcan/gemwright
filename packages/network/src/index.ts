@@ -1,10 +1,12 @@
+export { ACTION_GAP_MS, ActionClock } from './action-clock';
 export type { Appearance } from './appearance';
+export type { City } from './characters';
 export { type ConnectionConfig, validateConnection } from './connection';
 export { type NetworkTiming, onNetworkTiming } from './diagnostics';
-export { CommandRejected } from './errors';
+export { CommandRejected, LoginRejected } from './errors';
 export { Layer } from './layers';
 export { PlayerSession } from './session';
-export type { CharacterRequest, Credentials, SessionPhase } from './session-types';
+export type { CharacterRequest, CharacterRoster, Credentials, ServerEntry, SessionPhase } from './session-types';
 export type { PlayerStatus } from './status';
 export { WorldView } from './world';
 export type { WorldChange, WorldField } from './world-observations';

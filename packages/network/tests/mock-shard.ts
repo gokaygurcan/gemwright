@@ -45,6 +45,7 @@ export async function mockShard(
     delayWalkMs?: number;
     cursorDelayMs?: number;
     skipCursor?: boolean;
+    rejectLoginReason?: number | (() => number | null);
   } = {}
 ) {
   const sockets = new Set<Socket>();
@@ -93,7 +94,7 @@ export async function mockShard(
                           : opcode === 0x34
                             ? 10
                             : 0;
-            if (opcode === 0xad || opcode === 0xbd || opcode === 0xbf) {
+            if (opcode === 0xad || opcode === 0xbd || opcode === 0xbf || opcode === 0xd6) {
               if (pending.length < 3) break;
               length = pending.readUInt16BE(1);
             }
@@ -108,6 +109,12 @@ export async function mockShard(
           pending = Buffer.from(pending.subarray(length));
           if (stage === 'seed' && packet[0] === 0xef) {
             if (packet[21] !== 0x80) throw new Error('Missing account login');
+            const rejectReason =
+              typeof options.rejectLoginReason === 'function' ? options.rejectLoginReason() : options.rejectLoginReason;
+            if (typeof rejectReason === 'number') {
+              socket.write(Buffer.from([0x82, rejectReason]));
+              continue;
+            }
             const body = Buffer.alloc(43);
             body[0] = 0x5d;
             body.writeUInt16BE(1, 1);

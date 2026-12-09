@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 
+import { LoginRejected } from '@gemwright/network/errors';
 import { PlayerSession } from '@gemwright/network/session';
 import { WorldView } from '@gemwright/network/world';
 
@@ -196,6 +197,63 @@ test('steps go out at the pace of the movement, never faster', async () => {
       walked.push(performance.now());
     }
     for (let i = 1; i < walked.length; i++) expect((walked[i] ?? 0) - (walked[i - 1] ?? 0)).toBeGreaterThanOrEqual(395);
+  } finally {
+    session.close();
+    await shard.close();
+  }
+});
+
+test('staged login, server selection and world entry can run step by step and report login rejections', async () => {
+  const rejectedShard = await mockShard({ rejectLoginReason: 3 });
+  const rejectedSession = new PlayerSession(rejectedShard.config);
+  try {
+    let caught: unknown;
+    try {
+      await rejectedSession.login(credentials);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(LoginRejected);
+    expect((caught as LoginRejected).reason).toBe(3);
+  } finally {
+    rejectedSession.close();
+    await rejectedShard.close();
+  }
+
+  const shard = await mockShard();
+  const session = new PlayerSession(shard.config);
+  try {
+    const servers = await session.login(credentials);
+    expect(session.phase).toBe('servers');
+    expect(servers).toEqual([{ index: 0, name: 'Mock shard' }]);
+
+    const roster = await session.selectServer(0, credentials);
+    expect(session.phase).toBe('characters');
+    expect(roster.characters[0]).toBe('Miner A');
+    expect(roster.cities[0]?.name).toBe('Britain');
+
+    await session.enterWorld({ slot: 0 });
+    expect(session.phase).toBe('ready');
+    expect(session.world.serial).toBe(123);
+  } finally {
+    session.close();
+    await shard.close();
+  }
+});
+
+// Run 2026-12-09: properties asked of a mobile it ran past; ServUO does not answer for what left view.
+test('asking the properties of what leaves view ends when it is gone', async () => {
+  const shard = await mockShard();
+  const session = new PlayerSession(shard.config);
+  try {
+    await session.connect(credentials, { slot: 0 });
+    const here = session.world.position ?? { x: 0, y: 0, z: 0, direction: 0 };
+    session.world.put({ serial: 0x777, kind: 'mobile', graphic: 0xdc, position: { ...here, y: here.y + 1 } });
+    const started = Date.now();
+    const asked = session.inspectProperties(0x777);
+    setTimeout(() => session.world.remove(0x777), 50);
+    await asked;
+    expect(Date.now() - started).toBeLessThan(1000);
   } finally {
     session.close();
     await shard.close();

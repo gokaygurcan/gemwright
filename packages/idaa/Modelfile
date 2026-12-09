@@ -1,0 +1,7 @@
+# Clef Flash for idaa decisions: ollama create idaa-clef-flash -f Modelfile
+FROM clef-flash
+
+# idaa's decision states are a few thousand tokens; the 16K default reserves memory they never use.
+PARAMETER num_ctx 8192
+# Leave half the cores to the shard and residents on a shared host.
+PARAMETER num_thread 6

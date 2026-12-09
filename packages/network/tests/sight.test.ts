@@ -38,3 +38,18 @@ test('a step closes what was shown', () => {
   view.position = { x: 101, y: 100, z: 0, direction: 2 };
   expect(view.shown.size).toBe(0);
 });
+
+// A mobile that leaves view and comes back is drawn again without its name (0x78 carries none).
+test('a mobile seen again keeps the name it was known by', () => {
+  const view = world();
+  view.put({
+    serial: 3,
+    kind: 'mobile',
+    graphic: 0xdc,
+    name: 'a llama',
+    position: { x: 110, y: 100, z: 0, direction: 0 }
+  });
+  view.remove(3);
+  view.put({ serial: 3, kind: 'mobile', graphic: 0xdc, position: { x: 111, y: 100, z: 0, direction: 0 } });
+  expect(view.entities.get(3)?.name).toBe('a llama');
+});

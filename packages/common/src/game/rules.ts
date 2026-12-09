@@ -19,6 +19,8 @@ interface ClassFacts {
   hue?: number;
   bodies?: number[];
   sb?: string[];
+  k?: Record<string, [number, number]>;
+  ct?: string[];
   // Its title as its name shows it ("the blacksmith").
   t?: string;
   // The name its hover shows: its own LabelNumber, or a Name it is given.
@@ -209,6 +211,19 @@ export const sells = (npc: string) =>
   );
 export const buys = (npc: string) =>
   listsOf(npc).flatMap((list) => (lists[list]?.buys ?? []).map(([type, price]) => ({ type, price })));
+// What a vendor kind teaches (ServUO BaseCreature, BaseVendor.CanTeach): each skill it is given at
+// 60.0 or more, up to a third of it and at most 42.0, as the low and high end of its random range;
+// only those its CheckTeach names when it names them (Healer: forensics, healing, spirit speak, swords).
+export const teaches = (npc: string): { skill: string; upTo: [number, number] }[] => {
+  if (!isA(npc, 'BaseVendor')) return [];
+  const given: Record<string, [number, number]> = {};
+  for (const at of [...ancestors(npc)].reverse()) Object.assign(given, classes[at]?.k ?? {});
+  const only = inherited(npc, (f) => f.ct);
+  const third = (v: number) => Math.round(Math.min(42, v / 3) * 10) / 10;
+  return Object.entries(given)
+    .filter(([skill, [, max]]) => max >= 60 && (!only || only.includes(skill)))
+    .map(([skill, [min, max]]) => ({ skill, upTo: [third(Math.max(min, 60)), third(max)] as [number, number] }));
+};
 // A type's graphics, with any other graphic a vendor list shows it as (SBTanner's Backpack as 0x9B2).
 export const graphicsListed = (type: string): ReadonlySet<number> =>
   new Set([

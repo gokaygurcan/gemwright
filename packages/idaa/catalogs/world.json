@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "facet": "Trammel",
+  "guarded": [
+    {
+      "name": "Moongates",
+      "area": [
+        { "x": 1330, "y": 1991, "width": 13, "height": 13 },
+        { "x": 1494, "y": 3767, "width": 12, "height": 11 },
+        { "x": 2694, "y": 685, "width": 15, "height": 16 },
+        { "x": 1823, "y": 2943, "width": 11, "height": 11 },
+        { "x": 761, "y": 741, "width": 19, "height": 21 },
+        { "x": 638, "y": 2062, "width": 12, "height": 11 },
+        { "x": 4459, "y": 1276, "width": 16, "height": 16 },
+        { "x": 3554, "y": 2132, "width": 18, "height": 18 }
+      ]
+    },
+    {
+      "name": "Heartwood",
+      "area": [
+        { "x": 6911, "y": 255, "width": 257, "height": 257 }
+      ]
+    },
+    {
+      "name": "Cove",
+      "area": [
+        { "x": 2200, "y": 1110, "width": 50, "height": 50 },
+        { "x": 2200, "y": 1160, "width": 86, "height": 86 }
+      ]
+    },
+    {
+      "name": "Britain",
+      "area": [
+        { "x": 1416, "y": 1498, "width": 324, "height": 279 },
+        { "x": 1500, "y": 1408, "width": 46, "height": 90 },
+        { "x": 1385, "y": 1538, "width": 31, "height": 239 },
+        { "x": 1416, "y": 1777, "width": 324, "height": 60 },
+        { "x": 1385, "y": 1777, "width": 31, "height": 130 },
+        { "x": 1093, "y": 1538, "width": 292, "height": 369 }
+      ]
+    },
+    {
+      "name": "Custeau Perron House",
+      "area": [
+        { "x": 1648, "y": 1544, "width": 8, "height": 8 }
+      ]
+    },
+    {
+      "name": "Jhelom",
+      "area": [
+        { "x": 1303, "y": 3670, "width": 189, "height": 225 },
+        { "x": 1338, "y": 3895, "width": 74, "height": 28 },
+        { "x": 1383, "y": 3951, "width": 109, "height": 94 }
+      ]
+    },
+    {
+      "name": "Minoc",
+      "area": [
+        { "x": 2411, "y": 366, "width": 135, "height": 241 },
+        { "x": 2548, "y": 495, "width": 72, "height": 55 },
+        { "x": 2564, "y": 585, "width": 3, "height": 42 },
+        { "x": 2567, "y": 585, "width": 61, "height": 61 },
+        { "x": 2499, "y": 627, "width": 68, "height": 63 }
+      ]
+    },
+    {
+      "name": "Haven Moongate",
+      "area": [
+        { "x": 3755, "y": 2763, "width": 17, "height": 13 }
+      ]
+    },
+    {
+      "name": "New Haven",
+      "area": [
+        { "x": 3423, "y": 2480, "width": 111, "height": 143 }
+      ]
+    },
+    {
+      "name": "Trinsic",
+      "area": [
+        { "x": 1856, "y": 2636, "width": 75, "height": 28 },
+        { "x": 1816, "y": 2664, "width": 283, "height": 231 },
+        { "x": 2099, "y": 2782, "width": 18, "height": 25 },
+        { "x": 1970, "y": 2895, "width": 47, "height": 32 },
+        { "x": 1796, "y": 2696, "width": 20, "height": 67 },
+        { "x": 1800, "y": 2796, "width": 16, "height": 52 }
+      ]
+    },
+    {
+      "name": "Vesper",
+      "area": [
+        { "x": 2893, "y": 598, "width": 121, "height": 50 },
+        { "x": 2816, "y": 648, "width": 249, "height": 365 },
+        { "x": 2734, "y": 944, "width": 82, "height": 4 },
+        { "x": 2728, "y": 948, "width": 88, "height": 53 }
+      ]
+    },
+    {
+      "name": "Yew",
+      "area": [
+        { "x": 92, "y": 656, "width": 349, "height": 225 },
+        { "x": 441, "y": 746, "width": 216, "height": 135 },
+        { "x": 258, "y": 881, "width": 399, "height": 380 },
+        { "x": 657, "y": 922, "width": 42, "height": 307 },
+        { "x": 657, "y": 806, "width": 17, "height": 28 },
+        { "x": 718, "y": 874, "width": 38, "height": 22 }
+      ]
+    },
+    {
+      "name": "Wind",
+      "area": [
+        { "x": 5294, "y": 19, "width": 72, "height": 120 },
+        { "x": 5132, "y": 58, "width": 81, "height": 68 },
+        { "x": 5197, "y": 126, "width": 55, "height": 78 },
+        { "x": 5132, "y": 3, "width": 70, "height": 55 },
+        { "x": 5252, "y": 112, "width": 42, "height": 58 },
+        { "x": 5213, "y": 98, "width": 39, "height": 28 },
+        { "x": 5279, "y": 57, "width": 15, "height": 55 },
+        { "x": 5252, "y": 170, "width": 32, "height": 8 },
+        { "x": 5286, "y": 25, "width": 8, "height": 32 },
+        { "x": 5252, "y": 178, "width": 20, "height": 5 },
+        { "x": 5252, "y": 183, "width": 10, "height": 10 }
+      ]
+    },
+    {
+      "name": "Serpent's Hold",
+      "area": [
+        { "x": 2868, "y": 3324, "width": 205, "height": 195 }
+      ]
+    },
+    {
+      "name": "Skara Brae",
+      "area": [
+        { "x": 538, "y": 2107, "width": 150, "height": 190 }
+      ]
+    },
+    {
+      "name": "Nujel'm",
+      "area": [
+        { "x": 3475, "y": 1000, "width": 360, "height": 435 }
+      ]
+    },
+    {
+      "name": "Moonglow",
+      "area": [
+        { "x": 4535, "y": 844, "width": 20, "height": 3 },
+        { "x": 4530, "y": 847, "width": 31, "height": 61 },
+        { "x": 4521, "y": 914, "width": 56, "height": 49 },
+        { "x": 4278, "y": 915, "width": 54, "height": 19 },
+        { "x": 4283, "y": 944, "width": 53, "height": 73 },
+        { "x": 4377, "y": 1015, "width": 59, "height": 37 },
+        { "x": 4367, "y": 1050, "width": 142, "height": 145 },
+        { "x": 4539, "y": 1036, "width": 27, "height": 18 },
+        { "x": 4517, "y": 1053, "width": 23, "height": 22 },
+        { "x": 4389, "y": 1198, "width": 47, "height": 39 },
+        { "x": 4466, "y": 1211, "width": 32, "height": 25 },
+        { "x": 4700, "y": 1108, "width": 17, "height": 18 },
+        { "x": 4656, "y": 1127, "width": 26, "height": 13 },
+        { "x": 4678, "y": 1162, "width": 25, "height": 25 },
+        { "x": 4613, "y": 1196, "width": 23, "height": 22 },
+        { "x": 4646, "y": 1212, "width": 14, "height": 17 },
+        { "x": 4677, "y": 1214, "width": 26, "height": 22 },
+        { "x": 4622, "y": 1316, "width": 22, "height": 24 },
+        { "x": 4487, "y": 1353, "width": 59, "height": 21 },
+        { "x": 4477, "y": 1374, "width": 69, "height": 35 },
+        { "x": 4659, "y": 1387, "width": 40, "height": 40 },
+        { "x": 4549, "y": 1482, "width": 29, "height": 27 },
+        { "x": 4405, "y": 1451, "width": 23, "height": 23 },
+        { "x": 4483, "y": 1468, "width": 21, "height": 13 }
+      ]
+    },
+    {
+      "name": "Magincia",
+      "area": [
+        { "x": 3632, "y": 2032, "width": 50, "height": 70 },
+        { "x": 3624, "y": 2162, "width": 95, "height": 70 },
+        { "x": 3752, "y": 2046, "width": 52, "height": 48 },
+        { "x": 3680, "y": 2045, "width": 72, "height": 49 },
+        { "x": 3652, "y": 2094, "width": 160, "height": 180 },
+        { "x": 3649, "y": 2256, "width": 54, "height": 47 }
+      ]
+    },
+    {
+      "name": "Blackthorn Castle",
+      "area": [
+        { "x": 1503, "y": 1377, "width": 79, "height": 120 },
+        { "x": 1520, "y": 1482, "width": 6, "height": 23 },
+        { "x": 1466, "y": 1407, "width": 40, "height": 88 }
+      ]
+    },
+    {
+      "name": "Delucia",
+      "area": [
+        { "x": 5123, "y": 3942, "width": 192, "height": 122 },
+        { "x": 5147, "y": 4064, "width": 125, "height": 20 },
+        { "x": 5235, "y": 3930, "width": 80, "height": 12 }
+      ]
+    },
+    {
+      "name": "Papua",
+      "area": [
+        { "x": 5639, "y": 3095, "width": 192, "height": 223 },
+        { "x": 5831, "y": 3237, "width": 20, "height": 30 }
+      ]
+    }
+  ],
+  "cities": [
+    {
+      "name": "Britain",
+      "area": [
+        { "x": 1416, "y": 1498, "width": 324, "height": 279 },
+        { "x": 1500, "y": 1408, "width": 46, "height": 90 },
+        { "x": 1385, "y": 1538, "width": 31, "height": 239 },
+        { "x": 1416, "y": 1777, "width": 324, "height": 60 },
+        { "x": 1385, "y": 1777, "width": 31, "height": 130 },
+        { "x": 1093, "y": 1538, "width": 292, "height": 369 }
+      ],
+      "banks": [
+        { "name": "Britain West Bank", "x": 1434, "y": 1699 },
+        { "name": "Britain East Bank", "x": 1654, "y": 1606 }
+      ],
+      "healer": { "x": 1475, "y": 1645 },
+      "moongate": { "x": 1336, "y": 1997 }
+    },
+    {
+      "name": "Minoc",
+      "area": [
+        { "x": 2411, "y": 366, "width": 135, "height": 241 },
+        { "x": 2548, "y": 495, "width": 72, "height": 55 },
+        { "x": 2564, "y": 585, "width": 3, "height": 42 },
+        { "x": 2567, "y": 585, "width": 61, "height": 61 },
+        { "x": 2499, "y": 627, "width": 68, "height": 63 }
+      ],
+      "banks": [{ "name": "Minoc Bank", "x": 2503, "y": 560 }],
+      "healer": { "x": 2578, "y": 597 },
+      "moongate": { "x": 2701, "y": 692 }
+    },
+    {
+      "name": "Vesper",
+      "area": [
+        { "x": 2893, "y": 598, "width": 121, "height": 50 },
+        { "x": 2816, "y": 648, "width": 249, "height": 365 },
+        { "x": 2734, "y": 944, "width": 82, "height": 4 },
+        { "x": 2728, "y": 948, "width": 88, "height": 53 }
+      ],
+      "banks": [{ "name": "Vesper Bank", "x": 2894, "y": 676 }],
+      "healer": { "x": 2921, "y": 856 }
+    },
+    {
+      "name": "New Haven",
+      "area": [
+        { "x": 3314, "y": 2345, "width": 500, "height": 750 }
+      ],
+      "banks": [{ "name": "New Haven Bank", "x": 3503, "y": 2574 }],
+      "healer": { "x": 3493, "y": 2528 },
+      "moongate": { "x": 3450, "y": 2677 }
+    },
+    {
+      "name": "Yew",
+      "area": [
+        { "x": 92, "y": 656, "width": 349, "height": 225 },
+        { "x": 441, "y": 746, "width": 216, "height": 135 },
+        { "x": 258, "y": 881, "width": 399, "height": 380 },
+        { "x": 657, "y": 922, "width": 42, "height": 307 },
+        { "x": 657, "y": 806, "width": 17, "height": 28 },
+        { "x": 718, "y": 874, "width": 38, "height": 22 }
+      ],
+      "banks": [{ "name": "Yew Bank", "x": 646, "y": 818 }],
+      "healer": { "x": 539, "y": 987 },
+      "moongate": { "x": 771, "y": 752 }
+    },
+    {
+      "name": "Trinsic",
+      "area": [
+        { "x": 1856, "y": 2636, "width": 75, "height": 28 },
+        { "x": 1816, "y": 2664, "width": 283, "height": 231 },
+        { "x": 2099, "y": 2782, "width": 18, "height": 25 },
+        { "x": 1970, "y": 2895, "width": 47, "height": 32 },
+        { "x": 1796, "y": 2696, "width": 20, "height": 67 },
+        { "x": 1800, "y": 2796, "width": 16, "height": 52 }
+      ],
+      "banks": [{ "name": "Trinsic Bank", "x": 1822, "y": 2821 }],
+      "healer": { "x": 1877, "y": 2748 },
+      "moongate": { "x": 1828, "y": 2948 }
+    },
+    {
+      "name": "Moonglow",
+      "area": [
+        { "x": 4535, "y": 844, "width": 20, "height": 3 },
+        { "x": 4530, "y": 847, "width": 31, "height": 61 },
+        { "x": 4521, "y": 914, "width": 56, "height": 49 },
+        { "x": 4278, "y": 915, "width": 54, "height": 19 },
+        { "x": 4283, "y": 944, "width": 53, "height": 73 },
+        { "x": 4377, "y": 1015, "width": 59, "height": 37 },
+        { "x": 4367, "y": 1050, "width": 142, "height": 145 },
+        { "x": 4539, "y": 1036, "width": 27, "height": 18 },
+        { "x": 4517, "y": 1053, "width": 23, "height": 22 },
+        { "x": 4389, "y": 1198, "width": 47, "height": 39 },
+        { "x": 4466, "y": 1211, "width": 32, "height": 25 },
+        { "x": 4700, "y": 1108, "width": 17, "height": 18 },
+        { "x": 4656, "y": 1127, "width": 26, "height": 13 },
+        { "x": 4678, "y": 1162, "width": 25, "height": 25 },
+        { "x": 4613, "y": 1196, "width": 23, "height": 22 },
+        { "x": 4646, "y": 1212, "width": 14, "height": 17 },
+        { "x": 4677, "y": 1214, "width": 26, "height": 22 },
+        { "x": 4622, "y": 1316, "width": 22, "height": 24 },
+        { "x": 4487, "y": 1353, "width": 59, "height": 21 },
+        { "x": 4477, "y": 1374, "width": 69, "height": 35 },
+        { "x": 4659, "y": 1387, "width": 40, "height": 40 },
+        { "x": 4549, "y": 1482, "width": 29, "height": 27 },
+        { "x": 4405, "y": 1451, "width": 23, "height": 23 },
+        { "x": 4483, "y": 1468, "width": 21, "height": 13 }
+      ],
+      "banks": [{ "name": "Moonglow Bank", "x": 4470, "y": 1170 }],
+      "healer": { "x": 4404, "y": 1138 },
+      "moongate": { "x": 4467, "y": 1283 }
+    },
+    {
+      "name": "Jhelom",
+      "area": [
+        { "x": 1111, "y": 3567, "width": 33, "height": 21 },
+        { "x": 1078, "y": 3588, "width": 124, "height": 121 },
+        { "x": 1224, "y": 3592, "width": 309, "height": 473 }
+      ],
+      "banks": [{ "name": "Jhelom Bank", "x": 1415, "y": 3819 }],
+      "healer": { "x": 1463, "y": 3853 },
+      "moongate": { "x": 1499, "y": 3771 }
+    },
+    {
+      "name": "Skara Brae",
+      "area": [
+        { "x": 538, "y": 2107, "width": 150, "height": 190 }
+      ],
+      "banks": [{ "name": "Skara Brae Bank", "x": 595, "y": 2153 }],
+      "healer": { "x": 645, "y": 2225 },
+      "moongate": { "x": 643, "y": 2067 }
+    },
+    {
+      "name": "Cove",
+      "area": [
+        { "x": 2200, "y": 1110, "width": 50, "height": 50 },
+        { "x": 2200, "y": 1160, "width": 86, "height": 86 }
+      ],
+      "banks": [{ "name": "Cove Bank", "x": 2239, "y": 1196 }],
+      "healer": { "x": 2254, "y": 1213 }
+    }
+  ],
+  "dungeons": [
+    {
+      "name": "Despise",
+      "x": 1296,
+      "y": 1082,
+      "minSkill": 45,
+      "creatures": ["Lizardman", "Ettin", "Troll", "EarthElemental"]
+    },
+    {
+      "name": "Covetous",
+      "x": 2499,
+      "y": 916,
+      "minSkill": 55,
+      "creatures": ["Harpy", "Gazer", "Lich", "Corpser"]
+    },
+    {
+      "name": "Wrong",
+      "x": 2043,
+      "y": 238,
+      "minSkill": 60,
+      "creatures": ["Lizardman", "Brigand", "OgreLord"]
+    },
+    {
+      "name": "Deceit",
+      "x": 4111,
+      "y": 434,
+      "minSkill": 60,
+      "creatures": ["Skeleton", "Zombie", "Lich", "BoneKnight"]
+    },
+    {
+      "name": "Shame",
+      "x": 511,
+      "y": 1565,
+      "minSkill": 65,
+      "creatures": ["EarthElemental", "AirElemental", "BloodElemental"]
+    },
+    {
+      "name": "Destard",
+      "x": 1176,
+      "y": 2639,
+      "minSkill": 85,
+      "creatures": ["Drake", "Dragon", "ShadowWyrm"]
+    },
+    {
+      "name": "Hythloth",
+      "x": 4721,
+      "y": 3824,
+      "minSkill": 85,
+      "creatures": ["Imp", "Gargoyle", "Daemon", "Balron"]
+    }
+  ],
+  "shrines": [
+    { "name": "Shrine of Compassion", "x": 1858, "y": 875 },
+    { "name": "Shrine of Honesty", "x": 4209, "y": 564 },
+    { "name": "Shrine of Honor", "x": 1727, "y": 3528 },
+    { "name": "Shrine of Humility", "x": 4274, "y": 3697 },
+    { "name": "Shrine of Justice", "x": 1301, "y": 634 },
+    { "name": "Shrine of Sacrifice", "x": 3355, "y": 290 },
+    { "name": "Shrine of Spirituality", "x": 1606, "y": 2490 },
+    { "name": "Shrine of Valor", "x": 2492, "y": 3931 }
+  ]
+}

@@ -3,12 +3,12 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { type CreatureFacts, creatureFacts } from './rules-creatures';
-import { bodyAt, hex, uncommented } from './rules-source';
+import { bodyAt, britannian, hex, uncommented } from './rules-source';
 import { ruleTables } from './rules-tables';
 
 // Offline build of rules.json (the Rules layer) from the pinned ServUO's sources: every class with
 // its base and the facts the residents act on (graphics it shows, harvest system it works, weapon
-// skill, gargoyle-only use, hue, bodies, vendor lists it carries), each vendor list's buy and sell
+// skill, gargoyle-only use, hue, bodies, vendor lists it carries in Britannia), each vendor list's buy and sell
 // entries, the reagents each school of magic uses, the races and their looks, the skills and the maps,
 // harvest tiles and ores, doors, spell scrolls and mana, crafting stations and the moongates; and
 // creatures.json, every creature's facts (rules-creatures.ts).
@@ -40,6 +40,10 @@ type ClassFacts = {
   hue?: number;
   bodies?: number[];
   sb?: string[];
+  // The skills it is given (SetSkill(SkillName.X, min, max)), by SkillName.
+  k?: Record<string, [number, number]>;
+  // The only skills it teaches, when it says so (an override of CheckTeach naming them).
+  ct?: string[];
   t?: string;
   l?: number;
   n?: string;
@@ -196,8 +200,18 @@ for (const { text, engine: core } of sources) {
           ? [Number(mount[1])]
           : [];
     if (bodies.some((v) => v > 0)) facts.bodies = [...new Set(bodies.filter((v) => v > 0))];
-    const lists = [...body.matchAll(/SBInfos\.Add\(new\s+(SB\w+)/g)].map((m) => m[1] ?? '');
+    const lists = [...britannian(body).matchAll(/SBInfos\.Add\(new\s+(SB\w+)/g)].map((m) => m[1] ?? '');
     if (lists.length) facts.sb = lists;
+    const skills = [...body.matchAll(/SetSkill\(\s*SkillName\.(\w+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/g)];
+    if (skills.length)
+      facts.k = Object.fromEntries(
+        skills.map(([, skill = '', min = '0', max = '0']) => [skill, [Number(min), Number(max)]])
+      );
+    const teach = /override\s+bool\s+CheckTeach\s*\(/.exec(body);
+    if (teach)
+      facts.ct = [
+        ...new Set([...bodyAt(body, teach.index).matchAll(/SkillName\.(\w+)/g)].map((m) => m[1] ?? ''))
+      ].sort();
     // A townsperson's title, as its name shows it (`: base("the blacksmith")`, ServUO BaseVendor).
     // A guildmaster's is its trade's (BaseGuildmaster: "the blacksmith guildmaster").
     const title =

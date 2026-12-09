@@ -1,0 +1,4299 @@
+{
+  "schemaVersion": 1,
+  "facet": "Trammel",
+  "grounds": [
+    {
+      "name": "Air Elementals north-east of Yew",
+      "x": 839,
+      "y": 406,
+      "z": 0,
+      "atOnce": 2,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle"
+      ]
+    },
+    {
+      "name": "Alligators north-west of Vesper",
+      "x": 2779,
+      "y": 582,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Alligator"
+      ]
+    },
+    {
+      "name": "Arctic Ogre Lords north-west of Moonglow",
+      "x": 4052,
+      "y": 565,
+      "z": 9,
+      "atOnce": 15,
+      "creatures": [
+        "ArcticOgreLord"
+      ]
+    },
+    {
+      "name": "Black Solen Infiltrator Queens north of Britain",
+      "x": 1361,
+      "y": 894,
+      "z": 0,
+      "atOnce": 2,
+      "creatures": [
+        "BlackSolenInfiltratorQueen",
+        "BlackSolenInfiltratorWarrior"
+      ]
+    },
+    {
+      "name": "Boglings north of New Haven",
+      "x": 3575,
+      "y": 2523,
+      "z": 0,
+      "atOnce": 28,
+      "creatures": [
+        "Bogling",
+        "Mongbat"
+      ]
+    },
+    {
+      "name": "Boglings west of New Haven",
+      "x": 3369,
+      "y": 2709,
+      "z": 6,
+      "atOnce": 11,
+      "creatures": [
+        "Bogling",
+        "GreaterMongbat"
+      ]
+    },
+    {
+      "name": "Brigands east of New Haven",
+      "x": 3729,
+      "y": 2681,
+      "z": 40,
+      "atOnce": 3,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Brigands east of Trinsic",
+      "x": 2110,
+      "y": 2802,
+      "z": 5,
+      "atOnce": 5,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Brigands east of Trinsic 2",
+      "x": 2137,
+      "y": 2745,
+      "z": 20,
+      "atOnce": 5,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Brigands north-east of New Haven",
+      "x": 3719,
+      "y": 2639,
+      "z": 20,
+      "atOnce": 3,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Brigands north-east of Trinsic",
+      "x": 2085,
+      "y": 2664,
+      "z": 10,
+      "atOnce": 5,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Brigands north-west of New Haven",
+      "x": 2966,
+      "y": 2138,
+      "z": 28,
+      "atOnce": 9,
+      "creatures": [
+        "Brigand",
+        "DireWolf"
+      ]
+    },
+    {
+      "name": "Brigands west of Britain",
+      "x": 854,
+      "y": 1686,
+      "z": 0,
+      "atOnce": 7,
+      "creatures": [
+        "Brigand"
+      ]
+    },
+    {
+      "name": "Britain Graveyard",
+      "x": 1369,
+      "y": 1475,
+      "z": 10,
+      "atOnce": 9,
+      "creatures": [
+        "Skeleton",
+        "Spectre",
+        "Wraith",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Corpsers east of New Haven",
+      "x": 3772,
+      "y": 2771,
+      "z": 56,
+      "atOnce": 4,
+      "creatures": [
+        "Corpser",
+        "Lizardman"
+      ]
+    },
+    {
+      "name": "Cove Orc Fort",
+      "x": 2170,
+      "y": 1355,
+      "z": 0,
+      "atOnce": 57,
+      "creatures": [
+        "Orc",
+        "OrcishLord",
+        "OrcishMage",
+        "Savage",
+        "SavageRider",
+        "SavageShaman",
+        "OrcBomber",
+        "OrcBrute",
+        "OrcCaptain"
+      ]
+    },
+    {
+      "name": "Daemons east of Skara Brae",
+      "x": 1145,
+      "y": 2231,
+      "z": 20,
+      "atOnce": 8,
+      "creatures": [
+        "Daemon"
+      ]
+    },
+    {
+      "name": "Dire Wolves north-east of Yew",
+      "x": 747,
+      "y": 765,
+      "z": 0,
+      "atOnce": 260,
+      "creatures": [
+        "DireWolf"
+      ]
+    },
+    {
+      "name": "Elf Brigands north-west of Cove",
+      "x": 2063,
+      "y": 894,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "ElfBrigand"
+      ]
+    },
+    {
+      "name": "Gargoyles north-east of Britain",
+      "x": 1755,
+      "y": 1474,
+      "z": 0,
+      "atOnce": 4,
+      "creatures": [
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Giant Rats north of Moonglow",
+      "x": 4551,
+      "y": 949,
+      "z": 10,
+      "atOnce": 5,
+      "creatures": [
+        "GiantRat"
+      ]
+    },
+    {
+      "name": "Giant Rats north of Trinsic",
+      "x": 1946,
+      "y": 2698,
+      "z": 20,
+      "atOnce": 5,
+      "creatures": [
+        "GiantRat"
+      ]
+    },
+    {
+      "name": "Giant Rats north-east of Yew",
+      "x": 550,
+      "y": 826,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "GiantRat"
+      ]
+    },
+    {
+      "name": "Giant Spiders north-west of Cove",
+      "x": 1829,
+      "y": 874,
+      "z": -1,
+      "atOnce": 6,
+      "creatures": [
+        "GiantSpider",
+        "Scorpion"
+      ]
+    },
+    {
+      "name": "Greater Mongbats north-east of New Haven",
+      "x": 3776,
+      "y": 2585,
+      "z": 34,
+      "atOnce": 7,
+      "creatures": [
+        "GreaterMongbat"
+      ]
+    },
+    {
+      "name": "Imps east of Skara Brae",
+      "x": 1070,
+      "y": 2256,
+      "z": 5,
+      "atOnce": 4,
+      "creatures": [
+        "Imp"
+      ]
+    },
+    {
+      "name": "Imps east of Skara Brae 2",
+      "x": 1072,
+      "y": 2195,
+      "z": 5,
+      "atOnce": 4,
+      "creatures": [
+        "Imp"
+      ]
+    },
+    {
+      "name": "Imps east of Skara Brae 3",
+      "x": 1216,
+      "y": 2259,
+      "z": 5,
+      "atOnce": 4,
+      "creatures": [
+        "Imp"
+      ]
+    },
+    {
+      "name": "Imps south of Britain",
+      "x": 1215,
+      "y": 2195,
+      "z": 5,
+      "atOnce": 4,
+      "creatures": [
+        "Imp"
+      ]
+    },
+    {
+      "name": "Jhelom Graveyard",
+      "x": 1285,
+      "y": 3731,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Shade",
+        "Skeleton",
+        "Spectre",
+        "Wraith",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Liches east of Yew",
+      "x": 1016,
+      "y": 821,
+      "z": 0,
+      "atOnce": 1,
+      "creatures": [
+        "Lich"
+      ]
+    },
+    {
+      "name": "Liches south-east of Yew",
+      "x": 757,
+      "y": 1401,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Lich"
+      ]
+    },
+    {
+      "name": "Lizardmen north of Jhelom",
+      "x": 1158,
+      "y": 3457,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Lizardman",
+        "Ratman"
+      ]
+    },
+    {
+      "name": "Lizardmen north-west of Jhelom",
+      "x": 1094,
+      "y": 3482,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Lizardman",
+        "Ratman"
+      ]
+    },
+    {
+      "name": "Lizardmen north-west of Jhelom 2",
+      "x": 1131,
+      "y": 3415,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Lizardman",
+        "Ratman"
+      ]
+    },
+    {
+      "name": "Lizardmen north-west of Jhelom 3",
+      "x": 1147,
+      "y": 3524,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Lizardman",
+        "Ratman"
+      ]
+    },
+    {
+      "name": "Militia Fighters north of New Haven",
+      "x": 3530,
+      "y": 2542,
+      "z": 20,
+      "atOnce": 2,
+      "creatures": [
+        "MilitiaFighter"
+      ]
+    },
+    {
+      "name": "Mongbats north of New Haven",
+      "x": 3476,
+      "y": 2404,
+      "z": 21,
+      "atOnce": 37,
+      "creatures": [
+        "Mongbat"
+      ]
+    },
+    {
+      "name": "Mongbats north of New Haven 2",
+      "x": 3524,
+      "y": 2459,
+      "z": 28,
+      "atOnce": 17,
+      "creatures": [
+        "Mongbat"
+      ]
+    },
+    {
+      "name": "Mongbats north of New Haven 3",
+      "x": 3549,
+      "y": 2409,
+      "z": 16,
+      "atOnce": 81,
+      "creatures": [
+        "Mongbat",
+        "Bogling"
+      ]
+    },
+    {
+      "name": "Mongbats north-east of New Haven",
+      "x": 3690,
+      "y": 2422,
+      "z": 40,
+      "atOnce": 56,
+      "creatures": [
+        "Mongbat"
+      ]
+    },
+    {
+      "name": "Mongbats north-east of New Haven 2",
+      "x": 3742,
+      "y": 2520,
+      "z": 47,
+      "atOnce": 61,
+      "creatures": [
+        "Mongbat",
+        "GreaterMongbat"
+      ]
+    },
+    {
+      "name": "Mongbats north-west of New Haven",
+      "x": 3403,
+      "y": 2572,
+      "z": 21,
+      "atOnce": 38,
+      "creatures": [
+        "Mongbat"
+      ]
+    },
+    {
+      "name": "Mongbats north-west of New Haven 2",
+      "x": 3436,
+      "y": 2486,
+      "z": 27,
+      "atOnce": 49,
+      "creatures": [
+        "Mongbat",
+        "Bogling"
+      ]
+    },
+    {
+      "name": "Mongbats west of New Haven",
+      "x": 3450,
+      "y": 2734,
+      "z": 49,
+      "atOnce": 86,
+      "creatures": [
+        "Mongbat",
+        "Ettin"
+      ]
+    },
+    {
+      "name": "Moonglow Graveyard",
+      "x": 4545,
+      "y": 1317,
+      "z": 8,
+      "atOnce": 4,
+      "creatures": [
+        "Shade",
+        "Skeleton",
+        "Spectre",
+        "Wraith",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "New Haven Old Haven",
+      "x": 3650,
+      "y": 2509,
+      "z": 0,
+      "atOnce": 181,
+      "creatures": [
+        "Skeleton",
+        "Zombie",
+        "Drelgor",
+        "SkeletalKnight"
+      ]
+    },
+    {
+      "name": "Orcish Mages south-east of New Haven",
+      "x": 4461,
+      "y": 3106,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "OrcishMage"
+      ]
+    },
+    {
+      "name": "Orcs east of New Haven",
+      "x": 4519,
+      "y": 3097,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Orcs south-east of New Haven",
+      "x": 4576,
+      "y": 3356,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Orcs south-east of New Haven 2",
+      "x": 4607,
+      "y": 3480,
+      "z": 29,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Orcs south-east of New Haven 3",
+      "x": 4613,
+      "y": 3272,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Orcs south-east of New Haven 4",
+      "x": 4658,
+      "y": 3376,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Orcs south-east of New Haven 5",
+      "x": 4729,
+      "y": 3485,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Orc"
+      ]
+    },
+    {
+      "name": "Sea Serpents south-east of New Haven",
+      "x": 4152,
+      "y": 3415,
+      "z": -5,
+      "atOnce": 22,
+      "creatures": [
+        "SeaSerpent",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Skeletons south of Minoc",
+      "x": 2456,
+      "y": 861,
+      "z": 0,
+      "atOnce": 32,
+      "creatures": [
+        "Skeleton"
+      ]
+    },
+    {
+      "name": "Trolls north of Britain",
+      "x": 1325,
+      "y": 1071,
+      "z": 0,
+      "atOnce": 20,
+      "creatures": [
+        "Troll"
+      ]
+    },
+    {
+      "name": "Vesper Graveyard",
+      "x": 2758,
+      "y": 867,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Skeleton",
+        "Spectre",
+        "Wraith",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Britain",
+      "x": 1802,
+      "y": 1506,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Britain 2",
+      "x": 1877,
+      "y": 1515,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Cove",
+      "x": 2438,
+      "y": 1098,
+      "z": 8,
+      "atOnce": 12,
+      "creatures": [
+        "Lich",
+        "Shade",
+        "Spectre",
+        "Wraith",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Jhelom",
+      "x": 2143,
+      "y": 3953,
+      "z": 3,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds east of Jhelom 2",
+      "x": 2438,
+      "y": 3914,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds east of Jhelom 3",
+      "x": 2520,
+      "y": 3983,
+      "z": 3,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds east of Skara Brae",
+      "x": 1067,
+      "y": 2117,
+      "z": 5,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds east of Skara Brae 2",
+      "x": 1243,
+      "y": 2437,
+      "z": 5,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds east of Vesper",
+      "x": 3172,
+      "y": 700,
+      "z": 8,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds east of Vesper 2",
+      "x": 3173,
+      "y": 771,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew",
+      "x": 793,
+      "y": 1088,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 10",
+      "x": 1097,
+      "y": 970,
+      "z": 2,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 11",
+      "x": 1122,
+      "y": 718,
+      "z": 1,
+      "atOnce": 27,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 12",
+      "x": 1166,
+      "y": 818,
+      "z": 5,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 13",
+      "x": 1268,
+      "y": 774,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 14",
+      "x": 1312,
+      "y": 613,
+      "z": 10,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 2",
+      "x": 823,
+      "y": 960,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 3",
+      "x": 840,
+      "y": 1063,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 4",
+      "x": 848,
+      "y": 917,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 5",
+      "x": 960,
+      "y": 910,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 6",
+      "x": 974,
+      "y": 1186,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 7",
+      "x": 1013,
+      "y": 980,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 8",
+      "x": 1042,
+      "y": 1024,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds east of Yew 9",
+      "x": 1083,
+      "y": 783,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain",
+      "x": 1192,
+      "y": 958,
+      "z": 5,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 2",
+      "x": 1305,
+      "y": 1326,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 3",
+      "x": 1340,
+      "y": 1268,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 4",
+      "x": 1361,
+      "y": 1392,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 5",
+      "x": 1375,
+      "y": 1330,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 6",
+      "x": 1393,
+      "y": 955,
+      "z": 0,
+      "atOnce": 37,
+      "creatures": [
+        "BlackSolenInfiltratorWarrior",
+        "BlackSolenQueen",
+        "BlackSolenWarrior"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 7",
+      "x": 1407,
+      "y": 1281,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 8",
+      "x": 1445,
+      "y": 1365,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Britain 9",
+      "x": 1474,
+      "y": 1297,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc",
+      "x": 2454,
+      "y": 248,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 10",
+      "x": 2659,
+      "y": 147,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 2",
+      "x": 2468,
+      "y": 144,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 3",
+      "x": 2478,
+      "y": 100,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 4",
+      "x": 2485,
+      "y": 191,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 5",
+      "x": 2533,
+      "y": 240,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 6",
+      "x": 2549,
+      "y": 86,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 7",
+      "x": 2549,
+      "y": 136,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 8",
+      "x": 2589,
+      "y": 204,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Minoc 9",
+      "x": 2621,
+      "y": 99,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of New Haven",
+      "x": 3615,
+      "y": 2410,
+      "z": 47,
+      "atOnce": 28,
+      "creatures": [
+        "Mongbat",
+        "Skeleton",
+        "Zombie",
+        "Ghoul",
+        "Wraith"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae",
+      "x": 418,
+      "y": 1665,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 2",
+      "x": 423,
+      "y": 1595,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 3",
+      "x": 480,
+      "y": 1641,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 4",
+      "x": 516,
+      "y": 1585,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 5",
+      "x": 541,
+      "y": 1645,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 6",
+      "x": 666,
+      "y": 1825,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north of Skara Brae 7",
+      "x": 741,
+      "y": 1838,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic",
+      "x": 1826,
+      "y": 2250,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 10",
+      "x": 2077,
+      "y": 2305,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 11",
+      "x": 2095,
+      "y": 2352,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 2",
+      "x": 1837,
+      "y": 2334,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 3",
+      "x": 1873,
+      "y": 2426,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 4",
+      "x": 1890,
+      "y": 2270,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 5",
+      "x": 1891,
+      "y": 2331,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 6",
+      "x": 1915,
+      "y": 2385,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 7",
+      "x": 1947,
+      "y": 2294,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 8",
+      "x": 1968,
+      "y": 2346,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north of Trinsic 9",
+      "x": 2021,
+      "y": 2313,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Ratman",
+        "Slime",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Britain",
+      "x": 1640,
+      "y": 1431,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Gargoyle",
+        "Gazer",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Britain 2",
+      "x": 1692,
+      "y": 1463,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Britain 3",
+      "x": 1726,
+      "y": 1362,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Britain 4",
+      "x": 1797,
+      "y": 1393,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Gargoyle",
+        "Gazer",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Jhelom",
+      "x": 1827,
+      "y": 3429,
+      "z": 10,
+      "atOnce": 60,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae",
+      "x": 733,
+      "y": 1937,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae 2",
+      "x": 798,
+      "y": 1935,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae 3",
+      "x": 819,
+      "y": 1841,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae 4",
+      "x": 879,
+      "y": 1956,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae 5",
+      "x": 893,
+      "y": 1861,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "Ogre",
+        "Troll",
+        "Ghoul",
+        "GiantSpider",
+        "HeadlessOne",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Skara Brae 6",
+      "x": 1029,
+      "y": 1969,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Harpy",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Skeleton",
+        "Spectre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper",
+      "x": 3168,
+      "y": 629,
+      "z": 8,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 10",
+      "x": 3462,
+      "y": 136,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 2",
+      "x": 3322,
+      "y": 271,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 3",
+      "x": 3327,
+      "y": 344,
+      "z": 4,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 4",
+      "x": 3360,
+      "y": 218,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 5",
+      "x": 3382,
+      "y": 280,
+      "z": 9,
+      "atOnce": 10,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 6",
+      "x": 3382,
+      "y": 375,
+      "z": 4,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 7",
+      "x": 3434,
+      "y": 316,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 8",
+      "x": 3440,
+      "y": 405,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Vesper 9",
+      "x": 3446,
+      "y": 213,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew",
+      "x": 805,
+      "y": 463,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 10",
+      "x": 1203,
+      "y": 502,
+      "z": 30,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 11",
+      "x": 1214,
+      "y": 617,
+      "z": 13,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 12",
+      "x": 1226,
+      "y": 449,
+      "z": 1,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 13",
+      "x": 1231,
+      "y": 192,
+      "z": 6,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 14",
+      "x": 1276,
+      "y": 431,
+      "z": 16,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 15",
+      "x": 1295,
+      "y": 328,
+      "z": 22,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 16",
+      "x": 1361,
+      "y": 275,
+      "z": 16,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 17",
+      "x": 1361,
+      "y": 522,
+      "z": 19,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 2",
+      "x": 837,
+      "y": 361,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 3",
+      "x": 851,
+      "y": 495,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 4",
+      "x": 947,
+      "y": 418,
+      "z": 0,
+      "atOnce": 24,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Reaper",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 5",
+      "x": 955,
+      "y": 707,
+      "z": 0,
+      "atOnce": 28,
+      "creatures": [
+        "Ghoul",
+        "Skeleton",
+        "Lich",
+        "LichLord",
+        "Zombie",
+        "Shade",
+        "Spectre",
+        "Wraith"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 6",
+      "x": 964,
+      "y": 365,
+      "z": 0,
+      "atOnce": 24,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Reaper",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 7",
+      "x": 1143,
+      "y": 180,
+      "z": 14,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 8",
+      "x": 1184,
+      "y": 217,
+      "z": 27,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-east of Yew 9",
+      "x": 1191,
+      "y": 288,
+      "z": 11,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain",
+      "x": 971,
+      "y": 1308,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Orc",
+        "Ratman",
+        "Ettin",
+        "Gazer",
+        "Harpy",
+        "HeadlessOne",
+        "Ogre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 10",
+      "x": 1240,
+      "y": 1317,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 11",
+      "x": 1244,
+      "y": 1374,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 12",
+      "x": 1300,
+      "y": 1481,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 13",
+      "x": 1304,
+      "y": 1413,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 2",
+      "x": 1004,
+      "y": 1369,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Orc",
+        "Ratman",
+        "Ettin",
+        "Gazer",
+        "Harpy",
+        "HeadlessOne",
+        "Ogre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 3",
+      "x": 1021,
+      "y": 1415,
+      "z": 0,
+      "atOnce": 36,
+      "creatures": [
+        "Orc",
+        "Ratman",
+        "Ettin",
+        "Gazer",
+        "Harpy",
+        "HeadlessOne",
+        "Ogre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 4",
+      "x": 1037,
+      "y": 1325,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Orc",
+        "Ratman",
+        "Ettin",
+        "Gazer",
+        "Harpy",
+        "HeadlessOne",
+        "Ogre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 5",
+      "x": 1059,
+      "y": 1166,
+      "z": 5,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 6",
+      "x": 1147,
+      "y": 1048,
+      "z": 5,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 7",
+      "x": 1180,
+      "y": 1354,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 8",
+      "x": 1222,
+      "y": 1418,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Britain 9",
+      "x": 1225,
+      "y": 1477,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove",
+      "x": 1631,
+      "y": 650,
+      "z": 16,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 2",
+      "x": 1723,
+      "y": 683,
+      "z": 6,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 3",
+      "x": 1743,
+      "y": 589,
+      "z": 16,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 4",
+      "x": 1810,
+      "y": 647,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 5",
+      "x": 1845,
+      "y": 953,
+      "z": 7,
+      "atOnce": 63,
+      "creatures": [
+        "GiantSpider",
+        "Scorpion",
+        "EarthElemental",
+        "Ratman"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 6",
+      "x": 1990,
+      "y": 976,
+      "z": 0,
+      "atOnce": 70,
+      "creatures": [
+        "Alligator",
+        "Bogling",
+        "BogThing",
+        "Corpser",
+        "GiantSerpent",
+        "Lizardman",
+        "PlagueBeast",
+        "PlagueSpawn",
+        "Ratman",
+        "Sewerrat",
+        "Slime",
+        "Snake",
+        "StrongMongbat",
+        "ToxicElemental"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Cove 7",
+      "x": 2033,
+      "y": 936,
+      "z": 0,
+      "atOnce": 7,
+      "creatures": [
+        "Alligator",
+        "Bogling",
+        "BogThing",
+        "Corpser",
+        "GiantSerpent",
+        "Lizardman",
+        "PlagueBeast",
+        "PlagueSpawn",
+        "Ratman",
+        "Sewerrat",
+        "Slime",
+        "Snake",
+        "StrongMongbat",
+        "ToxicElemental"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc",
+      "x": 1944,
+      "y": 102,
+      "z": 4,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 10",
+      "x": 2345,
+      "y": 112,
+      "z": 0,
+      "atOnce": 40,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 2",
+      "x": 1956,
+      "y": 48,
+      "z": 4,
+      "atOnce": 34,
+      "creatures": [
+        "Ettin",
+        "Troll",
+        "Gargoyle",
+        "Gazer",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 3",
+      "x": 2093,
+      "y": 147,
+      "z": 3,
+      "atOnce": 6,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 4",
+      "x": 2113,
+      "y": 221,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 5",
+      "x": 2115,
+      "y": 48,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 6",
+      "x": 2137,
+      "y": 271,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 7",
+      "x": 2146,
+      "y": 178,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 8",
+      "x": 2189,
+      "y": 298,
+      "z": 0,
+      "atOnce": 3,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Minoc 9",
+      "x": 2328,
+      "y": 67,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Ettin",
+        "Harpy",
+        "HeadlessOne",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-west of New Haven",
+      "x": 2817,
+      "y": 2125,
+      "z": 0,
+      "atOnce": 40,
+      "creatures": [
+        "Brigand",
+        "DireWolf",
+        "ElfBrigand"
+      ]
+    },
+    {
+      "name": "Wilds north-west of New Haven 2",
+      "x": 2833,
+      "y": 2246,
+      "z": 0,
+      "atOnce": 40,
+      "creatures": [
+        "Brigand",
+        "DireWolf",
+        "ElfBrigand"
+      ]
+    },
+    {
+      "name": "Wilds north-west of New Haven 3",
+      "x": 2950,
+      "y": 2217,
+      "z": 34,
+      "atOnce": 16,
+      "creatures": [
+        "DireWolf",
+        "Brigand",
+        "ElfBrigand"
+      ]
+    },
+    {
+      "name": "Wilds north-west of New Haven 4",
+      "x": 3396,
+      "y": 2645,
+      "z": 48,
+      "atOnce": 80,
+      "creatures": [
+        "Mongbat",
+        "Bogling",
+        "GreaterMongbat",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Trinsic",
+      "x": 1427,
+      "y": 2525,
+      "z": 0,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds north-west of Trinsic 2",
+      "x": 1651,
+      "y": 2413,
+      "z": 5,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain",
+      "x": 1383,
+      "y": 1949,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 2",
+      "x": 1416,
+      "y": 1992,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 3",
+      "x": 1435,
+      "y": 1917,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 4",
+      "x": 1435,
+      "y": 2261,
+      "z": 5,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 5",
+      "x": 1447,
+      "y": 2038,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 6",
+      "x": 1475,
+      "y": 1958,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 7",
+      "x": 1479,
+      "y": 2094,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 8",
+      "x": 1504,
+      "y": 2007,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Britain 9",
+      "x": 1525,
+      "y": 2053,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south of Moonglow",
+      "x": 4485,
+      "y": 1387,
+      "z": 23,
+      "atOnce": 28,
+      "creatures": [
+        "DireWolf",
+        "GiantSerpent",
+        "Alligator",
+        "GiantSpider",
+        "Corpser",
+        "SwampTentacle",
+        "GiantToad"
+      ]
+    },
+    {
+      "name": "Wilds south of Moonglow 2",
+      "x": 4511,
+      "y": 1394,
+      "z": 23,
+      "atOnce": 11,
+      "creatures": [
+        "FrostSpider",
+        "FrostTroll",
+        "FrostOoze",
+        "IceSerpent",
+        "IceSnake"
+      ]
+    },
+    {
+      "name": "Wilds south of Moonglow 3",
+      "x": 4512,
+      "y": 1372,
+      "z": 23,
+      "atOnce": 10,
+      "creatures": [
+        "Ghoul",
+        "GiantSerpent",
+        "HeadlessOne",
+        "Jwilson",
+        "RottingCorpse",
+        "Skeleton",
+        "Slime",
+        "Snake",
+        "StrongMongbat",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south of Moonglow 2",
+      "x": 4530,
+      "y": 1387,
+      "z": 23,
+      "atOnce": 5,
+      "creatures": [
+        "Ghoul",
+        "GiantRat",
+        "GiantSerpent",
+        "HeadlessOne",
+        "Jwilson"
+      ]
+    },
+    {
+      "name": "Wilds south of Moonglow 2 2",
+      "x": 4531,
+      "y": 1363,
+      "z": 23,
+      "atOnce": 4,
+      "creatures": [
+        "GiantSerpent",
+        "Mummy",
+        "OphidianWarrior",
+        "Scorpion"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic",
+      "x": 1911,
+      "y": 2934,
+      "z": 10,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 2",
+      "x": 1915,
+      "y": 3050,
+      "z": 15,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 3",
+      "x": 1931,
+      "y": 3205,
+      "z": 0,
+      "atOnce": 60,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 4",
+      "x": 1954,
+      "y": 2903,
+      "z": 30,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 5",
+      "x": 1970,
+      "y": 3052,
+      "z": 15,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 6",
+      "x": 2033,
+      "y": 3041,
+      "z": 15,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 7",
+      "x": 2074,
+      "y": 3069,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Trinsic 8",
+      "x": 2091,
+      "y": 3413,
+      "z": 0,
+      "atOnce": 60,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south of Yew",
+      "x": 278,
+      "y": 1355,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south of Yew 2",
+      "x": 633,
+      "y": 1485,
+      "z": 0,
+      "atOnce": 31,
+      "creatures": [
+        "Orc",
+        "OrcBomber",
+        "OrcCaptain",
+        "OrcishLord",
+        "OrcishMage",
+        "OrcBrute"
+      ]
+    },
+    {
+      "name": "Wilds south of Yew 2 2",
+      "x": 634,
+      "y": 1462,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Orc",
+        "OrcishLord",
+        "OrcishMage"
+      ]
+    },
+    {
+      "name": "Wilds south of Yew 2 3",
+      "x": 634,
+      "y": 1504,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Orc",
+        "OrcishLord",
+        "OrcishMage"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Britain",
+      "x": 1534,
+      "y": 1941,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Britain 2",
+      "x": 1541,
+      "y": 1895,
+      "z": 0,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Mongbat",
+        "Orc",
+        "Ratman",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-east of New Haven",
+      "x": 4571,
+      "y": 3572,
+      "z": 31,
+      "atOnce": 13,
+      "creatures": [
+        "Daemon",
+        "Drake",
+        "Dragon",
+        "GreaterDragon"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Skara Brae",
+      "x": 1059,
+      "y": 2461,
+      "z": 0,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Skara Brae 2",
+      "x": 1110,
+      "y": 2672,
+      "z": 0,
+      "atOnce": 13,
+      "creatures": [
+        "HeadlessOne",
+        "Orc",
+        "OrcCaptain",
+        "OrcishLord",
+        "OrcishMage"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Trinsic",
+      "x": 2089,
+      "y": 3017,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Trinsic 2",
+      "x": 2143,
+      "y": 3068,
+      "z": 20,
+      "atOnce": 14,
+      "creatures": [
+        "Ettin",
+        "Ogre",
+        "Orc",
+        "Ratman",
+        "Skeleton",
+        "Spectre",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Trinsic 3",
+      "x": 2354,
+      "y": 3503,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Trinsic 4",
+      "x": 2369,
+      "y": 3430,
+      "z": 3,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Trinsic 5",
+      "x": 2503,
+      "y": 3593,
+      "z": 3,
+      "atOnce": 10,
+      "creatures": [
+        "Alligator",
+        "Lizardman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Yew",
+      "x": 579,
+      "y": 1305,
+      "z": 0,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Yew 3",
+      "x": 659,
+      "y": 1318,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Yew 4",
+      "x": 728,
+      "y": 1242,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Yew 5",
+      "x": 849,
+      "y": 1262,
+      "z": 0,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds south-east of Yew 6",
+      "x": 909,
+      "y": 1175,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain",
+      "x": 1042,
+      "y": 1920,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Harpy",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Skeleton",
+        "Spectre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 2",
+      "x": 1080,
+      "y": 1963,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Harpy",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Skeleton",
+        "Spectre",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 3",
+      "x": 1089,
+      "y": 2033,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 4",
+      "x": 1140,
+      "y": 2087,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 5",
+      "x": 1232,
+      "y": 2093,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 6",
+      "x": 1249,
+      "y": 2030,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Britain 7",
+      "x": 1266,
+      "y": 1982,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Mongbat",
+        "Orc",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove",
+      "x": 1862,
+      "y": 1434,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove 2",
+      "x": 1872,
+      "y": 1347,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove 3",
+      "x": 1967,
+      "y": 1296,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove 4",
+      "x": 1969,
+      "y": 1409,
+      "z": 0,
+      "atOnce": 7,
+      "creatures": [
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove 5",
+      "x": 1983,
+      "y": 1517,
+      "z": 0,
+      "atOnce": 7,
+      "creatures": [
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Cove 6",
+      "x": 1986,
+      "y": 1463,
+      "z": 0,
+      "atOnce": 7,
+      "creatures": [
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Ogre",
+        "Orc",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Minoc",
+      "x": 2326,
+      "y": 656,
+      "z": 0,
+      "atOnce": 24,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "HeadlessOne",
+        "Ogre",
+        "Orc",
+        "OrcishMage",
+        "Skeleton",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Minoc 2",
+      "x": 2375,
+      "y": 725,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "HeadlessOne",
+        "Ogre",
+        "Orc",
+        "OrcishMage",
+        "Skeleton",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Minoc 3",
+      "x": 2428,
+      "y": 722,
+      "z": 8,
+      "atOnce": 24,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "HeadlessOne",
+        "Ogre",
+        "Orc",
+        "OrcishMage",
+        "Skeleton",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds south-west of New Haven",
+      "x": 2963,
+      "y": 3617,
+      "z": 3,
+      "atOnce": 14,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Mongbat",
+        "Ratman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds south-west of New Haven 2",
+      "x": 3013,
+      "y": 3591,
+      "z": 15,
+      "atOnce": 21,
+      "creatures": [
+        "Alligator",
+        "GiantSerpent",
+        "Lizardman",
+        "Mongbat",
+        "Ratman",
+        "SilverSerpent",
+        "Snake"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Trinsic",
+      "x": 1387,
+      "y": 3109,
+      "z": 0,
+      "atOnce": 60,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Trinsic 2",
+      "x": 1595,
+      "y": 3045,
+      "z": 0,
+      "atOnce": 30,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Trinsic 3",
+      "x": 1635,
+      "y": 3253,
+      "z": 0,
+      "atOnce": 60,
+      "creatures": [
+        "Corpser",
+        "GiantSerpent",
+        "GiantSpider",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Trinsic 4",
+      "x": 1803,
+      "y": 2981,
+      "z": 0,
+      "atOnce": 25,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Trinsic 5",
+      "x": 1849,
+      "y": 2915,
+      "z": 30,
+      "atOnce": 5,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "Ogre",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew",
+      "x": 141,
+      "y": 1367,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew 2",
+      "x": 157,
+      "y": 1487,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew 3",
+      "x": 182,
+      "y": 1428,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew 4",
+      "x": 189,
+      "y": 1344,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew 5",
+      "x": 204,
+      "y": 1483,
+      "z": 0,
+      "atOnce": 44,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds south-west of Yew 6",
+      "x": 232,
+      "y": 1350,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "AirElemental",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Orc",
+        "Reaper",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Britain",
+      "x": 809,
+      "y": 1615,
+      "z": 0,
+      "atOnce": 11,
+      "creatures": [
+        "Ettin",
+        "Ogre",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Spectre",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds west of Cove",
+      "x": 1812,
+      "y": 1314,
+      "z": 0,
+      "atOnce": 16,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Gargoyle",
+        "Gazer",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds west of Cove 2",
+      "x": 1833,
+      "y": 1245,
+      "z": 0,
+      "atOnce": 12,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds west of Cove 3",
+      "x": 1898,
+      "y": 1265,
+      "z": 0,
+      "atOnce": 28,
+      "creatures": [
+        "Mongbat",
+        "Orc",
+        "Corpser",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Ogre",
+        "Reaper",
+        "Skeleton",
+        "Zombie"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc",
+      "x": 1491,
+      "y": 238,
+      "z": 22,
+      "atOnce": 15,
+      "creatures": [
+        "Corpser",
+        "Ettin",
+        "Ghoul",
+        "GiantSpider",
+        "Lizardman",
+        "Ogre",
+        "Orc",
+        "Reaper",
+        "Skeleton",
+        "Troll",
+        "Zombie",
+        "AirElemental",
+        "Gargoyle",
+        "Gazer"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 10",
+      "x": 1887,
+      "y": 591,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 11",
+      "x": 2077,
+      "y": 434,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 12",
+      "x": 2107,
+      "y": 358,
+      "z": 0,
+      "atOnce": 6,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 13",
+      "x": 2319,
+      "y": 591,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Ettin",
+        "Ghoul",
+        "HeadlessOne",
+        "Ogre",
+        "Orc",
+        "OrcishMage",
+        "Skeleton",
+        "Troll"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 2",
+      "x": 1626,
+      "y": 266,
+      "z": 16,
+      "atOnce": 13,
+      "creatures": [
+        "AirElemental",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 3",
+      "x": 1636,
+      "y": 532,
+      "z": 22,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 4",
+      "x": 1682,
+      "y": 252,
+      "z": 6,
+      "atOnce": 13,
+      "creatures": [
+        "AirElemental",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 5",
+      "x": 1723,
+      "y": 252,
+      "z": 16,
+      "atOnce": 26,
+      "creatures": [
+        "AirElemental",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 6",
+      "x": 1749,
+      "y": 474,
+      "z": 6,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 7",
+      "x": 1804,
+      "y": 247,
+      "z": 0,
+      "atOnce": 13,
+      "creatures": [
+        "AirElemental",
+        "DireWolf",
+        "Ettin",
+        "Gargoyle",
+        "Gazer",
+        "Harpy",
+        "Lizardman",
+        "Orc",
+        "Skeleton",
+        "Troll",
+        "WaterElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 8",
+      "x": 1831,
+      "y": 449,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Minoc 9",
+      "x": 1832,
+      "y": 517,
+      "z": 0,
+      "atOnce": 9,
+      "creatures": [
+        "AirElemental",
+        "Ettin",
+        "Harpy",
+        "Orc"
+      ]
+    },
+    {
+      "name": "Wilds west of Trinsic",
+      "x": 1141,
+      "y": 2959,
+      "z": 0,
+      "atOnce": 8,
+      "creatures": [
+        "Savage",
+        "SavageRider",
+        "SavageShaman"
+      ]
+    },
+    {
+      "name": "Wilds west of Trinsic 2",
+      "x": 1158,
+      "y": 2872,
+      "z": 0,
+      "atOnce": 50,
+      "creatures": [
+        "Alligator",
+        "Bogling",
+        "BogThing",
+        "Corpser",
+        "GiantRat",
+        "GiantSerpent",
+        "Lizardman",
+        "PlagueBeast",
+        "PlagueSpawn",
+        "Ratman",
+        "Sewerrat",
+        "Snake",
+        "StrongMongbat",
+        "ToxicElemental"
+      ]
+    },
+    {
+      "name": "Wilds west of Trinsic 3",
+      "x": 1619,
+      "y": 2725,
+      "z": 10,
+      "atOnce": 50,
+      "creatures": [
+        "Ettin",
+        "GiantSpider",
+        "Orc",
+        "Ratman",
+        "Reaper"
+      ]
+    },
+    {
+      "name": "Yew Graveyard",
+      "x": 722,
+      "y": 1119,
+      "z": 0,
+      "atOnce": 10,
+      "creatures": [
+        "Skeleton"
+      ]
+    },
+    {
+      "name": "Zombies north-east of New Haven",
+      "x": 3625,
+      "y": 2594,
+      "z": 0,
+      "atOnce": 37,
+      "creatures": [
+        "Zombie",
+        "Skeleton"
+      ]
+    }
+  ]
+}
