@@ -23,6 +23,7 @@ const allowedImports: Record<string, string[]> = {
   common: [],
   deployment: ['client', 'common'],
   gemwright: ['cli'],
+  idaa: ['common', 'network'],
   network: ['common'],
   server: ['common', 'deployment'],
   simulator: []

@@ -1,6 +1,8 @@
-# @gemwright/idaa
+# <img src="https://cdn.jsdelivr.net/npm/gemwright@latest/.github/small-forge.png" align="left" alt="Forge your own shard" width="50" height="50" /> Gemwright — Forge your own shard
 
-Intent-driven autonomous agents for Gemwright shards.
+[gemwright.org](https://gemwright.org) · [Documentation](https://gemwright.org/docs)
+
+Intent-driven autonomous agents (idaa) for Gemwright shards.
 
 ## Usage
 
